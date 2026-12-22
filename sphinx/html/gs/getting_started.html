@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Getting started &mdash; RP2040-Decoder 0.3, 1.0 documentation</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
-      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+  <title>Getting started &mdash; RP2040-Decoder unknown documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6bd3bce2"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=3f1b9271"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -90,7 +90,13 @@
 <h1>Getting started<a class="headerlink" href="#getting-started" title="Link to this heading"></a></h1>
 <section id="where-to-get-the-board">
 <h2>1. Where to get the board?<a class="headerlink" href="#where-to-get-the-board" title="Link to this heading"></a></h2>
-<p>You can choose any PCB manufacturer you like. The PCB is designed to fit with JLCPCB.com’s capabilities and constraints. You can assemble the board yourself, but it’s best not to do so if you’re not familiar with soldering small components. Alternatively, you can order the board fully or partly assembled. Soldering the back of the PCB by hand is not too difficult. All parts are normally available at LCSC.com, who supply parts to JLCPCB.com.</p>
+<p>You can choose any PCB manufacturer. The PCB is designed to fit within the capabilities and constraints of JLCPCB.com.
+You have 3 options for board assembly from the most difficult to the easiest:</p>
+<ol class="arabic simple">
+<li><p>You can assemble the board yourself, but it’s best not to do so if you’re not familiar with soldering small components. You order the board with the necessary parts and solder the parts. The parts are available at LCSC.com, they supply parts to JLCPCB.com.</p></li>
+<li><p>Order the PCB from any PCB manufacturer and have only the top side assembled. This way You have to separately order the parts for the bottom part from LCSC.com (or any other supplier) and solder just the bottom part yourself. Soldering the back of the PCB by hand is not too difficult.</p></li>
+<li><p>Alternatively, you can order the board fully assembled both on the top and bottom side. This is the easiest, but the most expensive solution.</p></li>
+</ol>
 </section>
 <section id="production-files">
 <h2>2. Production files?<a class="headerlink" href="#production-files" title="Link to this heading"></a></h2>
@@ -107,7 +113,7 @@ The <a class="reference external" href="https://datasheets.raspberrypi.com/pico/
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <ul class="simple">
-<li><p>Make sure to choose the correct board definition file in your CMakeLists.txt file for example <code class="docutils literal notranslate"><span class="pre">RP2040-Decoder-board-Rev-1_0</span></code> for Hardware Rev 1.0.</p></li>
+<li><p>Make sure to choose the correct board definition file in your CMakeLists.txt file <code class="docutils literal notranslate"><span class="pre">RP2040-Decoder-board-USB</span></code> for the USB Hardware or <code class="docutils literal notranslate"><span class="pre">RP2040-Decoder-board-Legacy</span></code> for the old legacy version without usb.</p></li>
 <li><p>In VSCode open the “Software” subdirectory for the extension to detect you project automatically.</p></li>
 </ul>
 </div>
@@ -142,8 +148,8 @@ The most relevant sections in the book are <a class="reference external" href="h
 <h2>5. Wiring<a class="headerlink" href="#wiring" title="Link to this heading"></a></h2>
 <div class="line-block">
 <div class="line">Please refer to the hardware section for your board:</div>
-<div class="line"><a class="reference internal" href="../hardware/rev_1_0/hw_description.html#wiring-rev-1-0"><span class="std std-ref">Wiring Rev 1.0</span></a></div>
-<div class="line"><a class="reference internal" href="../hardware/rev_0_3/hw_description.html#wiring-rev-0-3"><span class="std std-ref">Wiring Rev 0.3</span></a></div>
+<div class="line"><a class="reference internal" href="../hardware/USB/hw_description.html#wiring-usb"><span class="std std-ref">Wiring USB Hardware Revision</span></a></div>
+<div class="line"><a class="reference internal" href="../hardware/Legacy/hw_description.html#wiring-legacy"><span class="std std-ref">Wiring Legacy Hardware Revision</span></a></div>
 </div>
 </section>
 <section id="resolving-issues">

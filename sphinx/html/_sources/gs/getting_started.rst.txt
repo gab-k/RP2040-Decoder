@@ -4,7 +4,12 @@ Getting started
 1. Where to get the board?
 ----------------------------------
 
-You can choose any PCB manufacturer you like. The PCB is designed to fit with JLCPCB.com's capabilities and constraints. You can assemble the board yourself, but it's best not to do so if you're not familiar with soldering small components. Alternatively, you can order the board fully or partly assembled. Soldering the back of the PCB by hand is not too difficult. All parts are normally available at LCSC.com, who supply parts to JLCPCB.com.
+You can choose any PCB manufacturer. The PCB is designed to fit within the capabilities and constraints of JLCPCB.com.
+You have 3 options for board assembly from the most difficult to the easiest:
+
+1. You can assemble the board yourself, but it's best not to do so if you're not familiar with soldering small components. You order the board with the necessary parts and solder the parts. The parts are available at LCSC.com, they supply parts to JLCPCB.com.
+2. Order the PCB from any PCB manufacturer and have only the top side assembled. This way You have to separately order the parts for the bottom part from LCSC.com (or any other supplier) and solder just the bottom part yourself. Soldering the back of the PCB by hand is not too difficult.
+3. Alternatively, you can order the board fully assembled both on the top and bottom side. This is the easiest, but the most expensive solution.
 
 2. Production files?
 ----------------------------------
@@ -25,7 +30,7 @@ The easiest way to do this is to just use `Visual Studio Code <https://code.visu
 The `official documentation <https://datasheets.raspberrypi.com/pico/getting-started-with-pico.pdf#vscode-extension>`_ of the Pi Pico does a great job of explaining this in detail.
 
 .. note::
-   - Make sure to choose the correct board definition file in your CMakeLists.txt file for example ``RP2040-Decoder-board-Rev-1_0`` for Hardware Rev 1.0.
+   - Make sure to choose the correct board definition file in your CMakeLists.txt file ``RP2040-Decoder-board-USB`` for the USB Hardware or ``RP2040-Decoder-board-Legacy`` for the old legacy version without usb.
    - In VSCode open the "Software" subdirectory for the extension to detect you project automatically.
 
 .. _flashing_the_software:
@@ -65,8 +70,8 @@ The most relevant sections in the book are `Chapter 4.3. Debug <https://datashee
 ----------------------------------
 
 | Please refer to the hardware section for your board:
-| :ref:`Wiring Rev 1.0 <wiring_rev_1_0>`
-| :ref:`Wiring Rev 0.3 <wiring_rev_0_3>`
+| :ref:`Wiring USB Hardware Revision <wiring_USB>`
+| :ref:`Wiring Legacy Hardware Revision <wiring_Legacy>`
 
 6. Resolving issues
 ----------------------------------
