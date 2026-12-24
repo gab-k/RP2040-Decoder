@@ -474,17 +474,21 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
     // Evaluate the type of instruction
     // start of transmission -> ... -> command_byte_n -> ... -> command_byte_0 -> ... -> end of transmission
     // The position of command bytes depend on whether the address is long or not
-    uint8_t command_byte_start_index;
-    if (is_long_address(number_of_bytes, byte_array)) {
-        command_byte_start_index = number_of_bytes - 3;
+    const size_t address_length = is_long_address(number_of_bytes, byte_array) ? 2 : 1;
+    // Address, at least one command byte and the error detection byte (byte_array[0]) are required
+    if (number_of_bytes < address_length + 2) {
+        return;
     }
-    else {
-        command_byte_start_index = number_of_bytes - 2;
-    }
+    const size_t command_byte_start_index = number_of_bytes - address_length - 1;
     const uint8_t command_byte_n = byte_array[command_byte_start_index];
+    // The error detection byte must not be used as data for instructions with a length of 2 bytes
+    const bool has_data_byte = command_byte_start_index >= 2;
 
     if (command_byte_n == 0b00111111) {
         // 0011-1111 (128 Speed Step Control) - 2 Byte length
+        if (!has_data_byte) {
+            return;
+        }
         speed_step_target_prev = speed_step_target;
         speed_step_target = byte_array[command_byte_start_index - 1];
         // Check for direction change
@@ -512,7 +516,10 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
     }
 
     else if (command_byte_n >> 5 == 0b00000110) {
-        // Feature Expansion Instruction 110X-XXXX
+        // Feature Expansion Instruction 110X-XXXX - 2 Byte length for all supported instructions
+        if (!has_data_byte) {
+            return;
+        }
         switch (command_byte_n) {
             case 0b11011110: // F13-F20
                 update_active_functions((byte_array[command_byte_start_index - 1] << 13), 3, false);

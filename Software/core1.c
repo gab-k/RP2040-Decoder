@@ -146,17 +146,19 @@ float get_kp(const controller_parameter_t *const ctrl_par) {
 
 uint16_t get_initial_level(controller_parameter_t *const ctrl_par){
     uint32_t sum = 0;
-    uint32_t i = 0;
-    while (i < BASE_PWM_ARR_LEN) {
+    uint32_t count = 0;
+    // Entries equal to zero are unused, or were saved while the motor was still turning
+    for (uint32_t i = 0; i < BASE_PWM_ARR_LEN; i++) {
         if (ctrl_par->startup.base_pwm_arr[i] > 0) {
             sum += ctrl_par->startup.base_pwm_arr[i];
-            i++;
-        }
-        else {
-            break;
+            count++;
         }
     }
-    return  ((sum / i)*2)/3;
+    // No previous start available -> begin at zero and let the startup controller ramp up
+    if (count == 0) {
+        return 0;
+    }
+    return  ((sum / count)*2)/3;
 }
 
 // Controller - Startup mode

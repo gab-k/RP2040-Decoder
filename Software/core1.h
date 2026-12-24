@@ -172,6 +172,7 @@ float get_kp(const controller_parameter_t *ctrl_par);
  * 
  * Calculation is done by taking the last 16 initial levels (when available) and calculating the average.
  * The average is the multiplied by a factor of 2/3.
+ * Returns 0 when no previous initial level is available.
  *
  * @param ctrl_par Pointer to the controller parameter structure.
  * @return The initial PWM level.

@@ -1,0 +1,110 @@
+// Minimal Pico SDK stand-in for compiling the decoder sources on a PC.
+// Hardware calls do nothing unless a test needs to observe or control them.
+#pragma once
+#include <math.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define LOGLEVEL 0
+#define LOG_WAIT 0
+#define FLASH_SECTOR_SIZE 4096u
+#define FLASH_PAGE_SIZE 256u
+#define XIP_BASE 0x10000000u
+#include "RP2040-Decoder-board-Legacy.h"
+
+#define __unused __attribute__((unused))
+typedef unsigned int uint;
+typedef uint64_t absolute_time_t;
+struct repeating_timer { int unused; };
+typedef struct repeating_timer repeating_timer_t;
+typedef bool (*repeating_timer_callback_t)(repeating_timer_t *);
+
+enum { PICO_OK = 0, PICO_ERROR_TIMEOUT = -1 };
+enum { GPIO_IN = 0, GPIO_OUT = 1, GPIO_FUNC_PWM = 4 };
+enum { GPIO_IRQ_EDGE_FALL = 4, GPIO_IRQ_EDGE_RISE = 8 };
+enum { IO_IRQ_BANK0 = 13, HARDFAULT_EXCEPTION = -13 };
+
+// Observed and controlled by tests
+static uint16_t stub_pwm_level[32];
+static uint16_t stub_adc_value;
+
+static inline void pwm_set_gpio_level(uint gpio, uint16_t level) { stub_pwm_level[gpio] = level; }
+static inline uint16_t adc_fifo_get_blocking(void) { return stub_adc_value; }
+
+static inline absolute_time_t get_absolute_time(void) { return 0; }
+static inline int64_t absolute_time_diff_us(absolute_time_t a, absolute_time_t b) { return (int64_t)(b - a); }
+static inline uint32_t to_ms_since_boot(absolute_time_t t) { return (uint32_t)(t / 1000); }
+static inline uint get_core_num(void) { return 0; }
+static inline void busy_wait_ms(uint32_t ms) { (void)ms; }
+static inline void busy_wait_us(uint64_t us) { (void)us; }
+static inline int getchar_timeout_us(uint32_t us) { (void)us; return PICO_ERROR_TIMEOUT; }
+static inline bool add_repeating_timer_ms(int32_t ms, repeating_timer_callback_t callback, void *data,
+                                          repeating_timer_t *out) {
+    (void)ms; (void)callback; (void)data; (void)out;
+    return true;
+}
+static inline void panic(const char *message, ...) { fprintf(stderr, "panic: %s\n", message); abort(); }
+
+static inline void gpio_init(uint gpio) { (void)gpio; }
+static inline void gpio_init_mask(uint32_t mask) { (void)mask; }
+static inline void gpio_pull_up(uint gpio) { (void)gpio; }
+static inline void gpio_put(uint gpio, bool value) { (void)gpio; (void)value; }
+static inline void gpio_put_masked(uint32_t mask, uint32_t value) { (void)mask; (void)value; }
+static inline void gpio_set_dir(uint gpio, bool out) { (void)gpio; (void)out; }
+static inline void gpio_set_dir_out_masked(uint32_t mask) { (void)mask; }
+static inline void gpio_set_function(uint gpio, int function) { (void)gpio; (void)function; }
+static inline void gpio_set_irq_callback(void (*callback)(uint, uint32_t)) { (void)callback; }
+static inline void gpio_set_irq_enabled(uint gpio, uint32_t events, bool enabled) {
+    (void)gpio; (void)events; (void)enabled;
+}
+static inline void irq_set_enabled(uint irq, bool enabled) { (void)irq; (void)enabled; }
+static inline void exception_set_exclusive_handler(int exception, void (*handler)(void)) {
+    (void)exception; (void)handler;
+}
+
+static inline uint pwm_gpio_to_slice_num(uint gpio) { return (gpio >> 1) & 7; }
+static inline uint pwm_gpio_to_channel(uint gpio) { return gpio & 1; }
+static inline void pwm_set_clkdiv_int_frac(uint slice, uint8_t integer, uint8_t fraction) {
+    (void)slice; (void)integer; (void)fraction;
+}
+static inline void pwm_set_enabled(uint slice, bool enabled) { (void)slice; (void)enabled; }
+static inline void pwm_set_wrap(uint slice, uint16_t wrap) { (void)slice; (void)wrap; }
+
+static inline void adc_init(void) {}
+static inline void adc_fifo_drain(void) {}
+static inline void adc_fifo_setup(bool a, bool b, uint16_t c, bool d, bool e) {
+    (void)a; (void)b; (void)c; (void)d; (void)e;
+}
+static inline void adc_gpio_init(uint gpio) { (void)gpio; }
+static inline void adc_run(bool run) { (void)run; }
+static inline void adc_select_input(uint input) { (void)input; }
+
+// Flash writes are not simulated. A test that reaches one must fail loudly.
+static inline void flash_do_cmd(const uint8_t *tx, uint8_t *rx, size_t count) {
+    (void)tx; (void)rx; (void)count;
+    panic("unexpected flash command");
+}
+static inline void flash_range_erase(uint32_t offset, size_t count) {
+    (void)offset; (void)count;
+    panic("unexpected flash erase");
+}
+static inline void flash_range_program(uint32_t offset, const uint8_t *data, size_t count) {
+    (void)offset; (void)data; (void)count;
+    panic("unexpected flash program");
+}
+static inline int flash_safe_execute(void (*function)(void *), void *data, uint32_t timeout) {
+    (void)timeout;
+    function(data);
+    return PICO_OK;
+}
+static inline bool flash_safe_execute_core_init(void) { return true; }
+
+static inline void multicore_launch_core1(void (*entry)(void)) { (void)entry; }
+static inline bool watchdog_caused_reboot(void) { return false; }
+static inline void watchdog_enable(uint32_t ms, bool pause) { (void)ms; (void)pause; }
+static inline void watchdog_reboot(uint32_t pc, uint32_t sp, uint32_t ms) { (void)pc; (void)sp; (void)ms; }
+static inline void watchdog_update(void) {}
