@@ -1196,7 +1196,7 @@ CV.h for reference)
 <dt class="sig sig-object cpp" id="_CPPv417get_initial_levelP22controller_parameter_t">
 <span id="_CPPv317get_initial_levelP22controller_parameter_t"></span><span id="_CPPv217get_initial_levelP22controller_parameter_t"></span><span id="get_initial_level__controller_parameter_tP"></span><span class="target" id="core1_8h_1ad5fe7c9d50449d3e4ef78ec94565419a"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">get_initial_level</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv422controller_parameter_t" title="controller_parameter_t"><span class="n"><span class="pre">controller_parameter_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">ctrl_par</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv417get_initial_levelP22controller_parameter_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Calculate and return the initial PWM level. </p>
-<p>Calculation is done by taking the last 16 initial levels (when available) and calculating the average. The average is the multiplied by a factor of 2/3.</p>
+<p>Calculation is done by taking the last 16 initial levels (when available) and calculating the average. The average is the multiplied by a factor of 2/3. Returns 0 when no previous initial level is available.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>ctrl_par</strong> – Pointer to the controller parameter structure. </p>
