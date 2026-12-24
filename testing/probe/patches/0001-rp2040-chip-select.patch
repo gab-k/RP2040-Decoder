@@ -1,0 +1,19 @@
+--- a/src/target/rp.c
++++ b/src/target/rp.c
+@@ -827,7 +827,6 @@
+ 	target_mem_read32(t, RP_XIP_FLUSH);
+ 	// Enable the cache
+ 	target_mem_write32(t, RP_XIP_CTRL | RP_REG_ACCESS_WRITE_ATOMIC_BITSET, RP_XIP_CTRL_ENABLE);
+-	rp_spi_chip_select(t, RP_GPIO_QSPI_CS_DRIVE_NORMAL);
+ }
+ 
+ // Put the SSI into a mode where XIP accesses translate to standard
+@@ -848,6 +847,8 @@
+ 			RP_SSI_XIP_SPI_CTRL0_TRANS_1C1A              // Command and address both in serial format
+ 	);
+ 	target_mem_write32(t, RP_SSI_ENABLE, RP_SSI_ENABLE_SSI);
++	/* SFDP reads force CS high even when the cache flush is skipped. */
++	rp_spi_chip_select(t, RP_GPIO_QSPI_CS_DRIVE_NORMAL);
+ }
+ 
+ static uint32_t rp_get_flash_length(target_s *const t)

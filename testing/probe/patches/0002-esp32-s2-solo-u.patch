@@ -1,0 +1,152 @@
+diff --git a/main/main.c b/main/main.c
+index 4718843..f5eb896 100644
+--- a/main/main.c
++++ b/main/main.c
+@@ -50,7 +50,9 @@ void pins_init() {
+ 
+ void app_main(void) {
+     // Software UART logging at pin 7, 57600 baud
++#ifndef CONFIG_ESP_CONSOLE_UART_DEFAULT
+     soft_uart_log_init(7, 57600);
++#endif
+ 
+     ESP_LOGI(TAG, "start");
+ 
+@@ -68,7 +70,9 @@ void app_main(void) {
+     network_uart_server_init();
+ 
+     usb_init();
++#ifndef CONFIG_ESP_CONSOLE_UART_DEFAULT
+     cli_uart_init();
++#endif
+ 
+     // TODO uart and i2c share the same pins, need switching mechanics
+     // i2c_init();
+diff --git a/main/network-http.c b/main/network-http.c
+index c309a29..a4d4331 100644
+--- a/main/network-http.c
++++ b/main/network-http.c
+@@ -670,7 +670,7 @@ err_fail:
+ /*************** UART ***************/
+ #include <stream_buffer.h>
+ 
+-#define WEBSOCKET_STREAM_BUFFER_SIZE_BYTES 512 * 1024
++#define WEBSOCKET_STREAM_BUFFER_SIZE_BYTES (4096)
+ static uint8_t websocket_stream_storage[WEBSOCKET_STREAM_BUFFER_SIZE_BYTES + 1] EXT_RAM_ATTR;
+ static StaticStreamBuffer_t websocket_stream_buffer_struct;
+ static StreamBufferHandle_t websocket_stream = NULL;
+diff --git a/main/usb-uart.c b/main/usb-uart.c
+index 06a4742..38048c7 100644
+--- a/main/usb-uart.c
++++ b/main/usb-uart.c
+@@ -7,13 +7,17 @@
+ #include "usb-uart.h"
+ #include "network-uart.h"
+ 
++#ifdef CONFIG_ESP_CONSOLE_UART_DEFAULT
++#define USB_UART_PORT_NUM UART_NUM_1
++#else
+ #define USB_UART_PORT_NUM UART_NUM_0
+-#define USB_UART_TXD_PIN (43)
+-#define USB_UART_RXD_PIN (44)
++#endif
++#define USB_UART_TXD_PIN (15)
++#define USB_UART_RXD_PIN (16)
+ #define USB_UART_BAUD_RATE (230400)
+ #define USB_UART_RX_BUF_SIZE (1024)
+ 
+-#define UART_RX_STREAM_BUFFER_SIZE_BYTES 1024 * 1024
++#define UART_RX_STREAM_BUFFER_SIZE_BYTES (8192)
+ static uint8_t uart_rx_stream_storage[UART_RX_STREAM_BUFFER_SIZE_BYTES + 1] EXT_RAM_ATTR;
+ static StaticStreamBuffer_t uart_rx_stream_buffer_struct;
+ static StreamBufferHandle_t uart_rx_stream = NULL;
+--- a/sdkconfig
++++ b/sdkconfig
+@@ -43,13 +43,13 @@
+ # CONFIG_BOOTLOADER_COMPILER_OPTIMIZATION_DEBUG is not set
+ # CONFIG_BOOTLOADER_COMPILER_OPTIMIZATION_PERF is not set
+ # CONFIG_BOOTLOADER_COMPILER_OPTIMIZATION_NONE is not set
+-CONFIG_BOOTLOADER_LOG_LEVEL_NONE=y
++# CONFIG_BOOTLOADER_LOG_LEVEL_NONE is not set
+ # CONFIG_BOOTLOADER_LOG_LEVEL_ERROR is not set
+ # CONFIG_BOOTLOADER_LOG_LEVEL_WARN is not set
+-# CONFIG_BOOTLOADER_LOG_LEVEL_INFO is not set
++CONFIG_BOOTLOADER_LOG_LEVEL_INFO=y
+ # CONFIG_BOOTLOADER_LOG_LEVEL_DEBUG is not set
+ # CONFIG_BOOTLOADER_LOG_LEVEL_VERBOSE is not set
+-CONFIG_BOOTLOADER_LOG_LEVEL=0
++CONFIG_BOOTLOADER_LOG_LEVEL=3
+ CONFIG_BOOTLOADER_VDDSDIO_BOOST_1_9V=y
+ # CONFIG_BOOTLOADER_FACTORY_RESET is not set
+ # CONFIG_BOOTLOADER_APP_TEST is not set
+@@ -96,11 +96,11 @@
+ # CONFIG_ESPTOOLPY_FLASHMODE_DOUT is not set
+ CONFIG_ESPTOOLPY_FLASH_SAMPLE_MODE_STR=y
+ CONFIG_ESPTOOLPY_FLASHMODE="dio"
+-CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+-# CONFIG_ESPTOOLPY_FLASHFREQ_40M is not set
++# CONFIG_ESPTOOLPY_FLASHFREQ_80M is not set
++CONFIG_ESPTOOLPY_FLASHFREQ_40M=y
+ # CONFIG_ESPTOOLPY_FLASHFREQ_26M is not set
+ # CONFIG_ESPTOOLPY_FLASHFREQ_20M is not set
+-CONFIG_ESPTOOLPY_FLASHFREQ="80m"
++CONFIG_ESPTOOLPY_FLASHFREQ="40m"
+ # CONFIG_ESPTOOLPY_FLASHSIZE_1MB is not set
+ # CONFIG_ESPTOOLPY_FLASHSIZE_2MB is not set
+ CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+@@ -281,7 +281,7 @@
+ # CONFIG_ESP32S2_DATA_CACHE_WRAP is not set
+ # end of Cache config
+ 
+-CONFIG_ESP32S2_SPIRAM_SUPPORT=y
++# CONFIG_ESP32S2_SPIRAM_SUPPORT is not set
+ 
+ #
+ # SPI RAM config
+@@ -511,12 +511,12 @@
+ # CONFIG_ESP_MAIN_TASK_AFFINITY_NO_AFFINITY is not set
+ CONFIG_ESP_MAIN_TASK_AFFINITY=0x0
+ CONFIG_ESP_MINIMAL_SHARED_STACK_SIZE=2048
+-# CONFIG_ESP_CONSOLE_UART_DEFAULT is not set
++CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+ # CONFIG_ESP_CONSOLE_USB_CDC is not set
+ # CONFIG_ESP_CONSOLE_UART_CUSTOM is not set
+-CONFIG_ESP_CONSOLE_NONE=y
++# CONFIG_ESP_CONSOLE_NONE is not set
+ CONFIG_ESP_CONSOLE_MULTIPLE_UART=y
+-CONFIG_ESP_CONSOLE_UART_NUM=-1
++CONFIG_ESP_CONSOLE_UART_NUM=0
+ # CONFIG_ESP_INT_WDT is not set
+ # CONFIG_ESP_TASK_WDT is not set
+ # CONFIG_ESP_PANIC_HANDLER_IRAM is not set
+@@ -1237,13 +1237,13 @@
+ 
+ # Deprecated options for backward compatibility
+ CONFIG_TOOLPREFIX="xtensa-esp32s2-elf-"
+-CONFIG_LOG_BOOTLOADER_LEVEL_NONE=y
++# CONFIG_LOG_BOOTLOADER_LEVEL_NONE is not set
+ # CONFIG_LOG_BOOTLOADER_LEVEL_ERROR is not set
+ # CONFIG_LOG_BOOTLOADER_LEVEL_WARN is not set
+-# CONFIG_LOG_BOOTLOADER_LEVEL_INFO is not set
++CONFIG_LOG_BOOTLOADER_LEVEL_INFO=y
+ # CONFIG_LOG_BOOTLOADER_LEVEL_DEBUG is not set
+ # CONFIG_LOG_BOOTLOADER_LEVEL_VERBOSE is not set
+-CONFIG_LOG_BOOTLOADER_LEVEL=0
++CONFIG_LOG_BOOTLOADER_LEVEL=3
+ # CONFIG_APP_ROLLBACK_ENABLE is not set
+ # CONFIG_FLASH_ENCRYPTION_ENABLED is not set
+ # CONFIG_FLASHMODE_QIO is not set
+@@ -1295,10 +1295,10 @@
+ CONFIG_SYSTEM_EVENT_QUEUE_SIZE=32
+ CONFIG_SYSTEM_EVENT_TASK_STACK_SIZE=2304
+ CONFIG_MAIN_TASK_STACK_SIZE=3584
+-# CONFIG_CONSOLE_UART_DEFAULT is not set
++CONFIG_CONSOLE_UART_DEFAULT=y
+ # CONFIG_CONSOLE_UART_CUSTOM is not set
+-CONFIG_ESP_CONSOLE_UART_NONE=y
+-CONFIG_CONSOLE_UART_NUM=-1
++# CONFIG_ESP_CONSOLE_UART_NONE is not set
++CONFIG_CONSOLE_UART_NUM=0
+ # CONFIG_INT_WDT is not set
+ # CONFIG_TASK_WDT is not set
+ # CONFIG_ESP32_DEBUG_STUBS_ENABLE is not set

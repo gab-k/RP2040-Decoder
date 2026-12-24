@@ -1,0 +1,6 @@
+[blackmagic]
+# Current bench address. Override with --host if the DHCP lease changes.
+host = "192.168.188.178"
+port = 2345
+gdb = "arm-none-eabi-gdb"
+timeout_s = 45

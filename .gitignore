@@ -33,3 +33,7 @@ KiCad/*/output
 
 # Temporary files
 scripts/temp
+
+# Local bench captures and Python caches
+/testing/results/
+/testing/**/__pycache__/
