@@ -62,6 +62,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#c.FLASH_TIMEOUT_IN_MS"><code class="docutils literal notranslate"><span class="pre">FLASH_TIMEOUT_IN_MS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.ADC_CALIBRATION_ITERATIONS"><code class="docutils literal notranslate"><span class="pre">ADC_CALIBRATION_ITERATIONS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.WATCHDOG_TIMER_IN_MS"><code class="docutils literal notranslate"><span class="pre">WATCHDOG_TIMER_IN_MS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.SERVICE_MODE_TIMEOUT_IN_US"><code class="docutils literal notranslate"><span class="pre">SERVICE_MODE_TIMEOUT_IN_US</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.DIRECT_MODE_PACKET_LENGTH"><code class="docutils literal notranslate"><span class="pre">DIRECT_MODE_PACKET_LENGTH</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">dcc_packet_t</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417dcc_ring_buffer_t"><code class="docutils literal notranslate"><span class="pre">dcc_ring_buffer_t</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv425increment_ring_buffer_idxP6size_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">increment_ring_buffer_idx()</span></code></a></li>
@@ -86,7 +88,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419reset_message_check6size_tPCK7uint8_t"><code class="docutils literal notranslate"><span class="pre">reset_message_check()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417detect_dcc_packetv"><code class="docutils literal notranslate"><span class="pre">detect_dcc_packet()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv423bits_to_dcc_packet_dataP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">bits_to_dcc_packet_data()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv415evaluate_packetv"><code class="docutils literal notranslate"><span class="pre">evaluate_packet()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv423service_mode_evaluationPK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">service_mode_evaluation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv415evaluate_packetP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">evaluate_packet()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417track_signal_risev"><code class="docutils literal notranslate"><span class="pre">track_signal_rise()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417track_signal_fallv"><code class="docutils literal notranslate"><span class="pre">track_signal_fall()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412init_outputsv"><code class="docutils literal notranslate"><span class="pre">init_outputs()</span></code></a></li>
@@ -575,6 +578,18 @@
 <dd><p>Watchdog timer setting, watchdog update needs to be called every WATCHDOG_TIMER_IN_MS milliseconds, otherwise decoder resets itself. </p>
 </dd></dl>
 
+<dl class="cpp macro">
+<dt class="sig sig-object cpp" id="c.SERVICE_MODE_TIMEOUT_IN_US">
+<span class="target" id="core0_8h_1a878feb100cc4397367bd50345d4c1459"></span><span class="sig-name descname"><span class="n"><span class="pre">SERVICE_MODE_TIMEOUT_IN_US</span></span></span><a class="headerlink" href="#c.SERVICE_MODE_TIMEOUT_IN_US" title="Link to this definition"></a><br /></dt>
+<dd><p>Service mode ends when no reset or service mode packet is received for this time (NMRA S-9.2.3 Section C). </p>
+</dd></dl>
+
+<dl class="cpp macro">
+<dt class="sig sig-object cpp" id="c.DIRECT_MODE_PACKET_LENGTH">
+<span class="target" id="core0_8h_1a0a197e70959be22ac97b1c2fb6e0f610"></span><span class="sig-name descname"><span class="n"><span class="pre">DIRECT_MODE_PACKET_LENGTH</span></span></span><a class="headerlink" href="#c.DIRECT_MODE_PACKET_LENGTH" title="Link to this definition"></a><br /></dt>
+<dd><p>Length of a direct mode packet in bytes, including the error detection byte (NMRA S-9.2.3 Section E). </p>
+</dd></dl>
+
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
@@ -919,17 +934,40 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv415evaluate_packetv">
-<span id="_CPPv315evaluate_packetv"></span><span id="_CPPv215evaluate_packetv"></span><span id="evaluate_packet"></span><span class="target" id="core0_8h_1a94eddb4621924600dcf31abd2064bbe1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">evaluate_packet</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415evaluate_packetv" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv423service_mode_evaluationPK12dcc_packet_t">
+<span id="_CPPv323service_mode_evaluationPK12dcc_packet_t"></span><span id="_CPPv223service_mode_evaluationPK12dcc_packet_t"></span><span id="service_mode_evaluation__dcc_packet_tCP"></span><span class="target" id="core0_8h_1a41269bccdd6e4bddc9f422aa72a4b8a3"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">service_mode_evaluation</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv423service_mode_evaluationPK12dcc_packet_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Handles reset packets and service mode packets. </p>
+<p>Service mode packets are only accepted after a reset packet and are executed once, as soon as two identical packets were received in a row. Any other valid packet or a timeout ends service mode. Afterwards packets for the addresses 112 to 127 are ignored until a valid packet for a different address is received, as leftover service mode packets could be mistaken for regular instructions.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Refer to NMRA S-9.2.3 Sections C and E for more details.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>packet</strong> – The received DCC packet, already checked for errors. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>false when the packet belongs to operations mode and still needs to be evaluated. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv415evaluate_packetP12dcc_packet_t">
+<span id="_CPPv315evaluate_packetP12dcc_packet_t"></span><span id="_CPPv215evaluate_packetP12dcc_packet_t"></span><span id="evaluate_packet__dcc_packet_tP"></span><span class="target" id="core0_8h_1a76f401964d2a2424bc6a4a8d97559b8e"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">evaluate_packet</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415evaluate_packetP12dcc_packet_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Main message evaluation function. </p>
 <p>Procedure:<ol class="loweralpha simple">
-<li><p>Check if input buffer contains a valid DCC message</p></li>
-<li><p>Split data into array of bytes</p></li>
 <li><p>Check for errors</p></li>
+<li><p>Handle reset and service mode packets, see <a class="reference internal" href="#core0_8h_1a41269bccdd6e4bddc9f422aa72a4b8a3"><span class="std std-ref">service_mode_evaluation()</span></a></p></li>
 <li><p>Check for matching address</p></li>
-<li><p>Check for reset message and set flag when reset message is received </p></li>
+<li><p>Evaluate the instruction</p></li>
 </ol>
 </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>packet</strong> – The received DCC packet. </p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="cpp function">
