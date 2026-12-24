@@ -1,7 +1,7 @@
 import re
 
 from instruments.blackmagic import run_gdb
-from instruments.decoder import INSPECT
+from instruments.decoder import inspect
 
 
 def analyze(log):
@@ -25,4 +25,4 @@ def analyze(log):
 
 
 def run(config, directory):
-    return analyze(run_gdb(config, INSPECT, directory))
+    return analyze(run_gdb(config, inspect(), directory))

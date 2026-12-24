@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tomllib
 
-from experiments.probe_check import run
+from experiments import deploy, probe_check
 
 ROOT = Path(__file__).resolve().parent
 
@@ -16,10 +16,17 @@ ROOT = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="experiment", required=True)
-    probe = commands.add_parser("probe-check", help="Halt and inspect both RP2040 cores")
-    probe.add_argument("--bench", action="store_true", required=True,
-                       help="Confirm motor and track are disconnected")
-    probe.add_argument("--host", help="Override the configured probe hostname or IPv4")
+    experiments = {
+        "probe-check": (probe_check, "targets", "Halt and inspect both RP2040 cores"),
+        "deploy": (deploy, "deploy", "Program a Legacy build, verify it and reboot"),
+    }
+    for name, (*_, description) in experiments.items():
+        command = commands.add_parser(name, help=description)
+        command.add_argument("--bench", action="store_true", required=True,
+                             help="Confirm motor and track are disconnected")
+        command.add_argument("--host", help="Override the configured probe hostname or IPv4")
+    commands.choices["deploy"].add_argument(
+        "--image", default=deploy.IMAGE, help="Legacy build directory (default build/decoder/Legacy)")
     args = parser.parse_args()
     start = datetime.now(timezone.utc)
     directory = ROOT / "results" / f"{start:%Y%m%dT%H%M%S.%fZ}-{args.experiment}"
@@ -30,7 +37,9 @@ def main():
         if args.host:
             config["host"] = args.host
         metadata["probe"] = config
-        metadata["targets"] = run(config, directory)
+        experiment, key, _ = experiments[args.experiment]
+        options = dict(image=args.image) if args.experiment == "deploy" else {}
+        metadata[key] = experiment.run(config, directory, **options)
         metadata["status"] = "passed"
     except (OSError, ValueError, subprocess.SubprocessError, KeyError) as error:
         metadata["error"] = str(error)

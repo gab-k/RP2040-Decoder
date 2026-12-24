@@ -36,5 +36,41 @@ No programming, rescue attach or motion commands are issued. If the link
 fails, keep the bench disconnected from track and motor until you can
 confirm the debugger has detached or power cycle the target.
 
-The live check has been exercised on Legacy hardware. Powered experiments
-and the other instruments are still planned.
+## Deploy
+
+Build first with [testing/firmware/build.sh](firmware/README.md). Use the
+same bench conditions as the probe check.
+
+```sh
+python3 testing/run.py deploy --bench [--image build/decoder/Legacy]
+```
+
+The runner refuses a build directory that is not a Legacy build or whose
+`.bin` differs from `MANIFEST`. It attaches to core 0, runs the chip check,
+then prepares the chip for the probe's boot ROM flash routines:
+
+- disables the watchdog
+- masks all NVIC interrupts and stops SysTick
+- forces core 1 off as `multicore_reset_core1()` does
+
+It loads the ELF and reads the programmed range twice through the uncached
+XIP alias. Both reads must equal the `.bin`. It then releases core 1, clears
+watchdog scratch 4 and triggers a watchdog reboot across all blocks except
+the oscillators. It detaches immediately. Two later sessions check the boot
+words against the image and record one PC per core without judging it. The
+result folder keeps the deployed files and every GDB log.
+
+To recover from an interrupted load, run the same command again. This worked
+from the boot ROM after a failed erase.
+
+### Known probe limits
+
+- Attaching to one core can crash the other while it runs from flash. Black
+  Magic briefly disables flash execution on every attach to read the flash
+  parameters. A fault or a PC of `0xfffffffe` seen over SWD may come from the
+  probe. Use UART telemetry to judge a running decoder.
+- If the GDB server stops answering, reboot the probe with
+  `curl -X POST -d '{}' http://<probe>/api/v1/system/reboot`.
+
+The live check and deploy have been exercised on Legacy hardware. Powered
+experiments and the other instruments are still planned.
