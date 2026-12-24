@@ -79,6 +79,18 @@
  */
 #define WATCHDOG_TIMER_IN_MS 5000
 
+/**
+ * @def SERVICE_MODE_TIMEOUT_IN_US
+ * @brief Service mode ends when no reset or service mode packet is received for this time (NMRA S-9.2.3 Section C).
+ */
+#define SERVICE_MODE_TIMEOUT_IN_US 20000
+
+/**
+ * @def DIRECT_MODE_PACKET_LENGTH
+ * @brief Length of a direct mode packet in bytes, including the error detection byte (NMRA S-9.2.3 Section E).
+ */
+#define DIRECT_MODE_PACKET_LENGTH 4
+
 /*!
  * \brief Bitmasks used for clearing bits corresponding to function blocks
  *
@@ -361,17 +373,31 @@ static size_t detect_dcc_packet();
 static void bits_to_dcc_packet_data(dcc_packet_t * packet);
 
 /**
+ * @brief Handles reset packets and service mode packets.
+ *
+ * Service mode packets are only accepted after a reset packet and are executed once, as soon as two identical packets were received in a row.
+ * Any other valid packet or a timeout ends service mode. Afterwards packets for the addresses 112 to 127 are ignored until a valid packet
+ * for a different address is received, as leftover service mode packets could be mistaken for regular instructions.
+ *
+ * @note Refer to NMRA S-9.2.3 Sections C and E for more details.
+ *
+ * @param packet The received DCC packet, already checked for errors.
+ * @return false when the packet belongs to operations mode and still needs to be evaluated.
+ */
+static bool service_mode_evaluation(const dcc_packet_t * packet);
+
+/**
  * @brief Main message evaluation function
  *
  * Procedure:
- * 1. Check if input buffer contains a valid DCC message
- * 2. Split data into array of bytes
- * 3. Check for errors
- * 4. Check for matching address
- * 5. Check for reset message and set flag when reset message is received
+ * 1. Check for errors
+ * 2. Handle reset and service mode packets, see service_mode_evaluation()
+ * 3. Check for matching address
+ * 4. Evaluate the instruction
  *
+ * @param packet The received DCC packet.
  */
-static void evaluate_packet();
+static void evaluate_packet(dcc_packet_t * packet);
 
 /*!
  * \brief Track signal rising edge interrupt callback function

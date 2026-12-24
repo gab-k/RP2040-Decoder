@@ -31,16 +31,23 @@ enum { IO_IRQ_BANK0 = 13, HARDFAULT_EXCEPTION = -13 };
 // Observed and controlled by tests
 static uint16_t stub_pwm_level[32];
 static uint16_t stub_adc_value;
+static unsigned stub_pwm_pulses[32];    // times a nonzero level was set
+static uint64_t stub_time_us;
+static uint8_t *stub_flash_sector;      // CV sector, flash writes panic when unset
+static unsigned stub_flash_writes;
 
-static inline void pwm_set_gpio_level(uint gpio, uint16_t level) { stub_pwm_level[gpio] = level; }
+static inline void pwm_set_gpio_level(uint gpio, uint16_t level) {
+    stub_pwm_level[gpio] = level;
+    if (level) stub_pwm_pulses[gpio]++;
+}
 static inline uint16_t adc_fifo_get_blocking(void) { return stub_adc_value; }
 
-static inline absolute_time_t get_absolute_time(void) { return 0; }
+static inline absolute_time_t get_absolute_time(void) { return stub_time_us; }
 static inline int64_t absolute_time_diff_us(absolute_time_t a, absolute_time_t b) { return (int64_t)(b - a); }
 static inline uint32_t to_ms_since_boot(absolute_time_t t) { return (uint32_t)(t / 1000); }
 static inline uint get_core_num(void) { return 0; }
-static inline void busy_wait_ms(uint32_t ms) { (void)ms; }
-static inline void busy_wait_us(uint64_t us) { (void)us; }
+static inline void busy_wait_ms(uint32_t ms) { stub_time_us += ms * 1000ull; }
+static inline void busy_wait_us(uint64_t us) { stub_time_us += us; }
 static inline int getchar_timeout_us(uint32_t us) { (void)us; return PICO_ERROR_TIMEOUT; }
 static inline bool add_repeating_timer_ms(int32_t ms, repeating_timer_callback_t callback, void *data,
                                           repeating_timer_t *out) {
@@ -83,18 +90,22 @@ static inline void adc_gpio_init(uint gpio) { (void)gpio; }
 static inline void adc_run(bool run) { (void)run; }
 static inline void adc_select_input(uint input) { (void)input; }
 
-// Flash writes are not simulated. A test that reaches one must fail loudly.
+// Only the CV sector is simulated. Any other flash access must fail loudly.
 static inline void flash_do_cmd(const uint8_t *tx, uint8_t *rx, size_t count) {
     (void)tx; (void)rx; (void)count;
     panic("unexpected flash command");
 }
 static inline void flash_range_erase(uint32_t offset, size_t count) {
-    (void)offset; (void)count;
-    panic("unexpected flash erase");
+    if (!stub_flash_sector || offset != FLASH_TARGET_OFFSET || count != FLASH_SECTOR_SIZE)
+        panic("unexpected flash erase");
+    memset(stub_flash_sector, 0xFF, count);
+    stub_time_us += 45000;
 }
 static inline void flash_range_program(uint32_t offset, const uint8_t *data, size_t count) {
-    (void)offset; (void)data; (void)count;
-    panic("unexpected flash program");
+    if (!stub_flash_sector || offset != FLASH_TARGET_OFFSET || count > FLASH_SECTOR_SIZE)
+        panic("unexpected flash program");
+    for (size_t i = 0; i < count; i++) stub_flash_sector[i] &= data[i];
+    stub_flash_writes++;
 }
 static inline int flash_safe_execute(void (*function)(void *), void *data, uint32_t timeout) {
     (void)timeout;

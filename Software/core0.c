@@ -322,6 +322,11 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
 }
 
 static void program_mode(size_t const number_of_bytes, const uint8_t *const byte_array) {
+    // Only direct mode is supported, its packets are always 4 bytes long. Address-only, register and paged mode
+    // packets are 3 bytes long and have a different meaning.
+    if (number_of_bytes != DIRECT_MODE_PACKET_LENGTH) {
+        return;
+    }
     //First check for valid programming command ("address" 112-127)
     if (byte_array[number_of_bytes - 1] < 128 && byte_array[number_of_bytes - 1] > 111) {
         const uint8_t instruction_type_mask = 0b00001100;
@@ -538,7 +543,7 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
 
 static bool reset_message_check(size_t const number_of_bytes, const uint8_t *const byte_array) {
     // Check for reset message - When reset message is found, stop the motor and disable all functions.
-    if (byte_array[number_of_bytes - 1] == 0b00000000 && byte_array[number_of_bytes - 2] == 0b00000000) {
+    if (number_of_bytes == 3 && byte_array[number_of_bytes - 1] == 0b00000000 && byte_array[number_of_bytes - 2] == 0b00000000) {
         const direction_t dir = get_direction_of_speed_step(speed_step_target);
         // Set previous speed step target to current speed step target
         speed_step_target_prev = speed_step_target;
@@ -574,24 +579,69 @@ static void bits_to_dcc_packet_data(dcc_packet_t * packet) {
     }
 }
 
+static bool service_mode_evaluation(const dcc_packet_t *const packet) {
+    // Handles reset packets and service mode packets, returns false for packets which belong to operations mode
+    static bool allowed;                // A reset packet was received, service mode packets may follow
+    static bool ignore_service_packets; // Service mode was entered, operations mode has not been resumed yet
+    static bool executed;               // The current sequence of identical packets was already executed
+    static dcc_packet_t previous;       // Previous service mode packet, length == 0 when there is none
+    static absolute_time_t last_packet_time;
+
+    // Service mode ends when no reset or service mode packet was received for some time
+    if (allowed && absolute_time_diff_us(last_packet_time, get_absolute_time()) > SERVICE_MODE_TIMEOUT_IN_US) {
+        allowed = false;
+    }
+
+    if (reset_message_check(packet->length, packet->data)) {
+        allowed = true;
+        previous.length = 0;
+        last_packet_time = get_absolute_time();
+        return true;
+    }
+
+    const uint8_t address = packet->data[packet->length - 1];
+    if (address < 112 || address > 127) {
+        // Any other valid packet ends service mode
+        allowed = false;
+        ignore_service_packets = false;
+        return false;
+    }
+
+    if (!allowed) {
+        // Either a regular packet for a short address from 112 to 127 or a leftover service mode packet
+        return ignore_service_packets;
+    }
+
+    ignore_service_packets = true;
+    const bool identical = previous.length == packet->length &&
+                           memcmp(previous.data, packet->data, packet->length) == 0;
+    if (!identical) {
+        previous = *packet;
+        executed = false;
+    }
+    else if (!executed) {
+        // Execute once, as soon as two identical packets were received in a row
+        executed = true;
+        program_mode(packet->length, packet->data);
+    }
+    // Take the time after execution, no packets are received while writing to flash
+    last_packet_time = get_absolute_time();
+    return true;
+}
+
 static void evaluate_packet(dcc_packet_t * packet) {
     // DCC packet evaluation
-    static bool reset_message_flag;
     // Check for errors
-    if (error_detection(packet->length, packet->data)) {
-        // Check for matching address
-        if (address_evaluation(packet->length, packet->data)) {
-            reset_message_flag = false;
-            instruction_evaluation(packet->length, packet->data);
-        }
-        else if (reset_message_flag) {
-            // When previous packet was a reset message -> enter program mode
-            program_mode(packet->length, packet->data);
-        }
-        else {
-            // Check for reset message and set flag when reset message is received
-            reset_message_flag = reset_message_check(packet->length, packet->data);
-        }
+    if (!error_detection(packet->length, packet->data)) {
+        return;
+    }
+    // Service mode has priority, as its packets look like packets for the short addresses 112 to 127
+    if (service_mode_evaluation(packet)) {
+        return;
+    }
+    // Check for matching address
+    if (address_evaluation(packet->length, packet->data)) {
+        instruction_evaluation(packet->length, packet->data);
     }
 }
 

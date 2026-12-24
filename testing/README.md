@@ -15,8 +15,8 @@ Run all offline tests, including the firmware unit tests, without a probe or GDB
 
 The firmware unit tests (`tests/test_firmware_unit.py`) compile the decoder's `core0.c` and `core1.c` for
 this PC with the SDK stubs and C tests in `firmware/unit_tests/`, using address
-and undefined-behavior checks. They need GCC or Clang. Timing, multicore
-behavior and flash writes are not simulated.
+and undefined-behavior checks. They need GCC or Clang. Only the CV sector
+is simulated in flash. Real timing and multicore behavior are not covered.
 
 ## Wireless probe
 
