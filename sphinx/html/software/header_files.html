@@ -100,7 +100,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_318FUNCTION_GROUP_ALLE"><code class="docutils literal notranslate"><span class="pre">FUNCTION_GROUP_ALL</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv425increment_ring_buffer_idxP6size_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">increment_ring_buffer_idx()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv425increment_ring_buffer_idxPV6size_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">increment_ring_buffer_idx()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422call_flash_range_erasePv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_erase()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv424call_flash_range_programPv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_program()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417call_flash_do_cmdPv"><code class="docutils literal notranslate"><span class="pre">call_flash_do_cmd()</span></code></a></li>
@@ -116,6 +116,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419write_short_address7uint8_t"><code class="docutils literal notranslate"><span class="pre">write_short_address()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv425reset_cv_array_to_defaultv"><code class="docutils literal notranslate"><span class="pre">reset_cv_array_to_default()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv416write_cv_handler8uint16_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">write_cv_handler()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv415update_watchdogv"><code class="docutils literal notranslate"><span class="pre">update_watchdog()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412program_mode6size_tPCK7uint8_t"><code class="docutils literal notranslate"><span class="pre">program_mode()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv411set_outputs8uint32_t"><code class="docutils literal notranslate"><span class="pre">set_outputs()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv423update_active_functions8uint32_t7uint8_tb"><code class="docutils literal notranslate"><span class="pre">update_active_functions()</span></code></a></li>
@@ -540,6 +541,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422speed_step_target_prev"><code class="docutils literal notranslate"><span class="pre">speed_step_target_prev</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419cv_setup_check_done"><code class="docutils literal notranslate"><span class="pre">cv_setup_check_done</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv433flash_safe_execute_core_init_done"><code class="docutils literal notranslate"><span class="pre">flash_safe_execute_core_init_done</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv417motor_control_ran"><code class="docutils literal notranslate"><span class="pre">motor_control_ran</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv411error_state"><code class="docutils literal notranslate"><span class="pre">error_state</span></code></a></li>
 </ul>
 </li>
@@ -658,7 +660,7 @@
 <dl class="cpp macro">
 <dt class="sig sig-object cpp" id="c.WATCHDOG_TIMER_IN_MS">
 <span class="target" id="core0_8h_1aae5502652083e22fb33d15c03ab868be"></span><span class="sig-name descname"><span class="n"><span class="pre">WATCHDOG_TIMER_IN_MS</span></span></span><a class="headerlink" href="#c.WATCHDOG_TIMER_IN_MS" title="Link to this definition"></a><br /></dt>
-<dd><p>Watchdog timer setting, watchdog update needs to be called every WATCHDOG_TIMER_IN_MS milliseconds, otherwise decoder resets itself. </p>
+<dd><p>Watchdog timer setting, watchdog update needs to be called every WATCHDOG_TIMER_IN_MS milliseconds, otherwise decoder resets itself. Must be longer than an ADC offset adjustment, which takes about 2 seconds. See <a class="reference internal" href="#core0_8h_1a5a58273ed55627ff13e7538af660948d"><span class="std std-ref">update_watchdog()</span></a>. </p>
 </dd></dl>
 
 <dl class="cpp macro">
@@ -838,8 +840,8 @@
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv425increment_ring_buffer_idxP6size_t7uint8_t">
-<span id="_CPPv325increment_ring_buffer_idxP6size_t7uint8_t"></span><span id="_CPPv225increment_ring_buffer_idxP6size_t7uint8_t"></span><span id="increment_ring_buffer_idx__sP.uint8_t"></span><span class="target" id="core0_8h_1ad14ddb449755aef7e00db4d2f350b849"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">increment_ring_buffer_idx</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">idx</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">ring_buffer_length</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv425increment_ring_buffer_idxP6size_t7uint8_t" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv425increment_ring_buffer_idxPV6size_t7uint8_t">
+<span id="_CPPv325increment_ring_buffer_idxPV6size_t7uint8_t"></span><span id="_CPPv225increment_ring_buffer_idxPV6size_t7uint8_t"></span><span id="increment_ring_buffer_idx__sVP.uint8_t"></span><span class="target" id="core0_8h_1ac322d7504d49cd039672063a0e731910"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">increment_ring_buffer_idx</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">idx</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">ring_buffer_length</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv425increment_ring_buffer_idxPV6size_t7uint8_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Increment the index of a ring buffer. </p>
 <p>This function increments the provided index of a ring buffer, wrapping around to zero if the end of the buffer is reached.</p>
 <dl class="field-list simple">
@@ -1058,6 +1060,13 @@
 </ul>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv415update_watchdogv">
+<span id="_CPPv315update_watchdogv"></span><span id="_CPPv215update_watchdogv"></span><span id="update_watchdog"></span><span class="target" id="core0_8h_1a5a58273ed55627ff13e7538af660948d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">update_watchdog</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415update_watchdogv" title="Link to this definition"></a><br /></dt>
+<dd><p>Updates the watchdog if the motor controller on core1 has run since the last update. </p>
+<p>This is the only place where the watchdog gets updated, so the decoder resets itself when either core hangs. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -1358,7 +1367,7 @@ CV.h for reference)
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N17dcc_ring_buffer_t6wr_idxE">
-<span id="_CPPv3N17dcc_ring_buffer_t6wr_idxE"></span><span id="_CPPv2N17dcc_ring_buffer_t6wr_idxE"></span><span id="dcc_ring_buffer_t::wr_idx__s"></span><span class="target" id="structdcc__ring__buffer__t_1a5b6857b26f1750ffd1caebcbec07bd5b"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">wr_idx</span></span></span><a class="headerlink" href="#_CPPv4N17dcc_ring_buffer_t6wr_idxE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N17dcc_ring_buffer_t6wr_idxE"></span><span id="_CPPv2N17dcc_ring_buffer_t6wr_idxE"></span><span id="dcc_ring_buffer_t::wr_idx__sV"></span><span class="target" id="structdcc__ring__buffer__t_1a01eba16a39a5fe1879c572fdf467e011"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">wr_idx</span></span></span><a class="headerlink" href="#_CPPv4N17dcc_ring_buffer_t6wr_idxE" title="Link to this definition"></a><br /></dt>
 <dd><p>Index for the next write operation in the ring buffer. </p>
 </dd></dl>
 
@@ -3915,30 +3924,37 @@ CV.h for reference)
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv417speed_step_target">
-<span id="_CPPv317speed_step_target"></span><span id="_CPPv217speed_step_target"></span><span id="speed_step_target__speed_step_t"></span><span class="target" id="shared_8h_1a6149556cd834b8ad6551b9c480112dd4"></span><a class="reference internal" href="#_CPPv412speed_step_t" title="speed_step_t"><span class="n"><span class="pre">speed_step_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">speed_step_target</span></span></span><a class="headerlink" href="#_CPPv417speed_step_target" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv317speed_step_target"></span><span id="_CPPv217speed_step_target"></span><span id="speed_step_target__speed_step_tV"></span><span class="target" id="shared_8h_1a253726464f3e1f948b0ad5b28f7df2c5"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412speed_step_t" title="speed_step_t"><span class="n"><span class="pre">speed_step_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">speed_step_target</span></span></span><a class="headerlink" href="#_CPPv417speed_step_target" title="Link to this definition"></a><br /></dt>
 <dd><p>Target speed step for the decoder. </p>
 <p>This external variable represents the desired speed step that the decoder should aim to achieve. </p>
 </dd></dl>
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv422speed_step_target_prev">
-<span id="_CPPv322speed_step_target_prev"></span><span id="_CPPv222speed_step_target_prev"></span><span id="speed_step_target_prev__speed_step_t"></span><span class="target" id="shared_8h_1aaf0fe29634833b24ad0b8a9ac3ba7f32"></span><a class="reference internal" href="#_CPPv412speed_step_t" title="speed_step_t"><span class="n"><span class="pre">speed_step_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">speed_step_target_prev</span></span></span><a class="headerlink" href="#_CPPv422speed_step_target_prev" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv322speed_step_target_prev"></span><span id="_CPPv222speed_step_target_prev"></span><span id="speed_step_target_prev__speed_step_tV"></span><span class="target" id="shared_8h_1a52603c29bdfff9a87f8dab21f71d6e1b"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412speed_step_t" title="speed_step_t"><span class="n"><span class="pre">speed_step_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">speed_step_target_prev</span></span></span><a class="headerlink" href="#_CPPv422speed_step_target_prev" title="Link to this definition"></a><br /></dt>
 <dd><p>Previous target speed step. </p>
 <p>This variable holds the previous target speed step value for the decoder. It is used to keep track of the last speed step that was set. </p>
 </dd></dl>
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv419cv_setup_check_done">
-<span id="_CPPv319cv_setup_check_done"></span><span id="_CPPv219cv_setup_check_done"></span><span id="cv_setup_check_done__b"></span><span class="target" id="shared_8h_1a159e5f033e211ea3f489f8fc60727413"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cv_setup_check_done</span></span></span><a class="headerlink" href="#_CPPv419cv_setup_check_done" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv319cv_setup_check_done"></span><span id="_CPPv219cv_setup_check_done"></span><span id="cv_setup_check_done__bV"></span><span class="target" id="shared_8h_1aa023a23124c05d82519b3164bf5a1ce6"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cv_setup_check_done</span></span></span><a class="headerlink" href="#_CPPv419cv_setup_check_done" title="Link to this definition"></a><br /></dt>
 <dd><p>Indicates whether the CV setup check has been completed. </p>
 <p>This flag is used to track the status of the CV setup check. When the check is done, this variable should is set to true by core 0. </p>
 </dd></dl>
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv433flash_safe_execute_core_init_done">
-<span id="_CPPv333flash_safe_execute_core_init_done"></span><span id="_CPPv233flash_safe_execute_core_init_done"></span><span id="flash_safe_execute_core_init_done__b"></span><span class="target" id="shared_8h_1a161df4a8c1a0a10b8792ae8413be6d9f"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_safe_execute_core_init_done</span></span></span><a class="headerlink" href="#_CPPv433flash_safe_execute_core_init_done" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv333flash_safe_execute_core_init_done"></span><span id="_CPPv233flash_safe_execute_core_init_done"></span><span id="flash_safe_execute_core_init_done__bV"></span><span class="target" id="shared_8h_1a1677846f832ad3d0343bd4d70cc16cc7"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_safe_execute_core_init_done</span></span></span><a class="headerlink" href="#_CPPv433flash_safe_execute_core_init_done" title="Link to this definition"></a><br /></dt>
 <dd><p>Indicates whether the core initialization for safe flash execution is complete. </p>
 <p>This flag is used to signal the completion of the flash safe execute core initialization. When the initialization is done this variable is set to true by core 1. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv417motor_control_ran">
+<span id="_CPPv317motor_control_ran"></span><span id="_CPPv217motor_control_ran"></span><span id="motor_control_ran__bV"></span><span class="target" id="shared_8h_1a18fba467f4c6e8f00983deba69159b8f"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">motor_control_ran</span></span></span><a class="headerlink" href="#_CPPv417motor_control_ran" title="Link to this definition"></a><br /></dt>
+<dd><p>Indicates whether the motor controller has run since the last watchdog update. </p>
+<p>Set to true by core 1 after each run of the motor controller, set to false by core 0. See <a class="reference internal" href="#core0_8h_1a5a58273ed55627ff13e7538af660948d"><span class="std std-ref">update_watchdog()</span></a>. </p>
 </dd></dl>
 
 <dl class="cpp var">
