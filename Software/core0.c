@@ -118,6 +118,23 @@ unsigned int absolute_val(int x) {
     return (x + mask) ^ mask;
 }
 
+static bool save_cv_array(const uint8_t *const cv_array) {
+    // Flash has to be erased before it can be written
+    uintptr_t params_erase[] = {FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE};
+    int ret_val = flash_safe_execute(call_flash_range_erase, params_erase, FLASH_TIMEOUT_IN_MS);
+    if (ret_val != PICO_OK){
+        set_error(FLASH_SAFE_EXECUTE_ERASE_FAILURE);
+        return false;
+    }
+    uintptr_t params_program[] = {FLASH_TARGET_OFFSET, CV_ARRAY_SIZE, (uintptr_t)cv_array};
+    ret_val = flash_safe_execute(call_flash_range_program, params_program, FLASH_TIMEOUT_IN_MS);
+    if (ret_val != PICO_OK){
+        set_error(FLASH_SAFE_EXECUTE_PROGRAM_FAILURE);
+        return false;
+    }
+    return true;
+}
+
 static uint16_t two_std_dev(const uint16_t arr[], const uint32_t length) {
     // Calculate arithmetic average
     uint64_t sum = 0;
@@ -194,18 +211,7 @@ static void adc_offset_adjustment(uint32_t const n) {
     uint8_t CV_ARRAY_TEMP[CV_ARRAY_SIZE];
     memcpy(CV_ARRAY_TEMP, CV_ARRAY_FLASH, sizeof(CV_ARRAY_TEMP));
     CV_ARRAY_TEMP[CV_ADC_OFFSET] = overall_avg_offset;
-    uintptr_t params_erase[] = {FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE};
-    int ret_val = flash_safe_execute(call_flash_range_erase, params_erase, FLASH_TIMEOUT_IN_MS);
-    if (ret_val != PICO_OK){
-        set_error(FLASH_SAFE_EXECUTE_ERASE_FAILURE);
-        return;
-    }
-    uintptr_t params_program[] = {FLASH_TARGET_OFFSET, sizeof(CV_ARRAY_TEMP), (uintptr_t)CV_ARRAY_TEMP};
-    ret_val = flash_safe_execute(call_flash_range_program, params_program, FLASH_TIMEOUT_IN_MS);
-    if(ret_val != PICO_OK){
-        set_error(FLASH_SAFE_EXECUTE_PROGRAM_FAILURE);
-        return;
-    }
+    save_cv_array(CV_ARRAY_TEMP);
 }
 
 static void acknowledge() {
@@ -248,36 +254,22 @@ static void write_cv_byte(uint16_t cv_address, uint8_t cv_data) {
     uint8_t CV_ARRAY_TEMP[CV_ARRAY_SIZE];
     memcpy(CV_ARRAY_TEMP, CV_ARRAY_FLASH, sizeof(CV_ARRAY_TEMP));
     CV_ARRAY_TEMP[cv_address] = cv_data;
-    // First erase necessary amount of  blocks in flash and then rewrite to flash
-    uintptr_t params_erase[] = {FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE};
-    int ret_val = flash_safe_execute(call_flash_range_erase, params_erase, FLASH_TIMEOUT_IN_MS);
-    if (ret_val != PICO_OK){
-        set_error(FLASH_SAFE_EXECUTE_ERASE_FAILURE);
-        return;
-    }
-    uintptr_t params_program[] = { FLASH_TARGET_OFFSET, sizeof(CV_ARRAY_TEMP), (uintptr_t)CV_ARRAY_TEMP};
-    ret_val = flash_safe_execute(call_flash_range_program, params_program, FLASH_TIMEOUT_IN_MS);
-    if(ret_val != PICO_OK){
-        set_error(FLASH_SAFE_EXECUTE_PROGRAM_FAILURE);
-        return;
-    }
-    acknowledge();
+    if (save_cv_array(CV_ARRAY_TEMP)) acknowledge();
+}
+
+static void write_short_address(uint8_t const address) {
+    // All three CVs are changed in a single flash write
+    uint8_t CV_ARRAY_TEMP[CV_ARRAY_SIZE];
+    memcpy(CV_ARRAY_TEMP, CV_ARRAY_FLASH, sizeof(CV_ARRAY_TEMP));
+    CV_ARRAY_TEMP[CV_PRIMARY_ADDRESS] = address;
+    CV_ARRAY_TEMP[CV_CONFIGURATION] &= ~LONG_ADDRESS_ENABLED_MASK;
+    CV_ARRAY_TEMP[CV_CONSIST_ADDRESS] = 0;
+    if (save_cv_array(CV_ARRAY_TEMP)) acknowledge();
 }
 
 static void reset_cv_array_to_default(){
     // Reset all CVs to default (CV_ARRAY_DEFAULT)
-    uintptr_t params_erase[] = {FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE};
-    int ret_val = flash_safe_execute(call_flash_range_erase, params_erase, FLASH_TIMEOUT_IN_MS);
-    if (ret_val != PICO_OK){
-        set_error(FLASH_SAFE_EXECUTE_ERASE_FAILURE);
-        return;
-    }
-    uintptr_t params_program[] = {FLASH_TARGET_OFFSET, sizeof(CV_ARRAY_DEFAULT), (uintptr_t)CV_ARRAY_DEFAULT};
-    ret_val = flash_safe_execute(call_flash_range_program, params_program, FLASH_TIMEOUT_IN_MS);
-    if(ret_val != PICO_OK){
-        set_error(FLASH_SAFE_EXECUTE_PROGRAM_FAILURE);
-        return;
-    }
+    save_cv_array(CV_ARRAY_DEFAULT);
 }
 
 static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
@@ -289,7 +281,7 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
                 break;
             }
             else {
-                write_cv_byte(cv_index, cv_data);
+                write_short_address(cv_data);
             }
             break;
         case CV_VERSION: //CV_7
@@ -463,7 +455,7 @@ static bool address_evaluation(const uint8_t *const byte_array) {
     }
 
     // Long/extended address decoder configuration (CV_29 Bit5)
-    const bool long_address_enabled = CV_ARRAY_FLASH[CV_CONFIGURATION] & 0b00100000;
+    const bool long_address_enabled = CV_ARRAY_FLASH[CV_CONFIGURATION] & LONG_ADDRESS_ENABLED_MASK;
     uint16_t read_address;
     // Check if decoder is configured to receive long/extended address (CV_29 Bit5 set)
     if (long_address_enabled) {

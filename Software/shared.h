@@ -358,6 +358,7 @@ enum {
         CV_MOTOR_PWM_FREQUENCY      =   9 - 1,
         CV_LONG_ADDRESS_HIGH        =  17 - 1,  // Bits 8-13
         CV_LONG_ADDRESS_LOW         =  18 - 1,  // Bits 0-7
+        CV_CONSIST_ADDRESS          =  19 - 1,  // Not used, consists aren't supported
         CV_CONFIGURATION            =  29 - 1,  // Bit 5 selects the long address
         CV_INDEX_HIGH               =  31 - 1,
         CV_INDEX_LOW                =  32 - 1,

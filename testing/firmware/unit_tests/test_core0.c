@@ -316,6 +316,47 @@ static void bit_write_read_only(void) {
     CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], 0);
 }
 
+// Writing CV 1 also selects the short address and clears the consist address.
+static void short_address_write(void) {
+    setup_service();
+    CV(17) = 0xC3;
+    CV(18) = 0xE8;
+    CV(19) = 5;
+    CV(29) = 0xFF;
+    uint8_t expected[CV_ARRAY_SIZE];
+    memcpy(expected, cv_sector, sizeof(expected));
+    expected[1 - 1] = 42;
+    expected[19 - 1] = 0;
+    expected[29 - 1] = 0xDF;
+    SEND(42, 0x3F, 0x85);
+    CHECK_EQ(speed_step_target, RUNNING);
+    TIMES(3) RESET();
+    TIMES(5) WRITE_CV(1, 42);
+    for (int number = 1; number <= CV_ARRAY_SIZE; number++) CHECK_EQ(CV(number), expected[number - 1]);
+    CHECK_EQ(stub_flash_writes, 1);
+    CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], 1);
+    stub_time_us += 20000;
+    IDLE();
+    SEND(42, 0x3F, 0x85);
+    CHECK_EQ(speed_step_target, 0x85);
+}
+
+// An address which isn't allowed must not change the other two CVs either.
+static void short_address_invalid(void) {
+    setup_service();
+    CV(1) = 3;
+    CV(19) = 5;
+    CV(29) = 0x20;
+    TIMES(3) RESET();
+    TIMES(5) WRITE_CV(1, 0);
+    TIMES(3) RESET();
+    TIMES(5) WRITE_CV(1, 128);
+    CHECK_EQ(CV(1), 3);
+    CHECK_EQ(CV(19), 5);
+    CHECK_EQ(CV(29), 0x20);
+    CHECK_EQ(stub_flash_writes, 0);
+}
+
 static void factory_reset(void) {
     setup_service();
     CV(3) = 42;
@@ -427,6 +468,7 @@ int main(int argc, char **argv) {
         {"direct_write", direct_write}, {"direct_verify", direct_verify},
         {"bit_write", bit_write}, {"bit_write_invalid_value", bit_write_invalid_value},
         {"bit_write_read_only", bit_write_read_only},
+        {"short_address_write", short_address_write}, {"short_address_invalid", short_address_invalid},
         {"factory_reset", factory_reset}, {"page_preset_ignored", page_preset_ignored},
         {"single_packet_ignored", single_packet_ignored},
         {"write_without_reset", write_without_reset},

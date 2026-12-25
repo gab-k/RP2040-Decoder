@@ -131,6 +131,12 @@ enum {
 };
 
 /**
+ * @def LONG_ADDRESS_ENABLED_MASK
+ * @brief Bit 5 of CV_29, set when the long address (CV_17 and CV_18) is used instead of the short address (CV_1).
+ */
+#define LONG_ADDRESS_ENABLED_MASK 0b00100000
+
+/**
  * @brief Functions are received in groups, each group has its own instruction.
  */
 enum {
@@ -282,6 +288,14 @@ static void adc_offset_adjustment(uint32_t n);
 static void acknowledge();
 
 /*!
+ * \brief Replaces all CVs in flash. Sets an error when this fails.
+ *
+ * \param cv_array New values of all CVs (CV_ARRAY_SIZE bytes)
+ * \return true when all CVs were written
+ */
+static bool save_cv_array(const uint8_t *cv_array);
+
+/*!
  * \brief Function for verifying a single bit of a CV
  * \param cv_address CV Address
  * \param bit_val Value of bit to be verified
@@ -320,6 +334,15 @@ static void write_cv_byte(uint16_t cv_address, uint8_t cv_data);
  * \param bit_pos Position of the bit
  */
 static void write_cv_bit(uint16_t cv_address, bool bit_val, uint8_t bit_pos);
+
+/*!
+ * \brief Writes the short address (CV_1) and switches from the long to the short address.
+ *
+ * NMRA S-9.2.3 requires that writing CV_1 also clears bit 5 of CV_29 and the consist address (CV_19).
+ *
+ * \param address New short address
+ */
+static void write_short_address(uint8_t address);
 
 /*!
  * \brief This function sets all the CV values stored in flash back to their default settings (CV_ARRAY_DEFAULT).
