@@ -91,6 +91,25 @@
  */
 #define DIRECT_MODE_PACKET_LENGTH 4
 
+/**
+ * @brief Command bytes of the supported 2 byte long instructions (NMRA S-9.2.1 Section 2.3).
+ */
+enum {
+        CMD_SPEED_128_STEPS = 0b00111111,
+        CMD_F13_F20         = 0b11011110,
+        CMD_F21_F28         = 0b11011111,
+        CMD_F29_F36         = 0b11011000,
+};
+
+/**
+ * @brief Direct mode instruction types, bits 2 and 3 of the first byte (NMRA S-9.2.3 Section E).
+ */
+enum {
+        CV_VERIFY_BYTE = 0b00000100,
+        CV_VERIFY_BIT  = 0b00001000,
+        CV_WRITE_BYTE  = 0b00001100,
+};
+
 /*!
  * \brief Bitmasks used for clearing bits corresponding to function blocks
  *

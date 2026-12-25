@@ -334,26 +334,22 @@ static void program_mode(size_t const number_of_bytes, const uint8_t *const byte
         const uint8_t cv_address_ms_bits_mask = 0b00000011;
         const uint16_t cv_address_ms_bits = cv_address_ms_bits_mask & byte_array[0];
         const uint16_t cv_address = byte_array[1] + (cv_address_ms_bits << 8);
+        const uint8_t cv_data = byte_array[2];
 
-        if (instruction_type == 0b000001000) {
-            // Verify CV bit instruction
-            const uint8_t bit_pos_mask = 0b00000111;
-            const uint8_t bit_pos = bit_pos_mask & byte_array[2];
-            const uint8_t bit_val_mask = 0b00000001;
-            const uint8_t bit_val_uint = (byte_array[2] >> 3) & bit_val_mask;
-            const bool bit_val = bit_val_uint;
+        if (instruction_type == CV_VERIFY_BIT) {
+            // Verify CV bit instruction, cv_data = 1110-DBBB (D: bit value, BBB: bit position)
+            const uint8_t bit_pos = cv_data & 0b00000111;
+            const bool bit_val = cv_data & 0b00001000;
             verify_cv_bit(cv_address, bit_val, bit_pos);
         }
 
-        else if (instruction_type == 0b000000100) {
+        else if (instruction_type == CV_VERIFY_BYTE) {
             // Verify CV byte instruction
-            const uint8_t cv_data = byte_array[2];
             verify_cv_byte(cv_address, cv_data);
         }
 
-        else if (instruction_type == 0b000001100) {
+        else if (instruction_type == CV_WRITE_BYTE) {
             // Write CV byte instruction
-            const uint8_t cv_data = byte_array[2];
             write_cv_handler(cv_address, cv_data);
         }
         busy_wait_ms(5);
@@ -484,18 +480,18 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
     if (number_of_bytes < address_length + 2) {
         return;
     }
-    const size_t command_byte_start_index = address_length;
-    const uint8_t command_byte = byte_array[command_byte_start_index];
+    const uint8_t command_byte = byte_array[address_length];
     // The error detection byte must not be used as data for instructions with a length of 2 bytes
     const bool has_data_byte = number_of_bytes >= address_length + 3;
+    const uint8_t data_byte = has_data_byte ? byte_array[address_length + 1] : 0;
 
-    if (command_byte == 0b00111111) {
+    if (command_byte == CMD_SPEED_128_STEPS) {
         // 0011-1111 (128 Speed Step Control) - 2 Byte length
         if (!has_data_byte) {
             return;
         }
         speed_step_target_prev = speed_step_target;
-        speed_step_target = byte_array[command_byte_start_index + 1];
+        speed_step_target = data_byte;
         // Check for direction change
         const bool direction_changed = get_direction_of_speed_step(speed_step_target) !=
                                        get_direction_of_speed_step(speed_step_target_prev);
@@ -505,35 +501,38 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
         }
     }
 
-    else if (command_byte >> 6 == 0b00000010) {
+    else if (command_byte >> 6 == 0b10) {
         // 10XX-XXXX (Function Group Instruction)
         switch (command_byte >> 4) {
-            case 0b00001011:    // F5-F8
+            case 0b1011:    // 1011-XXXX: F8-F5
                 update_active_functions((command_byte << 5), 1, false);
                 break;
-            case 0b00001010:    // F9-F12
+            case 0b1010:    // 1010-XXXX: F12-F9
                 update_active_functions((command_byte << 9), 2, false);
                 break;
-            default:            // F0-F4
-                update_active_functions((((command_byte & 0b00001111) << 1) + ((command_byte & 0b00010000) >> 4)), 0, false);
+            default: {      // 100X-XXXX: F0, F4-F1
+                const uint8_t f0 = (command_byte >> 4) & 0b1;
+                const uint8_t f1_to_f4 = command_byte & 0b1111;
+                update_active_functions((f1_to_f4 << 1) | f0, 0, false);
                 break;
+            }
         }
     }
 
-    else if (command_byte >> 5 == 0b00000110) {
+    else if (command_byte >> 5 == 0b110) {
         // Feature Expansion Instruction 110X-XXXX - 2 Byte length for all supported instructions
         if (!has_data_byte) {
             return;
         }
         switch (command_byte) {
-            case 0b11011110: // F13-F20
-                update_active_functions((byte_array[command_byte_start_index + 1] << 13), 3, false);
+            case CMD_F13_F20:
+                update_active_functions((data_byte << 13), 3, false);
                 break;
-            case 0b11011111: // F21-F28
-                update_active_functions((byte_array[command_byte_start_index + 1] << 21), 4, false);
+            case CMD_F21_F28:
+                update_active_functions((data_byte << 21), 4, false);
                 break;
-            case 0b11011000: // F29-F31
-                update_active_functions(((uint32_t) byte_array[command_byte_start_index + 1] << 29), 5, false);
+            case CMD_F29_F36:   // Only F29-F31 are supported
+                update_active_functions(((uint32_t) data_byte << 29), 5, false);
                 break;
             default:
                 break;
