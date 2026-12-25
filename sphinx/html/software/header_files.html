@@ -66,6 +66,19 @@
 <li class="toctree-l3"><a class="reference internal" href="#c.DIRECT_MODE_PACKET_LENGTH"><code class="docutils literal notranslate"><span class="pre">DIRECT_MODE_PACKET_LENGTH</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">dcc_packet_t</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417dcc_ring_buffer_t"><code class="docutils literal notranslate"><span class="pre">dcc_ring_buffer_t</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4Ut1_0"><code class="docutils literal notranslate"><span class="pre">&#64;0</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_019CMD_SPEED_128_STEPSE"><code class="docutils literal notranslate"><span class="pre">CMD_SPEED_128_STEPS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_011CMD_F13_F20E"><code class="docutils literal notranslate"><span class="pre">CMD_F13_F20</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_011CMD_F21_F28E"><code class="docutils literal notranslate"><span class="pre">CMD_F21_F28</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_011CMD_F29_F36E"><code class="docutils literal notranslate"><span class="pre">CMD_F29_F36</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4Ut1_1"><code class="docutils literal notranslate"><span class="pre">&#64;1</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_114CV_VERIFY_BYTEE"><code class="docutils literal notranslate"><span class="pre">CV_VERIFY_BYTE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_113CV_VERIFY_BITE"><code class="docutils literal notranslate"><span class="pre">CV_VERIFY_BIT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_113CV_WRITE_BYTEE"><code class="docutils literal notranslate"><span class="pre">CV_WRITE_BYTE</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv425increment_ring_buffer_idxP6size_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">increment_ring_buffer_idx()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422call_flash_range_erasePv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_erase()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv424call_flash_range_programPv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_program()</span></code></a></li>
@@ -82,8 +95,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv411set_outputs8uint32_t"><code class="docutils literal notranslate"><span class="pre">set_outputs()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv423update_active_functions8uint32_t7uint8_tb"><code class="docutils literal notranslate"><span class="pre">update_active_functions()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415error_detection6size_tPK7uint8_t"><code class="docutils literal notranslate"><span class="pre">error_detection()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv415is_long_address6size_tA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">is_long_address()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv418address_evaluation6size_tA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">address_evaluation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv415is_long_addressA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">is_long_address()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv418address_evaluationA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">address_evaluation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422instruction_evaluation6size_tA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">instruction_evaluation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419reset_message_check6size_tPCK7uint8_t"><code class="docutils literal notranslate"><span class="pre">reset_message_check()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417detect_dcc_packetv"><code class="docutils literal notranslate"><span class="pre">detect_dcc_packet()</span></code></a></li>
@@ -170,6 +183,8 @@
 <li class="toctree-l2"><a class="reference internal" href="#shared-h">shared.h</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#c.LOG"><code class="docutils literal notranslate"><span class="pre">LOG</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c._125M"><code class="docutils literal notranslate"><span class="pre">_125M</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.CVS_PER_PWM_SLICE"><code class="docutils literal notranslate"><span class="pre">CVS_PER_PWM_SLICE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.CVS_PER_FUNCTION"><code class="docutils literal notranslate"><span class="pre">CVS_PER_FUNCTION</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv47error_t"><code class="docutils literal notranslate"><span class="pre">error_t</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4N7error_t36FLASH_SAFE_EXECUTE_CORE_INIT_FAILUREE"><code class="docutils literal notranslate"><span class="pre">FLASH_SAFE_EXECUTE_CORE_INIT_FAILURE</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4N7error_t32FLASH_SAFE_EXECUTE_ERASE_FAILUREE"><code class="docutils literal notranslate"><span class="pre">FLASH_SAFE_EXECUTE_ERASE_FAILURE</span></code></a></li>
@@ -444,9 +459,52 @@
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4N12speed_step_t22SPEED_STEP_FORWARD_126E"><code class="docutils literal notranslate"><span class="pre">SPEED_STEP_FORWARD_126</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4Ut1_2"><code class="docutils literal notranslate"><span class="pre">&#64;2</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_218CV_PRIMARY_ADDRESSE"><code class="docutils literal notranslate"><span class="pre">CV_PRIMARY_ADDRESS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_28CV_V_MINE"><code class="docutils literal notranslate"><span class="pre">CV_V_MIN</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_220CV_ACCELERATION_RATEE"><code class="docutils literal notranslate"><span class="pre">CV_ACCELERATION_RATE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_220CV_DECELERATION_RATEE"><code class="docutils literal notranslate"><span class="pre">CV_DECELERATION_RATE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_28CV_V_MAXE"><code class="docutils literal notranslate"><span class="pre">CV_V_MAX</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_28CV_V_MIDE"><code class="docutils literal notranslate"><span class="pre">CV_V_MID</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_210CV_VERSIONE"><code class="docutils literal notranslate"><span class="pre">CV_VERSION</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_215CV_MANUFACTURERE"><code class="docutils literal notranslate"><span class="pre">CV_MANUFACTURER</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_222CV_MOTOR_PWM_FREQUENCYE"><code class="docutils literal notranslate"><span class="pre">CV_MOTOR_PWM_FREQUENCY</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_220CV_LONG_ADDRESS_HIGHE"><code class="docutils literal notranslate"><span class="pre">CV_LONG_ADDRESS_HIGH</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_219CV_LONG_ADDRESS_LOWE"><code class="docutils literal notranslate"><span class="pre">CV_LONG_ADDRESS_LOW</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_216CV_CONFIGURATIONE"><code class="docutils literal notranslate"><span class="pre">CV_CONFIGURATION</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_213CV_INDEX_HIGHE"><code class="docutils literal notranslate"><span class="pre">CV_INDEX_HIGH</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_212CV_INDEX_LOWE"><code class="docutils literal notranslate"><span class="pre">CV_INDEX_LOW</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_215CV_FEED_FORWARDE"><code class="docutils literal notranslate"><span class="pre">CV_FEED_FORWARD</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_210CV_PID_TAUE"><code class="docutils literal notranslate"><span class="pre">CV_PID_TAU</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_220CV_PID_SAMPLING_TIMEE"><code class="docutils literal notranslate"><span class="pre">CV_PID_SAMPLING_TIME</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_215CV_PID_I_FACTORE"><code class="docutils literal notranslate"><span class="pre">CV_PID_I_FACTOR</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_215CV_PID_D_FACTORE"><code class="docutils literal notranslate"><span class="pre">CV_PID_D_FACTOR</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_225CV_PID_INTEGRAL_LIMIT_POSE"><code class="docutils literal notranslate"><span class="pre">CV_PID_INTEGRAL_LIMIT_POS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_225CV_PID_INTEGRAL_LIMIT_NEGE"><code class="docutils literal notranslate"><span class="pre">CV_PID_INTEGRAL_LIMIT_NEG</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_212CV_PID_KP_X0E"><code class="docutils literal notranslate"><span class="pre">CV_PID_KP_X0</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_212CV_PID_KP_X1E"><code class="docutils literal notranslate"><span class="pre">CV_PID_KP_X1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_212CV_PID_KP_X2E"><code class="docutils literal notranslate"><span class="pre">CV_PID_KP_X2</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_218CV_PID_KP_X1_SHIFTE"><code class="docutils literal notranslate"><span class="pre">CV_PID_KP_X1_SHIFT</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_217CV_EMF_ITERATIONSE"><code class="docutils literal notranslate"><span class="pre">CV_EMF_ITERATIONS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_212CV_EMF_DELAYE"><code class="docutils literal notranslate"><span class="pre">CV_EMF_DELAY</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_217CV_EMF_CUTOFF_LOWE"><code class="docutils literal notranslate"><span class="pre">CV_EMF_CUTOFF_LOW</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_218CV_EMF_CUTOFF_HIGHE"><code class="docutils literal notranslate"><span class="pre">CV_EMF_CUTOFF_HIGH</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_220CV_FACTORY_CONDITIONE"><code class="docutils literal notranslate"><span class="pre">CV_FACTORY_CONDITION</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_213CV_PWM_ENABLEE"><code class="docutils literal notranslate"><span class="pre">CV_PWM_ENABLE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_211CV_PWM_WRAPE"><code class="docutils literal notranslate"><span class="pre">CV_PWM_WRAP</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_220CV_PWM_CLOCK_DIVIDERE"><code class="docutils literal notranslate"><span class="pre">CV_PWM_CLOCK_DIVIDER</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_212CV_PWM_LEVELE"><code class="docutils literal notranslate"><span class="pre">CV_PWM_LEVEL</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_213CV_ADC_OFFSETE"><code class="docutils literal notranslate"><span class="pre">CV_ADC_OFFSET</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_226CV_MOTOR_PWM_CLOCK_DIVIDERE"><code class="docutils literal notranslate"><span class="pre">CV_MOTOR_PWM_CLOCK_DIVIDER</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_221CV_SPEED_HELPER_DELAYE"><code class="docutils literal notranslate"><span class="pre">CV_SPEED_HELPER_DELAY</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_227CV_FUNCTION_OUTPUTS_FORWARDE"><code class="docutils literal notranslate"><span class="pre">CV_FUNCTION_OUTPUTS_FORWARD</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_227CV_FUNCTION_OUTPUTS_REVERSEE"><code class="docutils literal notranslate"><span class="pre">CV_FUNCTION_OUTPUTS_REVERSE</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv411core1_entryv"><code class="docutils literal notranslate"><span class="pre">core1_entry()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412get_32bit_CV8uint16_t"><code class="docutils literal notranslate"><span class="pre">get_32bit_CV()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412get_16bit_CV8uint16_t"><code class="docutils literal notranslate"><span class="pre">get_16bit_CV()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv423get_motor_pwm_max_levelv"><code class="docutils literal notranslate"><span class="pre">get_motor_pwm_max_level()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv427get_direction_of_speed_step12speed_step_t"><code class="docutils literal notranslate"><span class="pre">get_direction_of_speed_step()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv49set_error7error_t"><code class="docutils literal notranslate"><span class="pre">set_error()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv411clear_error7error_t"><code class="docutils literal notranslate"><span class="pre">clear_error()</span></code></a></li>
@@ -605,6 +663,58 @@
 <span id="_CPPv317dcc_ring_buffer_t"></span><span id="_CPPv217dcc_ring_buffer_t"></span><span id="dcc_ring_buffer_t"></span><span class="target" id="core0_8h_1a4ddb9d7c0163fa57ff8d65c6fef6caaa"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv417dcc_ring_buffer_t" title="dcc_ring_buffer_t"><span class="n"><span class="pre">dcc_ring_buffer_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">dcc_ring_buffer_t</span></span></span><a class="headerlink" href="#_CPPv417dcc_ring_buffer_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Structure representing a ring buffer for DCC packets. </p>
 <p>This structure is used to manage a ring buffer that stores DCC packets. It contains an array of packets and indices for writing and reading. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-enums">Enums</p>
+<dl class="cpp enum">
+<dt class="sig sig-object cpp" id="_CPPv4Ut1_0">
+<span id="_CPPv3Ut1_0"></span><span class="target" id="core0_8h_1a06fc87d81c62e9abb8790b6e5713c55b"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">[anonymous]</span></span></span><a class="headerlink" href="#_CPPv4Ut1_0" title="Link to this definition"></a><br /></dt>
+<dd><p>Command bytes of the supported 2 byte long instructions (NMRA S-9.2.1 Section 2.3). </p>
+<p><em>Values:</em></p>
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_019CMD_SPEED_128_STEPSE">
+<span id="_CPPv3NUt1_019CMD_SPEED_128_STEPSE"></span><span class="target" id="core0_8h_1a06fc87d81c62e9abb8790b6e5713c55bae6ee47961644b68c8413b2f5b9390a16"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CMD_SPEED_128_STEPS</span></span></span><a class="headerlink" href="#_CPPv4NUt1_019CMD_SPEED_128_STEPSE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_011CMD_F13_F20E">
+<span id="_CPPv3NUt1_011CMD_F13_F20E"></span><span class="target" id="core0_8h_1a06fc87d81c62e9abb8790b6e5713c55baa6c2426d224dcb161dd4e3fd9b2a2cae"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CMD_F13_F20</span></span></span><a class="headerlink" href="#_CPPv4NUt1_011CMD_F13_F20E" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_011CMD_F21_F28E">
+<span id="_CPPv3NUt1_011CMD_F21_F28E"></span><span class="target" id="core0_8h_1a06fc87d81c62e9abb8790b6e5713c55bac5eb1fe5ec805e0613c4060778c62edc"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CMD_F21_F28</span></span></span><a class="headerlink" href="#_CPPv4NUt1_011CMD_F21_F28E" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_011CMD_F29_F36E">
+<span id="_CPPv3NUt1_011CMD_F29_F36E"></span><span class="target" id="core0_8h_1a06fc87d81c62e9abb8790b6e5713c55ba26b23776928bc9ff8b6f09e9d7dc3cce"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CMD_F29_F36</span></span></span><a class="headerlink" href="#_CPPv4NUt1_011CMD_F29_F36E" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="cpp enum">
+<dt class="sig sig-object cpp" id="_CPPv4Ut1_1">
+<span id="_CPPv3Ut1_1"></span><span class="target" id="core0_8h_1adf764cbdea00d65edcd07bb9953ad2b7"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">[anonymous]</span></span></span><a class="headerlink" href="#_CPPv4Ut1_1" title="Link to this definition"></a><br /></dt>
+<dd><p>Direct mode instruction types, bits 2 and 3 of the first byte (NMRA S-9.2.3 Section E). </p>
+<p><em>Values:</em></p>
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_114CV_VERIFY_BYTEE">
+<span id="_CPPv3NUt1_114CV_VERIFY_BYTEE"></span><span class="target" id="core0_8h_1adf764cbdea00d65edcd07bb9953ad2b7ab08969e86bbf8dfc4f71c603ea2077ce"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_VERIFY_BYTE</span></span></span><a class="headerlink" href="#_CPPv4NUt1_114CV_VERIFY_BYTEE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_113CV_VERIFY_BITE">
+<span id="_CPPv3NUt1_113CV_VERIFY_BITE"></span><span class="target" id="core0_8h_1adf764cbdea00d65edcd07bb9953ad2b7a878f0a70efbbbb9743ce3dffe244808c"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_VERIFY_BIT</span></span></span><a class="headerlink" href="#_CPPv4NUt1_113CV_VERIFY_BITE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_113CV_WRITE_BYTEE">
+<span id="_CPPv3NUt1_113CV_WRITE_BYTEE"></span><span class="target" id="core0_8h_1adf764cbdea00d65edcd07bb9953ad2b7ac97e32163e60ce1f290db2d6da267156"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_WRITE_BYTE</span></span></span><a class="headerlink" href="#_CPPv4NUt1_113CV_WRITE_BYTEE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
 </dd></dl>
 
 </div>
@@ -847,15 +957,12 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv415is_long_address6size_tA_K7uint8_t">
-<span id="_CPPv315is_long_address6size_tA_K7uint8_t"></span><span id="_CPPv215is_long_address6size_tA_K7uint8_t"></span><span id="is_long_address__s.uint8_tCA"></span><span class="target" id="core0_8h_1a57e6a46dbdf10b1fd2e2135f2ae6c5c7"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">is_long_address</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">number_of_bytes</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">byte_array</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415is_long_address6size_tA_K7uint8_t" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv415is_long_addressA_K7uint8_t">
+<span id="_CPPv315is_long_addressA_K7uint8_t"></span><span id="_CPPv215is_long_addressA_K7uint8_t"></span><span id="is_long_address__uint8_tCA"></span><span class="target" id="core0_8h_1a55fd89b0abc113982dd366941c75af2f"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">is_long_address</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">byte_array</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415is_long_addressA_K7uint8_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Check if the address is a long address. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>number_of_bytes</strong> – Number of bytes in the array. </p></li>
-<li><p><strong>byte_array</strong> – Pointer to the byte array. </p></li>
-</ul>
+<dd class="field-odd"><p><strong>byte_array</strong> – Pointer to the byte array. </p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>true if it is a long address, false otherwise. </p>
@@ -864,15 +971,12 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv418address_evaluation6size_tA_K7uint8_t">
-<span id="_CPPv318address_evaluation6size_tA_K7uint8_t"></span><span id="_CPPv218address_evaluation6size_tA_K7uint8_t"></span><span id="address_evaluation__s.uint8_tCA"></span><span class="target" id="core0_8h_1aaab4c0c2d54d43a9942734d5cf96aadb"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">address_evaluation</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">number_of_bytes</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">byte_array</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv418address_evaluation6size_tA_K7uint8_t" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv418address_evaluationA_K7uint8_t">
+<span id="_CPPv318address_evaluationA_K7uint8_t"></span><span id="_CPPv218address_evaluationA_K7uint8_t"></span><span id="address_evaluation__uint8_tCA"></span><span class="target" id="core0_8h_1a4270cc5e4d5574f7deeb77ec62052c0d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">address_evaluation</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">byte_array</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv418address_evaluationA_K7uint8_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Evaluate the address of the message. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>number_of_bytes</strong> – Number of bytes in the array. </p></li>
-<li><p><strong>byte_array</strong> – Pointer to the byte array. </p></li>
-</ul>
+<dd class="field-odd"><p><strong>byte_array</strong> – Pointer to the byte array. </p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>true if the address is correct, false otherwise. </p>
@@ -925,7 +1029,7 @@
 <dt class="sig sig-object cpp" id="_CPPv423bits_to_dcc_packet_dataP12dcc_packet_t">
 <span id="_CPPv323bits_to_dcc_packet_dataP12dcc_packet_t"></span><span id="_CPPv223bits_to_dcc_packet_dataP12dcc_packet_t"></span><span id="bits_to_dcc_packet_data__dcc_packet_tP"></span><span class="target" id="core0_8h_1ae96e458cf9871923aadf167299302663"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bits_to_dcc_packet_data</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv423bits_to_dcc_packet_dataP12dcc_packet_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Convert sequence of bits to byte array. </p>
-<p>For each byte in the byte array, shift the input bit buffer by 9 bits and save the result in the byte array. Bytes are ordered as follows: Start of transmission -&gt; byte_n(address byte) -&gt; … -&gt; byte_0(error detection byte) -&gt; end of transmission</p>
+<p>For each byte in the byte array, save the lowest 8 bits and shift a copy of the input bit buffer by 9 bits. Bytes are stored in transmission order: Start of transmission -&gt; data[0] (address byte) -&gt; … -&gt; data[length - 1] (error detection byte) -&gt; end of transmission</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>packet</strong> – Pointer to dcc packet struct which contains data and length of packet. </p>
@@ -1056,7 +1160,7 @@ CV.h for reference)
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N12dcc_packet_t4dataE">
 <span id="_CPPv3N12dcc_packet_t4dataE"></span><span id="_CPPv2N12dcc_packet_t4dataE"></span><span id="dcc_packet_t::data__uint8_tA"></span><span class="target" id="structdcc__packet__t_1a5d3ac754693b210ee03ca4e975f65486"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">data</span></span></span><span class="p"><span class="pre">[</span></span><span class="n"><span class="pre">RING_BUFFER_BYTES</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#_CPPv4N12dcc_packet_t4dataE" title="Link to this definition"></a><br /></dt>
-<dd><p>An array of bytes representing the DCC packet data. </p>
+<dd><p>Bytes in transmission order: data[0] is the (first) address byte, data[length - 1] is the error detection byte. </p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -1587,6 +1691,18 @@ CV.h for reference)
 <dt class="sig sig-object cpp" id="c._125M">
 <span class="target" id="shared_8h_1a11ae1c54493c00fc571ead5bca55d269"></span><span class="sig-name descname"><span class="n"><span class="pre">_125M</span></span></span><a class="headerlink" href="#c._125M" title="Link to this definition"></a><br /></dt>
 <dd><p>Constant value representing 125 million (125 x 10^6). </p>
+</dd></dl>
+
+<dl class="cpp macro">
+<dt class="sig sig-object cpp" id="c.CVS_PER_PWM_SLICE">
+<span class="target" id="shared_8h_1aeee9250264b5b1ae70f5e1e7a47a24e8"></span><span class="sig-name descname"><span class="n"><span class="pre">CVS_PER_PWM_SLICE</span></span></span><a class="headerlink" href="#c.CVS_PER_PWM_SLICE" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of CVs for each PWM slice, starting at CV_PWM_WRAP. </p>
+</dd></dl>
+
+<dl class="cpp macro">
+<dt class="sig sig-object cpp" id="c.CVS_PER_FUNCTION">
+<span class="target" id="shared_8h_1ad8fa96e9014500826ffa26c7b23b3563"></span><span class="sig-name descname"><span class="n"><span class="pre">CVS_PER_FUNCTION</span></span></span><a class="headerlink" href="#c.CVS_PER_FUNCTION" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of CVs for each function, 4 for forward direction followed by 4 for reverse direction. </p>
 </dd></dl>
 
 </div>
@@ -3204,6 +3320,209 @@ CV.h for reference)
 
 </dd></dl>
 
+<dl class="cpp enum">
+<dt class="sig sig-object cpp" id="_CPPv4Ut1_2">
+<span id="_CPPv3Ut1_2"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">[anonymous]</span></span></span><a class="headerlink" href="#_CPPv4Ut1_2" title="Link to this definition"></a><br /></dt>
+<dd><p>Array indices of the CVs used by the firmware, written as CV number - 1. </p>
+<p>See CV.h for a detailed description of each CV. </p>
+<p><em>Values:</em></p>
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_218CV_PRIMARY_ADDRESSE">
+<span id="_CPPv3NUt1_218CV_PRIMARY_ADDRESSE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5af899984e3cc08caf022493c610c3d84d"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PRIMARY_ADDRESS</span></span></span><a class="headerlink" href="#_CPPv4NUt1_218CV_PRIMARY_ADDRESSE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_28CV_V_MINE">
+<span id="_CPPv3NUt1_28CV_V_MINE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a7a8ac2d3e2817cf776efae6f9abc6123"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_V_MIN</span></span></span><a class="headerlink" href="#_CPPv4NUt1_28CV_V_MINE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_220CV_ACCELERATION_RATEE">
+<span id="_CPPv3NUt1_220CV_ACCELERATION_RATEE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a2a2a5f845e22f7204e6df933755d8bae"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_ACCELERATION_RATE</span></span></span><a class="headerlink" href="#_CPPv4NUt1_220CV_ACCELERATION_RATEE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_220CV_DECELERATION_RATEE">
+<span id="_CPPv3NUt1_220CV_DECELERATION_RATEE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a3a4bda71dc9a1b8102772d9e7bc5d9b5"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_DECELERATION_RATE</span></span></span><a class="headerlink" href="#_CPPv4NUt1_220CV_DECELERATION_RATEE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_28CV_V_MAXE">
+<span id="_CPPv3NUt1_28CV_V_MAXE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a632dda9b42d65e4cb157fb684d49505a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_V_MAX</span></span></span><a class="headerlink" href="#_CPPv4NUt1_28CV_V_MAXE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_28CV_V_MIDE">
+<span id="_CPPv3NUt1_28CV_V_MIDE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5afb2a58200b32fdcfd0a78a9affbd743d"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_V_MID</span></span></span><a class="headerlink" href="#_CPPv4NUt1_28CV_V_MIDE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_210CV_VERSIONE">
+<span id="_CPPv3NUt1_210CV_VERSIONE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a69cf1ee0c4b2cdd542c6f58f59a432f9"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_VERSION</span></span></span><a class="headerlink" href="#_CPPv4NUt1_210CV_VERSIONE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_215CV_MANUFACTURERE">
+<span id="_CPPv3NUt1_215CV_MANUFACTURERE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5ae476c3619d214022ff90ff1b9c11054b"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_MANUFACTURER</span></span></span><a class="headerlink" href="#_CPPv4NUt1_215CV_MANUFACTURERE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_222CV_MOTOR_PWM_FREQUENCYE">
+<span id="_CPPv3NUt1_222CV_MOTOR_PWM_FREQUENCYE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5acf803028dbfee53e7a5e0598369aac05"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_MOTOR_PWM_FREQUENCY</span></span></span><a class="headerlink" href="#_CPPv4NUt1_222CV_MOTOR_PWM_FREQUENCYE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_220CV_LONG_ADDRESS_HIGHE">
+<span id="_CPPv3NUt1_220CV_LONG_ADDRESS_HIGHE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a1ae4a955315c1267e4a0d6777f326b8e"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_LONG_ADDRESS_HIGH</span></span></span><a class="headerlink" href="#_CPPv4NUt1_220CV_LONG_ADDRESS_HIGHE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_219CV_LONG_ADDRESS_LOWE">
+<span id="_CPPv3NUt1_219CV_LONG_ADDRESS_LOWE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a61ac75b14bec43944aeead726a95f306"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_LONG_ADDRESS_LOW</span></span></span><a class="headerlink" href="#_CPPv4NUt1_219CV_LONG_ADDRESS_LOWE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_216CV_CONFIGURATIONE">
+<span id="_CPPv3NUt1_216CV_CONFIGURATIONE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a6aaea169cf5cf9048969aa04dfb5b7b8"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_CONFIGURATION</span></span></span><a class="headerlink" href="#_CPPv4NUt1_216CV_CONFIGURATIONE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_213CV_INDEX_HIGHE">
+<span id="_CPPv3NUt1_213CV_INDEX_HIGHE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5ae8471e3ad761fe6c39684835aacbfa16"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_INDEX_HIGH</span></span></span><a class="headerlink" href="#_CPPv4NUt1_213CV_INDEX_HIGHE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_212CV_INDEX_LOWE">
+<span id="_CPPv3NUt1_212CV_INDEX_LOWE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5ad5fb3804a35eed3b5237da075d05ab6f"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_INDEX_LOW</span></span></span><a class="headerlink" href="#_CPPv4NUt1_212CV_INDEX_LOWE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_215CV_FEED_FORWARDE">
+<span id="_CPPv3NUt1_215CV_FEED_FORWARDE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5aad210ab45595836b1a96d1b24343cea6"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_FEED_FORWARD</span></span></span><a class="headerlink" href="#_CPPv4NUt1_215CV_FEED_FORWARDE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_210CV_PID_TAUE">
+<span id="_CPPv3NUt1_210CV_PID_TAUE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5ab31b9a074d27cc5696389767c1f1bb67"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PID_TAU</span></span></span><a class="headerlink" href="#_CPPv4NUt1_210CV_PID_TAUE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_220CV_PID_SAMPLING_TIMEE">
+<span id="_CPPv3NUt1_220CV_PID_SAMPLING_TIMEE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5afa26ac0a6cf67042059dd50d09949644"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PID_SAMPLING_TIME</span></span></span><a class="headerlink" href="#_CPPv4NUt1_220CV_PID_SAMPLING_TIMEE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_215CV_PID_I_FACTORE">
+<span id="_CPPv3NUt1_215CV_PID_I_FACTORE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a284359e296aa5a6c9ef308d0704a323f"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PID_I_FACTOR</span></span></span><a class="headerlink" href="#_CPPv4NUt1_215CV_PID_I_FACTORE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_215CV_PID_D_FACTORE">
+<span id="_CPPv3NUt1_215CV_PID_D_FACTORE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a1e28e3e4f3ac2590680ec41fb5525c20"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PID_D_FACTOR</span></span></span><a class="headerlink" href="#_CPPv4NUt1_215CV_PID_D_FACTORE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_225CV_PID_INTEGRAL_LIMIT_POSE">
+<span id="_CPPv3NUt1_225CV_PID_INTEGRAL_LIMIT_POSE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5ae8a251ec5a555461e12e64d138780bb6"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PID_INTEGRAL_LIMIT_POS</span></span></span><a class="headerlink" href="#_CPPv4NUt1_225CV_PID_INTEGRAL_LIMIT_POSE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_225CV_PID_INTEGRAL_LIMIT_NEGE">
+<span id="_CPPv3NUt1_225CV_PID_INTEGRAL_LIMIT_NEGE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a8d994b250470f99b803f0410cf7e81f3"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PID_INTEGRAL_LIMIT_NEG</span></span></span><a class="headerlink" href="#_CPPv4NUt1_225CV_PID_INTEGRAL_LIMIT_NEGE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_212CV_PID_KP_X0E">
+<span id="_CPPv3NUt1_212CV_PID_KP_X0E"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a0798a234cd07ce19e0176ac0fc95bfb7"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PID_KP_X0</span></span></span><a class="headerlink" href="#_CPPv4NUt1_212CV_PID_KP_X0E" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_212CV_PID_KP_X1E">
+<span id="_CPPv3NUt1_212CV_PID_KP_X1E"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5aff4105f75eb6287dc1863b0a4e7f2c4d"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PID_KP_X1</span></span></span><a class="headerlink" href="#_CPPv4NUt1_212CV_PID_KP_X1E" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_212CV_PID_KP_X2E">
+<span id="_CPPv3NUt1_212CV_PID_KP_X2E"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5aa9b92106faf29b9ddd00de1788d917b3"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PID_KP_X2</span></span></span><a class="headerlink" href="#_CPPv4NUt1_212CV_PID_KP_X2E" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_218CV_PID_KP_X1_SHIFTE">
+<span id="_CPPv3NUt1_218CV_PID_KP_X1_SHIFTE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a8dfdf5d96ec6fefda0b4ee9730e30374"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PID_KP_X1_SHIFT</span></span></span><a class="headerlink" href="#_CPPv4NUt1_218CV_PID_KP_X1_SHIFTE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_217CV_EMF_ITERATIONSE">
+<span id="_CPPv3NUt1_217CV_EMF_ITERATIONSE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a2515bd4663292b9d3feb3e5de3a931ea"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_EMF_ITERATIONS</span></span></span><a class="headerlink" href="#_CPPv4NUt1_217CV_EMF_ITERATIONSE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_212CV_EMF_DELAYE">
+<span id="_CPPv3NUt1_212CV_EMF_DELAYE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a2adb5a86e52cb63f412027478b16c380"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_EMF_DELAY</span></span></span><a class="headerlink" href="#_CPPv4NUt1_212CV_EMF_DELAYE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_217CV_EMF_CUTOFF_LOWE">
+<span id="_CPPv3NUt1_217CV_EMF_CUTOFF_LOWE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a189a70115719d64878115ce3c29d7232"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_EMF_CUTOFF_LOW</span></span></span><a class="headerlink" href="#_CPPv4NUt1_217CV_EMF_CUTOFF_LOWE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_218CV_EMF_CUTOFF_HIGHE">
+<span id="_CPPv3NUt1_218CV_EMF_CUTOFF_HIGHE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5ae3cccd85620c7079f858ba84c38b1833"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_EMF_CUTOFF_HIGH</span></span></span><a class="headerlink" href="#_CPPv4NUt1_218CV_EMF_CUTOFF_HIGHE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_220CV_FACTORY_CONDITIONE">
+<span id="_CPPv3NUt1_220CV_FACTORY_CONDITIONE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a3d3a9ca3ca51329fa7aff78272f92f7e"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_FACTORY_CONDITION</span></span></span><a class="headerlink" href="#_CPPv4NUt1_220CV_FACTORY_CONDITIONE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_213CV_PWM_ENABLEE">
+<span id="_CPPv3NUt1_213CV_PWM_ENABLEE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a1f3cab4af2ac3bdb69de6cf05f904a65"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PWM_ENABLE</span></span></span><a class="headerlink" href="#_CPPv4NUt1_213CV_PWM_ENABLEE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_211CV_PWM_WRAPE">
+<span id="_CPPv3NUt1_211CV_PWM_WRAPE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a4dbd3341119a667286fd8cf018bdc74c"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PWM_WRAP</span></span></span><a class="headerlink" href="#_CPPv4NUt1_211CV_PWM_WRAPE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_220CV_PWM_CLOCK_DIVIDERE">
+<span id="_CPPv3NUt1_220CV_PWM_CLOCK_DIVIDERE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a5fb070e59220fc22e158f29a86ec7133"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PWM_CLOCK_DIVIDER</span></span></span><a class="headerlink" href="#_CPPv4NUt1_220CV_PWM_CLOCK_DIVIDERE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_212CV_PWM_LEVELE">
+<span id="_CPPv3NUt1_212CV_PWM_LEVELE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a845e85148bd4e060101766badc6a7751"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PWM_LEVEL</span></span></span><a class="headerlink" href="#_CPPv4NUt1_212CV_PWM_LEVELE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_213CV_ADC_OFFSETE">
+<span id="_CPPv3NUt1_213CV_ADC_OFFSETE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a6fc8914036e51917857325b459d112b8"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_ADC_OFFSET</span></span></span><a class="headerlink" href="#_CPPv4NUt1_213CV_ADC_OFFSETE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_226CV_MOTOR_PWM_CLOCK_DIVIDERE">
+<span id="_CPPv3NUt1_226CV_MOTOR_PWM_CLOCK_DIVIDERE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a97c6d13c8262ad91edbe32c69dc1ea54"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_MOTOR_PWM_CLOCK_DIVIDER</span></span></span><a class="headerlink" href="#_CPPv4NUt1_226CV_MOTOR_PWM_CLOCK_DIVIDERE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_221CV_SPEED_HELPER_DELAYE">
+<span id="_CPPv3NUt1_221CV_SPEED_HELPER_DELAYE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5afb2705286b4e50d001b3cf2026a8f29e"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_SPEED_HELPER_DELAY</span></span></span><a class="headerlink" href="#_CPPv4NUt1_221CV_SPEED_HELPER_DELAYE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_227CV_FUNCTION_OUTPUTS_FORWARDE">
+<span id="_CPPv3NUt1_227CV_FUNCTION_OUTPUTS_FORWARDE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a7cd50206e00e877ded17d3b09d137775"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_FUNCTION_OUTPUTS_FORWARD</span></span></span><a class="headerlink" href="#_CPPv4NUt1_227CV_FUNCTION_OUTPUTS_FORWARDE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_227CV_FUNCTION_OUTPUTS_REVERSEE">
+<span id="_CPPv3NUt1_227CV_FUNCTION_OUTPUTS_REVERSEE"></span><span class="target" id="shared_8h_1a99fb83031ce9923c84392b4e92f956b5a73556f8125b5233170c68212223e0517"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_FUNCTION_OUTPUTS_REVERSE</span></span></span><a class="headerlink" href="#_CPPv4NUt1_227CV_FUNCTION_OUTPUTS_REVERSEE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
@@ -3240,6 +3559,17 @@ CV.h for reference)
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The 16-bit CV value starting from the specified index. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv423get_motor_pwm_max_levelv">
+<span id="_CPPv323get_motor_pwm_max_levelv"></span><span id="_CPPv223get_motor_pwm_max_levelv"></span><span id="get_motor_pwm_max_level"></span><span class="target" id="shared_8h_1a215136498e7ed900566d9b2a2052c10f"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">get_motor_pwm_max_level</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv423get_motor_pwm_max_levelv" title="Link to this definition"></a><br /></dt>
+<dd><p>Motor PWM level for a duty cycle of 100%, calculated from the PWM frequency in CV_9. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>PWM level, equal to the number of counter steps in one PWM cycle. </p>
 </dd>
 </dl>
 </dd></dl>
