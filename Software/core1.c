@@ -7,7 +7,8 @@
 #include "core1.h"
 
 struct repeating_timer pid_control_timer, speed_helper_timer;
-bool controller_flag, speed_helper_flag = false;
+volatile bool controller_flag = false;
+volatile bool speed_helper_flag = false;
 
 
 // Measures Back-EMF voltage (proportional to the rotational speed of the motor) on GPIO 28 and GPIO 29 respectively (depending on direction)
@@ -364,7 +365,7 @@ void core1_entry() {
     // Wait for core0 to finish CV check (see cv_setup_check)
     LOG(1, "Waiting for CV check flag...\n");
     while(!cv_setup_check_done){
-        watchdog_update(); // Update watchdog while waiting on core0
+        tight_loop_contents();
     }
 
     controller_parameter_t control_parameter;
@@ -382,14 +383,14 @@ void core1_entry() {
         if (controller_flag) {
             controller_general(ctrl_par);
             controller_flag = false;
+            motor_control_ran = true;  // Core0 only updates the watchdog when this is set
         }
         else if (speed_helper_flag) {
             speed_helper(ctrl_par);
             speed_helper_flag = false;
         }
         else {
-            watchdog_update();
+            tight_loop_contents();
         }
-        
     }
 }

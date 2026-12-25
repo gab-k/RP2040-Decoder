@@ -56,6 +56,7 @@ static void send(const uint8_t *bytes, size_t count) {
     CHECK_EQ(dcc_r_buf.packets[idx].length, count + 1);
     evaluate_packet(&dcc_r_buf.packets[idx]);
 }
+#define TIMES(count) for (int i_ = 0; i_ < (count); i_++)
 #define SEND(...) send((const uint8_t[]){__VA_ARGS__}, sizeof((const uint8_t[]){__VA_ARGS__}))
 
 // Maps one function to GPIO 2 (PWM, level 100) in both directions so it can be observed.
@@ -209,6 +210,18 @@ static void function_one_byte(void) {
     CHECK_EQ(stub_pwm_level[2], 100);
 }
 
+// Core 0 is alive here, the watchdog must also depend on the motor controller on core 1.
+static void watchdog_needs_controller(void) {
+    update_watchdog();
+    CHECK_EQ(stub_watchdog_updates, 0);
+    motor_control_ran = true;
+    TIMES(3) update_watchdog();
+    CHECK_EQ(stub_watchdog_updates, 1);
+    motor_control_ran = true;
+    update_watchdog();
+    CHECK_EQ(stub_watchdog_updates, 2);
+}
+
 // Service mode, NMRA S-9.2.3 sections C and E
 
 static uint8_t cv_sector[FLASH_SECTOR_SIZE];
@@ -230,7 +243,6 @@ static void setup_service(void) {
     SEND(0x78 | ((number) - 1) >> 8, ((number) - 1) & 0xFF, 0xE0 | (value) << 3 | (bit))
 #define WRITE_BIT(number, bit, value) \
     SEND(0x78 | ((number) - 1) >> 8, ((number) - 1) & 0xFF, 0xF0 | (value) << 3 | (bit))
-#define TIMES(count) for (int i_ = 0; i_ < (count); i_++)
 
 static void direct_write(void) {
     setup_service();
@@ -465,6 +477,7 @@ int main(int argc, char **argv) {
         {"function_long_address", function_long_address}, {"other_addresses", other_addresses},
         {"truncated_function", truncated_function},
         {"function_one_byte", function_one_byte},
+        {"watchdog_needs_controller", watchdog_needs_controller},
         {"direct_write", direct_write}, {"direct_verify", direct_verify},
         {"bit_write", bit_write}, {"bit_write_invalid_value", bit_write_invalid_value},
         {"bit_write_read_only", bit_write_read_only},

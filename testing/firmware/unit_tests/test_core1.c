@@ -1,4 +1,5 @@
 // Startup controller in core1.c.
+#include <setjmp.h>
 #include "core1.c"
 #include "shared.c"
 #include "check.h"
@@ -53,11 +54,40 @@ static void stalled_motor_stays_within_limit(void) {
     CHECK_EQ(ctrl.mode, STARTUP_MODE);
 }
 
+// Core 1 must report the controller, but never update the watchdog itself.
+static jmp_buf core1_stopped;
+
+static void core1_idle(void) {
+    static int step;
+    switch (step++) {
+        case 0: CHECK_EQ(motor_control_ran, false); break;
+        case 1: speed_helper_timer_callback(NULL); break;
+        case 2:
+            CHECK_EQ(speed_helper_flag, false);
+            CHECK_EQ(motor_control_ran, false);  // the speed helper alone doesn't control the motor
+            controller_timer_callback(NULL);
+            break;
+        default:
+            CHECK_EQ(controller_flag, false);
+            CHECK_EQ(motor_control_ran, true);
+            longjmp(core1_stopped, 1);
+    }
+}
+
+static void core1_reports_controller(void) {
+    setup();
+    cv_setup_check_done = true;
+    stub_idle = core1_idle;
+    if (!setjmp(core1_stopped)) core1_entry();
+    CHECK_EQ(stub_watchdog_updates, 0);
+}
+
 int main(int argc, char **argv) {
     static const unit_test_t tests[] = {
         {"empty_history", empty_history}, {"partial_history", partial_history},
         {"full_history", full_history}, {"zero_entry_in_history", zero_entry_in_history},
         {"first_start_ramps_from_zero", first_start_ramps_from_zero},
+        {"core1_reports_controller", core1_reports_controller},
         {"stalled_motor_stays_within_limit", stalled_motor_stays_within_limit},
     };
     return run_tests(argc, argv, tests, sizeof(tests) / sizeof(tests[0]));

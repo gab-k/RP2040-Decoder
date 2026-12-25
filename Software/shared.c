@@ -7,10 +7,11 @@
 #include "shared.h"
 
 // TODO: Implement getter and setter functions for speed steps, checking validity of speed step values.
-speed_step_t speed_step_target = SPEED_STEP_REVERSE_STOP;
-speed_step_t speed_step_target_prev = SPEED_STEP_REVERSE_STOP;
-bool cv_setup_check_done = false;
-bool flash_safe_execute_core_init_done = false;
+volatile speed_step_t speed_step_target = SPEED_STEP_REVERSE_STOP;
+volatile speed_step_t speed_step_target_prev = SPEED_STEP_REVERSE_STOP;
+volatile bool cv_setup_check_done = false;
+volatile bool flash_safe_execute_core_init_done = false;
+volatile bool motor_control_ran = false;
 error_t error_state = 0;
 
 // Functions in shared.c are accessed by both cores

@@ -22,7 +22,7 @@ uint64_t input_bit_buffer = 0;
 dcc_ring_buffer_t dcc_r_buf = {0};
 
 
-static void increment_ring_buffer_idx(size_t * idx, uint8_t ring_buffer_length) {
+static void increment_ring_buffer_idx(volatile size_t * idx, uint8_t ring_buffer_length) {
     // Takes index variable as a pointer and increments it by 1. When index reaches the end of the ring buffer, it wraps around.
     // The wrap around value is the length of the ring buffer.
     *idx = (*idx + 1) % ring_buffer_length;
@@ -725,6 +725,13 @@ static void init_outputs() {
     }
 }
 
+static void update_watchdog() {
+    if (motor_control_ran) {
+        motor_control_ran = false;
+        watchdog_update();
+    }
+}
+
 static void cv_setup_check() {
     LOG(1, "Checking CV array for factory state of flash or missing ADC offset setup...\n");
     // Check for flash factory setting and set CV_FLASH_ARRAY to default values when factory condition ("0xFF") is found.
@@ -851,7 +858,7 @@ int main() {
     // Wait for core1 to call flash_safe_execute_core_init() and set the flash_safe_execute_core_init_done flag
     LOG(1, "Waiting for flash_safe_execute_core_init_done flag...\n");
     while (!flash_safe_execute_core_init_done) {
-        watchdog_update();
+        tight_loop_contents();
     }
     
     // Check CV array for factory state of flash or missing ADC offset setup
@@ -865,7 +872,6 @@ int main() {
     
     // Enable the watchdog, requiring the watchdog to be updated every WATCHDOG_TIMER_IN_MS milliseconds or the chip will reboot
     // second arg is pause on debug which means the watchdog will pause when stepping through code
-    // Watchdog is updated by core0 and core1 whenever there is time and hopefully soon enough to prevent a reboot.
     watchdog_enable(WATCHDOG_TIMER_IN_MS, 1);
     
     // Endless loop
@@ -880,8 +886,6 @@ int main() {
                 LOG(1, "Time to evaluate message: %lld us\n", absolute_time_diff_us(start_time, end_time));
             }
         }
-        else {
-            watchdog_update();
-        }
+        update_watchdog();
     }
 }

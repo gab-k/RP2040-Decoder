@@ -76,6 +76,7 @@
 /**
  * @def WATCHDOG_TIMER_IN_MS
  * @brief Watchdog timer setting, watchdog update needs to be called every WATCHDOG_TIMER_IN_MS milliseconds, otherwise decoder resets itself.
+ *        Must be longer than an ADC offset adjustment, which takes about 2 seconds. See update_watchdog().
  */
 #define WATCHDOG_TIMER_IN_MS 5000
 
@@ -195,7 +196,7 @@ typedef struct dcc_ring_buffer_t {
         /*! Array of DCC packets stored in the ring buffer. */
         dcc_packet_t packets[RING_BUFFER_PACKETS];
         /*! Index for the next write operation in the ring buffer. */
-        size_t wr_idx;
+        volatile size_t wr_idx;
         /*! Index for the next read operation in the ring buffer. */
         size_t rd_idx;
 } dcc_ring_buffer_t;
@@ -211,7 +212,7 @@ typedef struct dcc_ring_buffer_t {
  * @param idx Pointer to the index to be incremented.
  * @param ring_buffer_length The length of the ring buffer.
  */
-static void increment_ring_buffer_idx(size_t * idx, uint8_t ring_buffer_length);
+static void increment_ring_buffer_idx(volatile size_t * idx, uint8_t ring_buffer_length);
 
 /*!
  * \brief Function for erasing a sector of flash memory.
@@ -359,6 +360,13 @@ static void reset_cv_array_to_default();
  * \param cv_data The data byte to write to the CV
  */
 static void write_cv_handler(uint16_t cv_index, uint8_t cv_data);
+
+/*!
+ * \brief Updates the watchdog if the motor controller on core1 has run since the last update.
+ *
+ * This is the only place where the watchdog gets updated, so the decoder resets itself when either core hangs.
+ */
+static void update_watchdog();
 
 /*!
  * \brief CV Programming mode function

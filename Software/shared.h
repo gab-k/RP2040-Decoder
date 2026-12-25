@@ -407,7 +407,7 @@ enum {
  * This external variable represents the desired speed step that the decoder
  * should aim to achieve.
  */
-extern speed_step_t speed_step_target;
+extern volatile speed_step_t speed_step_target;
 
 /**
  * @brief Previous target speed step.
@@ -415,7 +415,7 @@ extern speed_step_t speed_step_target;
  * This variable holds the previous target speed step value for the decoder.
  * It is used to keep track of the last speed step that was set.
  */
-extern speed_step_t speed_step_target_prev;
+extern volatile speed_step_t speed_step_target_prev;
 
 /**
  * @brief Indicates whether the CV setup check has been completed.
@@ -423,7 +423,7 @@ extern speed_step_t speed_step_target_prev;
  * This flag is used to track the status of the CV setup check.
  * When the check is done, this variable should is set to true by core 0.
  */
-extern bool cv_setup_check_done;
+extern volatile bool cv_setup_check_done;
 
 
 /**
@@ -432,7 +432,15 @@ extern bool cv_setup_check_done;
  * This flag is used to signal the completion of the flash safe execute core initialization.
  * When the initialization is done this variable is set to true by core 1. 
  */
-extern bool flash_safe_execute_core_init_done;
+extern volatile bool flash_safe_execute_core_init_done;
+
+
+/**
+ * @brief Indicates whether the motor controller has run since the last watchdog update.
+ *
+ * Set to true by core 1 after each run of the motor controller, set to false by core 0. See update_watchdog().
+ */
+extern volatile bool motor_control_ran;
 
 
 /**
