@@ -85,7 +85,7 @@ Even though :math:`CV_{8}` is defined as a Read-only CV, writing a value of ``8`
 
 :math:`CV_{11}` - Packet timeout
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-If no package is received for :math:`x = CV_{11}` seconds the decoder will automatically stop the motor (Emergency Stop).
+If no packet is received for :math:`x = CV_{11}` seconds the decoder will automatically stop the motor (Emergency Stop).
 
 :math:`CV_{12}` - Permitted operating modes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

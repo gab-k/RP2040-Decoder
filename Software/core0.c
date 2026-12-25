@@ -525,10 +525,7 @@ static bool reset_message_check(size_t const number_of_bytes, const uint8_t *con
 }
 
 static size_t detect_dcc_packet() {
-    // Checks for valid package - looking for correct preamble using bitmasks
-    // returns number of bytes if valid bit-pattern is found. Otherwise INVALID_PACKAGE is returned.
-    // INVALID_PACKAGE is defined in core0.h as SIZE_MAX (maximum value of size_t)
-    size_t number_of_bytes = INVALID_PACKAGE;
+    size_t number_of_bytes = INVALID_PACKET;
     const uint64_t masked_message_3_bytes = input_bit_buffer & MESSAGE_MASK_3_BYTES;
     if (masked_message_3_bytes == MESSAGE_3_BYTES) number_of_bytes = 3;
     const uint64_t masked_message_4_bytes = input_bit_buffer & MESSAGE_MASK_4_BYTES;
@@ -648,7 +645,7 @@ static void track_signal_fall() {
     // Check if input buffer contains a valid dcc packet
     dcc_packet_t *const packet = &dcc_r_buf.packets[dcc_r_buf.wr_idx];
     packet->length = detect_dcc_packet();
-    if (packet->length != INVALID_PACKAGE) {
+    if (packet->length != INVALID_PACKET) {
         bits_to_dcc_packet_data(packet);
         dcc_r_buf.wr_idx = next_ring_buffer_idx(dcc_r_buf.wr_idx);
         // Buffer is full -> drop the oldest packet

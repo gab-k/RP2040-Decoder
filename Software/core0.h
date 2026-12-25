@@ -41,10 +41,10 @@
 #define MESSAGE_MASK_5_BYTES 0b11111111111000000001000000001000000001000000001000000001
 
 /**
- * @def INVALID_PACKAGE
+ * @def INVALID_PACKET
  * @brief Return value of detect_dcc_packet() when the packet is invalid, meaning no packet was detected
  */
-#define INVALID_PACKAGE SIZE_MAX
+#define INVALID_PACKET 0
 
 /**
  * @def RING_BUFFER_PACKETS
@@ -441,18 +441,14 @@ static void instruction_evaluation(size_t  number_of_bytes, const uint8_t byte_a
 /**
  * @brief Check for reset message - When reset message is found, stop the motor and disable all functions.
  *
- * @return Number of bytes if valid reset message bit-pattern is found. Otherwise -1 is returned.
+ * @return true if the packet is a reset message.
  */
 static bool reset_message_check(size_t number_of_bytes, const uint8_t *const byte_array);
 
 /**
- * @brief Verify DCC message
+ * @brief Checks whether input_bit_buffer contains a complete DCC packet, including the preamble.
  *
- * Procedure:
- * 1. Check for valid preamble using bitmasks
- * 2. Return number of bytes if valid bit-pattern is found. Otherwise -1 is returned.
- *
- * \return Number of bytes if valid bit-pattern is found. Otherwise return -1.
+ * @return Length of the packet in bytes, INVALID_PACKET when there is none.
  */
 static size_t detect_dcc_packet();
 
