@@ -105,9 +105,9 @@ enum {
  * @brief Direct mode instruction types, bits 2 and 3 of the first byte (NMRA S-9.2.3 Section E).
  */
 enum {
-        CV_VERIFY_BYTE = 0b00000100,
-        CV_VERIFY_BIT  = 0b00001000,
-        CV_WRITE_BYTE  = 0b00001100,
+        CV_VERIFY_BYTE      = 0b00000100,
+        CV_BIT_MANIPULATION = 0b00001000,   // Verify or write a single bit
+        CV_WRITE_BYTE       = 0b00001100,
 };
 
 /**
@@ -310,9 +310,32 @@ static void verify_cv_byte(uint16_t cv_address, uint8_t cv_data);
 static void write_cv_byte(uint16_t cv_address, uint8_t cv_data);
 
 /*!
+ * \brief Writes a single bit of a CV, the other bits stay the same.
+ *
+ * The same rules as for writing the whole byte apply, see write_cv_handler(). CV_7 and CV_8 are ignored, because
+ * ADC offset adjustment and factory reset shall only be triggered by writing the whole byte.
+ *
+ * \param cv_address CV Address
+ * \param bit_val New value of the bit
+ * \param bit_pos Position of the bit
+ */
+static void write_cv_bit(uint16_t cv_address, bool bit_val, uint8_t bit_pos);
+
+/*!
  * \brief This function sets all the CV values stored in flash back to their default settings (CV_ARRAY_DEFAULT).
  */
 static void reset_cv_array_to_default();
+
+/*!
+ * \brief Writes a CV if the value is allowed, and handles CVs with special functions.
+ *
+ * Invalid values and writes to read only CVs are ignored. CV_7 = 7 triggers the ADC offset adjustment and
+ * CV_8 = 8 resets all CVs to default.
+ *
+ * \param cv_index Index of the CV, which is the CV number minus 1
+ * \param cv_data The data byte to write to the CV
+ */
+static void write_cv_handler(uint16_t cv_index, uint8_t cv_data);
 
 /*!
  * \brief CV Programming mode function
@@ -321,7 +344,7 @@ static void reset_cv_array_to_default();
  * 
  * Procedure:
  * 1. Checks for a valid programming command.
- * 2. Evaluates the type of programming instruction (Write byte / Verify byte / Verify bit) and runs the corresponding function. See verify_cv_byte(), verify_cv_bit() and write_cv_byte().
+ * 2. Evaluates the type of programming instruction (Write byte / Verify byte / Write bit / Verify bit) and runs the corresponding function. See write_cv_handler(), verify_cv_byte(), write_cv_bit() and verify_cv_bit().
  *
  * @param number_of_bytes The number of bytes in the array.
  * @param byte_array A pointer to the byte array.

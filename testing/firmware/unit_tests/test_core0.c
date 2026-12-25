@@ -228,6 +228,8 @@ static void setup_service(void) {
 #define VERIFY_CV(number, value) SEND(0x74 | ((number) - 1) >> 8, ((number) - 1) & 0xFF, value)
 #define VERIFY_BIT(number, bit, value) \
     SEND(0x78 | ((number) - 1) >> 8, ((number) - 1) & 0xFF, 0xE0 | (value) << 3 | (bit))
+#define WRITE_BIT(number, bit, value) \
+    SEND(0x78 | ((number) - 1) >> 8, ((number) - 1) & 0xFF, 0xF0 | (value) << 3 | (bit))
 #define TIMES(count) for (int i_ = 0; i_ < (count); i_++)
 
 static void direct_write(void) {
@@ -261,6 +263,57 @@ static void direct_verify(void) {
     TIMES(5) VERIFY_BIT(8, 0, 0);
     CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], 3);
     CHECK_EQ(stub_flash_writes, 0);
+}
+
+// Every bit is set and cleared once, the other bits of the CV and other CVs must stay the same.
+static void bit_write(void) {
+    setup_service();
+    int writes = 0;
+    for (int bit = 0; bit < 8; bit++) {
+        for (int value = 0; value < 2; value++) {
+            const uint8_t before = value ? 0x00 : 0xFF;
+            CV(300) = before;
+            TIMES(3) RESET();
+            TIMES(5) WRITE_BIT(300, bit, value);
+            CHECK_EQ(CV(300), before ^ 1 << bit);
+            writes++;
+            CHECK_EQ(stub_flash_writes, writes);
+            CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], writes);
+        }
+    }
+    for (int number = 1; number <= CV_ARRAY_SIZE; number++) {
+        if (number != 300) CHECK_EQ(CV(number), CV_ARRAY_DEFAULT[number - 1]);
+    }
+}
+
+// Single bits follow the same rules as whole bytes.
+static void bit_write_invalid_value(void) {
+    setup_service();
+    CV(1) = 1;
+    TIMES(3) RESET();
+    TIMES(5) WRITE_BIT(1, 0, 0);  // would be address 0
+    TIMES(3) RESET();
+    TIMES(5) WRITE_BIT(1, 7, 1);  // would be address 129
+    CHECK_EQ(CV(1), 1);
+    CHECK_EQ(stub_flash_writes, 0);
+    CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], 0);
+}
+
+// Only writing the whole byte may start the ADC calibration or the factory reset.
+static void bit_write_read_only(void) {
+    setup_service();
+    CV(3) = 42;
+    CV(7) = 6;
+    CV(8) = 9;
+    TIMES(3) RESET();
+    TIMES(5) WRITE_BIT(7, 0, 1);  // would be 7
+    TIMES(3) RESET();
+    TIMES(5) WRITE_BIT(8, 0, 0);  // would be 8
+    CHECK_EQ(CV(3), 42);
+    CHECK_EQ(CV(7), 6);
+    CHECK_EQ(CV(8), 9);
+    CHECK_EQ(stub_flash_writes, 0);
+    CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], 0);
 }
 
 static void factory_reset(void) {
@@ -372,6 +425,8 @@ int main(int argc, char **argv) {
         {"truncated_function", truncated_function},
         {"function_one_byte", function_one_byte},
         {"direct_write", direct_write}, {"direct_verify", direct_verify},
+        {"bit_write", bit_write}, {"bit_write_invalid_value", bit_write_invalid_value},
+        {"bit_write_read_only", bit_write_read_only},
         {"factory_reset", factory_reset}, {"page_preset_ignored", page_preset_ignored},
         {"single_packet_ignored", single_packet_ignored},
         {"write_without_reset", write_without_reset},

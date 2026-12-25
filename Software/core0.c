@@ -228,6 +228,16 @@ static void verify_cv_bit(uint16_t const cv_address, const bool bit_val, uint8_t
     }
 }
 
+static void write_cv_bit(uint16_t const cv_address, const bool bit_val, uint8_t const bit_pos) {
+    // Writing CV_7 or CV_8 triggers special functions, this shall only be possible by writing the whole byte
+    if (cv_address == CV_VERSION || cv_address == CV_MANUFACTURER) return;
+
+    uint8_t cv_data = CV_ARRAY_FLASH[cv_address];
+    if (bit_val) cv_data |= 1 << bit_pos;
+    else cv_data &= ~(1 << bit_pos);
+    write_cv_handler(cv_address, cv_data);
+}
+
 static void verify_cv_byte(uint16_t const cv_address, uint8_t const cv_data) {
     // Check for matching byte, when found call acknowledge()
     if (CV_ARRAY_FLASH[cv_address] == cv_data) acknowledge();
@@ -336,12 +346,19 @@ static void program_mode(size_t const number_of_bytes, const uint8_t *const byte
         const uint16_t cv_address_ms_bits = cv_address_ms_bits_mask & byte_array[0];
         const uint16_t cv_address = byte_array[1] + (cv_address_ms_bits << 8);
         const uint8_t cv_data = byte_array[2];
+        // Only used by the bit instructions
+        const uint8_t bit_pos = cv_data & 0b00000111;
+        const bool bit_val = cv_data & 0b00001000;
+        const bool bit_write = cv_data & 0b00010000;
 
-        if (instruction_type == CV_VERIFY_BIT) {
+        if (instruction_type == CV_BIT_MANIPULATION && !bit_write) {
             // Verify CV bit instruction, cv_data = 1110-DBBB (D: bit value, BBB: bit position)
-            const uint8_t bit_pos = cv_data & 0b00000111;
-            const bool bit_val = cv_data & 0b00001000;
             verify_cv_bit(cv_address, bit_val, bit_pos);
+        }
+
+        else if (instruction_type == CV_BIT_MANIPULATION && bit_write) {
+            // Write CV bit instruction, cv_data = 1111-DBBB (D: bit value, BBB: bit position)
+            write_cv_bit(cv_address, bit_val, bit_pos);
         }
 
         else if (instruction_type == CV_VERIFY_BYTE) {
