@@ -653,10 +653,10 @@ static void init_outputs() {
     LOG(1, "Initializing Outputs...\n");
     gpio_init_mask(GPIO_ALLOWED_OUTPUTS);
     gpio_set_dir_out_masked(GPIO_ALLOWED_OUTPUTS);  // Note: This might also disable UART on GPIO0 & GPIO1
-    const uint32_t PWM_enabled_outputs = get_32bit_CV(CV_PWM_ENABLE) & GPIO_ALLOWED_OUTPUTS;
+    const uint32_t pwm_enabled_outputs = get_32bit_CV(CV_PWM_ENABLE) & GPIO_ALLOWED_OUTPUTS;
     uint32_t mask = 1;
     for (uint8_t i = 0; i < sizeof(uint32_t)*8; ++i) {
-        if (PWM_enabled_outputs & mask) {
+        if (pwm_enabled_outputs & mask) {
             const uint32_t slice = pwm_gpio_to_slice_num(i);
             const uint32_t channel = pwm_gpio_to_channel(i);   // Channel A = "0"; Channel B = "1"
             const uint16_t wrap = get_16bit_CV(CV_PWM_WRAP + CVS_PER_PWM_SLICE * slice);
