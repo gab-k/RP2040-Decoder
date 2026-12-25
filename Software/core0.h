@@ -48,7 +48,8 @@
 
 /**
  * @def RING_BUFFER_PACKETS
- * @brief First dimension of dcc ring buffer array - meaning RING_BUFFER_PACKETS can be retained inside the buffer
+ * @brief Number of slots in the DCC ring buffer. One slot always stays free, so RING_BUFFER_PACKETS - 1 packets can wait.
+ *        When more packets arrive, the oldest ones are dropped.
  */
 #define RING_BUFFER_PACKETS 8
 /**
@@ -205,21 +206,23 @@ typedef struct dcc_ring_buffer_t {
         /*! Index for the next write operation in the ring buffer. */
         volatile size_t wr_idx;
         /*! Index for the next read operation in the ring buffer. */
-        size_t rd_idx;
+        volatile size_t rd_idx;
 } dcc_ring_buffer_t;
 
 
 
 /**
- * @brief Increment the index of a ring buffer.
- *
- * This function increments the provided index of a ring buffer, wrapping around
- * to zero if the end of the buffer is reached.
- *
- * @param idx Pointer to the index to be incremented.
- * @param ring_buffer_length The length of the ring buffer.
+ * @brief Returns the index following idx in the ring buffer, 0 follows after the last one.
  */
-static void increment_ring_buffer_idx(volatile size_t * idx, uint8_t ring_buffer_length);
+static size_t next_ring_buffer_idx(size_t idx);
+
+/**
+ * @brief Takes the oldest packet out of the ring buffer.
+ *
+ * @param packet The packet is copied to this address.
+ * @return false when there is no packet.
+ */
+static bool get_next_packet(dcc_packet_t *packet);
 
 /*!
  * \brief Function for erasing a sector of flash memory.

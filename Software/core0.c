@@ -22,10 +22,20 @@ uint64_t input_bit_buffer = 0;
 dcc_ring_buffer_t dcc_r_buf = {0};
 
 
-static void increment_ring_buffer_idx(volatile size_t * idx, uint8_t ring_buffer_length) {
-    // Takes index variable as a pointer and increments it by 1. When index reaches the end of the ring buffer, it wraps around.
-    // The wrap around value is the length of the ring buffer.
-    *idx = (*idx + 1) % ring_buffer_length;
+static size_t next_ring_buffer_idx(size_t const idx) {
+    return (idx + 1) % RING_BUFFER_PACKETS;
+}
+
+static bool get_next_packet(dcc_packet_t *const packet) {
+    // Interrupts are disabled, because track_signal_fall() can overwrite the oldest packet at any time
+    const uint32_t interrupt_status = save_and_disable_interrupts();
+    const bool packet_available = dcc_r_buf.rd_idx != dcc_r_buf.wr_idx;
+    if (packet_available) {
+        *packet = dcc_r_buf.packets[dcc_r_buf.rd_idx];
+        dcc_r_buf.rd_idx = next_ring_buffer_idx(dcc_r_buf.rd_idx);
+    }
+    restore_interrupts(interrupt_status);
+    return packet_available;
 }
 
 static size_t get_flash_size() {
@@ -636,13 +646,13 @@ static void track_signal_fall() {
     input_bit_buffer <<= 1;
     input_bit_buffer |= bit;
     // Check if input buffer contains a valid dcc packet
-    // number_of_bytes contains the length of the packet when detected, otherwise -1
-    dcc_r_buf.packets[dcc_r_buf.wr_idx].length = detect_dcc_packet();
-    if (dcc_r_buf.packets[dcc_r_buf.wr_idx].length != INVALID_PACKAGE) {
-        // Write data into ring buffer containing dcc_packet_t struct instances
-        bits_to_dcc_packet_data(&dcc_r_buf.packets[dcc_r_buf.wr_idx]);
-        // Increment write index of ring buffer
-        increment_ring_buffer_idx(&dcc_r_buf.wr_idx, RING_BUFFER_PACKETS);
+    dcc_packet_t *const packet = &dcc_r_buf.packets[dcc_r_buf.wr_idx];
+    packet->length = detect_dcc_packet();
+    if (packet->length != INVALID_PACKAGE) {
+        bits_to_dcc_packet_data(packet);
+        dcc_r_buf.wr_idx = next_ring_buffer_idx(dcc_r_buf.wr_idx);
+        // Buffer is full -> drop the oldest packet
+        if (dcc_r_buf.wr_idx == dcc_r_buf.rd_idx) dcc_r_buf.rd_idx = next_ring_buffer_idx(dcc_r_buf.rd_idx);
     }
 }
 
@@ -828,10 +838,10 @@ int main() {
     // Endless loop
     while (true) {
         // Check for new messages in ring buffer
-        if (dcc_r_buf.wr_idx != dcc_r_buf.rd_idx) {
+        dcc_packet_t packet;
+        if (get_next_packet(&packet)) {
             absolute_time_t start_time = get_absolute_time();
-            evaluate_packet(&dcc_r_buf.packets[dcc_r_buf.rd_idx]);
-            increment_ring_buffer_idx(&dcc_r_buf.rd_idx, RING_BUFFER_PACKETS);
+            evaluate_packet(&packet);
             absolute_time_t end_time = get_absolute_time();
             if (absolute_time_diff_us(start_time, end_time) > 40) {
                 LOG(1, "Time to evaluate message: %lld us\n", absolute_time_diff_us(start_time, end_time));

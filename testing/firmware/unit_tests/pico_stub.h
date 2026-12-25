@@ -52,6 +52,8 @@ static inline absolute_time_t get_absolute_time(void) { return stub_time_us; }
 static inline int64_t absolute_time_diff_us(absolute_time_t a, absolute_time_t b) { return (int64_t)(b - a); }
 static inline uint32_t to_ms_since_boot(absolute_time_t t) { return (uint32_t)(t / 1000); }
 static inline uint get_core_num(void) { return 0; }
+static inline uint32_t save_and_disable_interrupts(void) { return 0; }
+static inline void restore_interrupts(uint32_t status) { (void)status; }
 static inline void busy_wait_ms(uint32_t ms) { stub_time_us += ms * 1000ull; }
 static inline void busy_wait_us(uint64_t us) { stub_time_us += us; }
 static inline int getchar_timeout_us(uint32_t us) { (void)us; return PICO_ERROR_TIMEOUT; }

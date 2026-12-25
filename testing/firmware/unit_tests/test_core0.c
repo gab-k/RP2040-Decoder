@@ -50,12 +50,12 @@ static void transmit(const uint8_t *bytes, size_t count) {
 
 // Sends a packet and evaluates it like the main loop does.
 static void send(const uint8_t *bytes, size_t count) {
-    const size_t idx = dcc_r_buf.rd_idx;
+    dcc_packet_t packet;
     transmit(bytes, count);
-    increment_ring_buffer_idx(&dcc_r_buf.rd_idx, RING_BUFFER_PACKETS);
-    CHECK_EQ(dcc_r_buf.wr_idx, dcc_r_buf.rd_idx);  // received exactly one packet
-    CHECK_EQ(dcc_r_buf.packets[idx].length, count + 1);
-    evaluate_packet(&dcc_r_buf.packets[idx]);
+    CHECK_EQ(get_next_packet(&packet), true);
+    CHECK_EQ(packet.length, count + 1);
+    evaluate_packet(&packet);
+    CHECK_EQ(get_next_packet(&packet), false);  // received exactly one packet
 }
 #define TIMES(count) for (int i_ = 0; i_ < (count); i_++)
 #define SEND(...) send((const uint8_t[]){__VA_ARGS__}, sizeof((const uint8_t[]){__VA_ARGS__}))
@@ -73,6 +73,40 @@ static void transmission_order(void) {
     SEND(0xC3, 0xE8, 0x3F, 0x85);
     static const uint8_t expected[] = {0xC3, 0xE8, 0x3F, 0x85, 0xC3 ^ 0xE8 ^ 0x3F ^ 0x85};
     for (size_t i = 0; i < sizeof(expected); i++) CHECK_EQ(dcc_r_buf.packets[0].data[i], expected[i]);
+}
+
+static void transmit_speed(uint8_t speed_step) {
+    const uint8_t packet[] = {3, 0x3F, speed_step};
+    transmit(packet, sizeof(packet));
+}
+
+// Core 0 is busy while packets arrive. If not all of them fit, the most recent ones must be kept.
+static void ring_buffer_overflow(void) {
+    static const int received[] = {0, 1, 7, 8, 9, 12, 16, 17};
+    setup();
+    for (size_t i = 0; i < sizeof(received) / sizeof(received[0]); i++) {
+        for (int number = 1; number <= received[i]; number++) transmit_speed(number);
+        dcc_packet_t packet;
+        for (int number = received[i] < 7 ? 1 : received[i] - 6; number <= received[i]; number++) {
+            CHECK_EQ(get_next_packet(&packet), true);
+            CHECK_EQ(packet.length, 4);
+            CHECK_EQ(packet.data[2], number);
+        }
+        CHECK_EQ(get_next_packet(&packet), false);
+    }
+}
+
+// Packets which arrive while another one is evaluated must not change it.
+static void ring_buffer_packet_is_copied(void) {
+    setup();
+    dcc_packet_t packet;
+    transmit_speed(42);
+    CHECK_EQ(get_next_packet(&packet), true);
+    for (int number = 100; number < 120; number++) transmit_speed(number);
+    CHECK_EQ(packet.length, 4);
+    CHECK_EQ(packet.data[2], 42);
+    CHECK_EQ(get_next_packet(&packet), true);
+    CHECK_EQ(packet.data[2], 113);
 }
 
 static void speed_short(void) {
@@ -627,6 +661,8 @@ static void long_broadcast_is_no_reset(void) {
 int main(int argc, char **argv) {
     static const unit_test_t tests[] = {
         {"transmission_order", transmission_order},
+        {"ring_buffer_overflow", ring_buffer_overflow},
+        {"ring_buffer_packet_is_copied", ring_buffer_packet_is_copied},
         {"speed_short", speed_short}, {"speed_long", speed_long},
         {"long_address_low_byte_255", long_address_low_byte_255},
         {"truncated_speed_short", truncated_speed_short},
