@@ -328,32 +328,32 @@ static void program_mode(size_t const number_of_bytes, const uint8_t *const byte
         return;
     }
     //First check for valid programming command ("address" 112-127)
-    if (byte_array[number_of_bytes - 1] < 128 && byte_array[number_of_bytes - 1] > 111) {
+    if (byte_array[0] < 128 && byte_array[0] > 111) {
         const uint8_t instruction_type_mask = 0b00001100;
-        const uint8_t instruction_type = instruction_type_mask & byte_array[number_of_bytes - 1];
+        const uint8_t instruction_type = instruction_type_mask & byte_array[0];
         const uint8_t cv_address_ms_bits_mask = 0b00000011;
-        const uint16_t cv_address_ms_bits = cv_address_ms_bits_mask & byte_array[number_of_bytes - 1];
-        const uint16_t cv_address = byte_array[number_of_bytes - 2] + (cv_address_ms_bits << 8);
+        const uint16_t cv_address_ms_bits = cv_address_ms_bits_mask & byte_array[0];
+        const uint16_t cv_address = byte_array[1] + (cv_address_ms_bits << 8);
 
         if (instruction_type == 0b000001000) {
             // Verify CV bit instruction
             const uint8_t bit_pos_mask = 0b00000111;
-            const uint8_t bit_pos = bit_pos_mask & byte_array[number_of_bytes - 3];
+            const uint8_t bit_pos = bit_pos_mask & byte_array[2];
             const uint8_t bit_val_mask = 0b00000001;
-            const uint8_t bit_val_uint = (byte_array[number_of_bytes - 3] >> 3) & bit_val_mask;
+            const uint8_t bit_val_uint = (byte_array[2] >> 3) & bit_val_mask;
             const bool bit_val = bit_val_uint;
             verify_cv_bit(cv_address, bit_val, bit_pos);
         }
 
         else if (instruction_type == 0b000000100) {
             // Verify CV byte instruction
-            const uint8_t cv_data = byte_array[number_of_bytes - 3];
+            const uint8_t cv_data = byte_array[2];
             verify_cv_byte(cv_address, cv_data);
         }
 
         else if (instruction_type == 0b000001100) {
             // Write CV byte instruction
-            const uint8_t cv_data = byte_array[number_of_bytes - 3];
+            const uint8_t cv_data = byte_array[2];
             write_cv_handler(cv_address, cv_data);
         }
         busy_wait_ms(5);
@@ -431,18 +431,18 @@ static bool error_detection(size_t const number_of_bytes, const uint8_t *const b
     return (0 == xor_byte);
 }
 
-static bool is_long_address(size_t const number_of_bytes, const uint8_t *const byte_array) {
+static bool is_long_address(const uint8_t *const byte_array) {
     // Check for long address. Function returns true for long address, false for short address.
-    if ((byte_array[number_of_bytes - 1] >> 6) == 0b00000011) {
+    if ((byte_array[0] >> 6) == 0b00000011) {
         return true;
     }
     return false;
 }
 
-static bool address_evaluation(size_t const number_of_bytes, const uint8_t *const byte_array) {
+static bool address_evaluation(const uint8_t *const byte_array) {
     // First checks for idle message and then evaluates address included in byte_array[] which contains the received DCC message
     // Check for idle message
-    if (byte_array[number_of_bytes - 1] == 255) {
+    if (byte_array[0] == 255) {
         return false;
     }
 
@@ -452,11 +452,11 @@ static bool address_evaluation(size_t const number_of_bytes, const uint8_t *cons
     // Check if decoder is configured to receive long/extended address (CV_29 Bit5 set)
     if (CV_29_bit5) {
         // Check DCC message for long address format
-        if (is_long_address(number_of_bytes, byte_array)) {
+        if (is_long_address(byte_array)) {
             // DCC message received has long address format
             // start of transmission -> address_byte_1 -> address_byte_0 -> ... -> end of transmission
-            const uint16_t address_byte_1 = (byte_array[number_of_bytes - 1]) - 192;  // Remove long address identifier bits
-            const uint16_t address_byte_0 = (byte_array[number_of_bytes - 2]);
+            const uint16_t address_byte_1 = byte_array[0] - 192;  // Remove long address identifier bits
+            const uint16_t address_byte_0 = byte_array[1];
             read_address = (address_byte_1 << 8) + address_byte_0;
             const uint16_t long_address = get_16bit_CV(16) & 0x3FFF;      // &Mask to remove long address identifier bits
             return (long_address == read_address);
@@ -470,32 +470,32 @@ static bool address_evaluation(size_t const number_of_bytes, const uint8_t *cons
         // Else decoder is configured to receive short address (CV_29 Bit5 not set)
         // Short address message:
         // start of transmission ->  address_byte_0 -> ... -> end of transmission
-        read_address = byte_array[number_of_bytes - 1];
+        read_address = byte_array[0];
         return CV_ARRAY_FLASH[0] == read_address;
     }
 }
 
 static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *const byte_array) {
     // Evaluate the type of instruction
-    // start of transmission -> ... -> command_byte_n -> ... -> command_byte_0 -> ... -> end of transmission
+    // start of transmission -> address -> command_byte -> (data bytes) -> error detection byte -> end of transmission
     // The position of command bytes depend on whether the address is long or not
-    const size_t address_length = is_long_address(number_of_bytes, byte_array) ? 2 : 1;
-    // Address, at least one command byte and the error detection byte (byte_array[0]) are required
+    const size_t address_length = is_long_address(byte_array) ? 2 : 1;
+    // Address, at least one command byte and the error detection byte are required
     if (number_of_bytes < address_length + 2) {
         return;
     }
-    const size_t command_byte_start_index = number_of_bytes - address_length - 1;
-    const uint8_t command_byte_n = byte_array[command_byte_start_index];
+    const size_t command_byte_start_index = address_length;
+    const uint8_t command_byte = byte_array[command_byte_start_index];
     // The error detection byte must not be used as data for instructions with a length of 2 bytes
-    const bool has_data_byte = command_byte_start_index >= 2;
+    const bool has_data_byte = number_of_bytes >= address_length + 3;
 
-    if (command_byte_n == 0b00111111) {
+    if (command_byte == 0b00111111) {
         // 0011-1111 (128 Speed Step Control) - 2 Byte length
         if (!has_data_byte) {
             return;
         }
         speed_step_target_prev = speed_step_target;
-        speed_step_target = byte_array[command_byte_start_index - 1];
+        speed_step_target = byte_array[command_byte_start_index + 1];
         // Check for direction change
         const bool direction_changed = get_direction_of_speed_step(speed_step_target) !=
                                        get_direction_of_speed_step(speed_step_target_prev);
@@ -505,35 +505,35 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
         }
     }
 
-    else if (command_byte_n >> 6 == 0b00000010) {
+    else if (command_byte >> 6 == 0b00000010) {
         // 10XX-XXXX (Function Group Instruction)
-        switch (command_byte_n >> 4) {
+        switch (command_byte >> 4) {
             case 0b00001011:    // F5-F8
-                update_active_functions((command_byte_n << 5), 1, false);
+                update_active_functions((command_byte << 5), 1, false);
                 break;
             case 0b00001010:    // F9-F12
-                update_active_functions((command_byte_n << 9), 2, false);
+                update_active_functions((command_byte << 9), 2, false);
                 break;
             default:            // F0-F4
-                update_active_functions((((command_byte_n & 0b00001111) << 1) + ((command_byte_n & 0b00010000) >> 4)), 0, false);
+                update_active_functions((((command_byte & 0b00001111) << 1) + ((command_byte & 0b00010000) >> 4)), 0, false);
                 break;
         }
     }
 
-    else if (command_byte_n >> 5 == 0b00000110) {
+    else if (command_byte >> 5 == 0b00000110) {
         // Feature Expansion Instruction 110X-XXXX - 2 Byte length for all supported instructions
         if (!has_data_byte) {
             return;
         }
-        switch (command_byte_n) {
+        switch (command_byte) {
             case 0b11011110: // F13-F20
-                update_active_functions((byte_array[command_byte_start_index - 1] << 13), 3, false);
+                update_active_functions((byte_array[command_byte_start_index + 1] << 13), 3, false);
                 break;
             case 0b11011111: // F21-F28
-                update_active_functions((byte_array[command_byte_start_index - 1] << 21), 4, false);
+                update_active_functions((byte_array[command_byte_start_index + 1] << 21), 4, false);
                 break;
             case 0b11011000: // F29-F31
-                update_active_functions((byte_array[command_byte_start_index - 1] << 29), 5, false);
+                update_active_functions(((uint32_t) byte_array[command_byte_start_index + 1] << 29), 5, false);
                 break;
             default:
                 break;
@@ -543,7 +543,7 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
 
 static bool reset_message_check(size_t const number_of_bytes, const uint8_t *const byte_array) {
     // Check for reset message - When reset message is found, stop the motor and disable all functions.
-    if (number_of_bytes == 3 && byte_array[number_of_bytes - 1] == 0b00000000 && byte_array[number_of_bytes - 2] == 0b00000000) {
+    if (number_of_bytes == 3 && byte_array[0] == 0b00000000 && byte_array[1] == 0b00000000) {
         const direction_t dir = get_direction_of_speed_step(speed_step_target);
         // Set previous speed step target to current speed step target
         speed_step_target_prev = speed_step_target;
@@ -573,9 +573,11 @@ static size_t detect_dcc_packet() {
 
 static void bits_to_dcc_packet_data(dcc_packet_t * packet) {
     // Writes data in input_bit_buffer to dcc_packet_t struct instance
-    //start of transmission -> byte_n(address byte) -> ... -> byte_0(error detection byte) -> end of transmission
-    for (uint8_t i = 0; i < packet->length; i++) {
-        packet->data[i] = input_bit_buffer >> (i * 9 + 1);
+    // The last byte sent is at the bottom of the buffer, so the array is filled from back to front
+    uint64_t temp_bits = input_bit_buffer >> 1;     // Drop the packet end bit
+    for (size_t i = packet->length; i > 0; i--) {
+        packet->data[i - 1] = (uint8_t) temp_bits;  // Lowest 8 bits
+        temp_bits >>= 9;                            // Drop this byte and the 0 bit before it
     }
 }
 
@@ -599,7 +601,7 @@ static bool service_mode_evaluation(const dcc_packet_t *const packet) {
         return true;
     }
 
-    const uint8_t address = packet->data[packet->length - 1];
+    const uint8_t address = packet->data[0];
     if (address < 112 || address > 127) {
         // Any other valid packet ends service mode
         allowed = false;
@@ -640,7 +642,7 @@ static void evaluate_packet(dcc_packet_t * packet) {
         return;
     }
     // Check for matching address
-    if (address_evaluation(packet->length, packet->data)) {
+    if (address_evaluation(packet->data)) {
         instruction_evaluation(packet->length, packet->data);
     }
 }

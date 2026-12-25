@@ -124,7 +124,7 @@ const uint32_t clr_bit_arr[6] = {
  * @param length The length of the DCC packet data.
  */
 typedef struct dcc_packet_t {
-        /*! An array of bytes representing the DCC packet data. */
+        /*! Bytes in transmission order: data[0] is the (first) address byte, data[length - 1] is the error detection byte. */
         uint8_t data[RING_BUFFER_BYTES];
         /*! The length of the DCC packet data. */
         size_t length;
@@ -320,20 +320,18 @@ static bool error_detection(size_t number_of_bytes, const uint8_t *byte_array);
 /**
  * @brief Check if the address is a long address.
  *
- * @param number_of_bytes Number of bytes in the array.
  * @param byte_array Pointer to the byte array.
  * @return true if it is a long address, false otherwise.
  */
-static bool is_long_address(size_t number_of_bytes, const uint8_t byte_array[]);
+static bool is_long_address(const uint8_t byte_array[]);
 
 /**
  * @brief Evaluate the address of the message.
  *
- * @param number_of_bytes Number of bytes in the array.
  * @param byte_array Pointer to the byte array.
  * @return true if the address is correct, false otherwise.
  */
-static bool address_evaluation(size_t number_of_bytes, const uint8_t byte_array[]);
+static bool address_evaluation(const uint8_t byte_array[]);
 
 /**
  * @brief Evaluate the instruction of the message.
@@ -364,9 +362,9 @@ static size_t detect_dcc_packet();
 /**
  * @brief Convert sequence of bits to byte array
  *
- * For each byte in the byte array, shift the input bit buffer by 9 bits and save the result in the byte array.
- * Bytes are ordered as follows:
- * Start of transmission -> byte_n(address byte) -> ... -> byte_0(error detection byte) -> end of transmission
+ * For each byte in the byte array, save the lowest 8 bits and shift a copy of the input bit buffer by 9 bits.
+ * Bytes are stored in transmission order:
+ * Start of transmission -> data[0] (address byte) -> ... -> data[length - 1] (error detection byte) -> end of transmission
  * 
  * \param packet Pointer to dcc packet struct which contains data and length of packet.
  */

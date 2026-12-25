@@ -21,26 +21,56 @@ static void setup_long(uint16_t address) {
     CV_ARRAY_DEFAULT[17] = address & 0xFF;
 }
 
-// Takes bytes in transmission order and appends the checksum.
-static void send(const uint8_t *bytes, size_t count) {
-    dcc_packet_t packet = {.length = count + 1};
+// Track signal with nominal bit timing, half a bit takes 58 us for a 1 and 100 us for a 0.
+static void send_bit(bool bit) {
+    const unsigned half_bit_us = bit ? 58 : 100;
+    stub_time_us += half_bit_us;
+    track_signal_rise();
+    stub_time_us += half_bit_us;
+    track_signal_fall();
+}
+
+static void send_byte(uint8_t byte) {
+    send_bit(0);
+    for (int bit = 7; bit >= 0; bit--) send_bit((byte >> bit) & 1);
+}
+
+// Takes bytes in transmission order, appends the checksum and sends them bit by bit.
+static void transmit(const uint8_t *bytes, size_t count) {
     uint8_t checksum = 0;
+    for (int i = 0; i < 20; i++) send_bit(1);
     for (size_t i = 0; i < count; i++) {
-        packet.data[count - i] = bytes[i];
+        send_byte(bytes[i]);
         checksum ^= bytes[i];
     }
-    packet.data[0] = checksum;
-    stub_time_us += 8000;  // typical packet duration
-    evaluate_packet(&packet);
+    send_byte(checksum);
+    send_bit(1);
+}
+
+// Sends a packet and evaluates it like the main loop does.
+static void send(const uint8_t *bytes, size_t count) {
+    const size_t idx = dcc_r_buf.rd_idx;
+    transmit(bytes, count);
+    increment_ring_buffer_idx(&dcc_r_buf.rd_idx, RING_BUFFER_PACKETS);
+    CHECK_EQ(dcc_r_buf.wr_idx, dcc_r_buf.rd_idx);  // received exactly one packet
+    CHECK_EQ(dcc_r_buf.packets[idx].length, count + 1);
+    evaluate_packet(&dcc_r_buf.packets[idx]);
 }
 #define SEND(...) send((const uint8_t[]){__VA_ARGS__}, sizeof((const uint8_t[]){__VA_ARGS__}))
 
-// Maps F13 to GPIO 2 (PWM, level 100) in both directions so it can be observed.
-static void map_f13(void) {
+// Maps one function to GPIO 2 (PWM, level 100) in both directions so it can be observed.
+static void map_function(unsigned number) {
     memset(&CV_ARRAY_DEFAULT[256], 0, 256);
     CV_ARRAY_DEFAULT[111 + 3] = 1u << 2;
-    CV_ARRAY_DEFAULT[13 * 8 + 256 + 3] = CV_ARRAY_DEFAULT[13 * 8 + 260 + 3] = 1u << 2;
+    CV_ARRAY_DEFAULT[number * 8 + 256 + 3] = CV_ARRAY_DEFAULT[number * 8 + 260 + 3] = 1u << 2;
     level_table[2] = 100;
+}
+
+static void transmission_order(void) {
+    setup();
+    SEND(0xC3, 0xE8, 0x3F, 0x85);
+    static const uint8_t expected[] = {0xC3, 0xE8, 0x3F, 0x85, 0xC3 ^ 0xE8 ^ 0x3F ^ 0x85};
+    for (size_t i = 0; i < sizeof(expected); i++) CHECK_EQ(dcc_r_buf.packets[0].data[i], expected[i]);
 }
 
 static void speed_short(void) {
@@ -53,6 +83,12 @@ static void speed_short(void) {
 static void speed_long(void) {
     setup_long(1000);
     SEND(0xC3, 0xE8, 0x3F, 0x85);
+    CHECK_EQ(speed_step_target, 0x85);
+}
+
+static void long_address_low_byte_255(void) {
+    setup_long(1023);
+    SEND(0xC3, 0xFF, 0x3F, 0x85);  // must not be mistaken for an idle packet
     CHECK_EQ(speed_step_target, 0x85);
 }
 
@@ -77,18 +113,49 @@ static void long_address_only(void) {
     CHECK_EQ(speed_step_target_prev, RUNNING);
 }
 
-static void function_f13(void) {
+// Switches every function on and off, one at a time. Another function must not switch the output.
+static void all_functions(void) {
+    static const uint8_t f0_f4[] = {0x90, 0x81, 0x82, 0x84, 0x88};
     setup();
-    map_f13();
-    SEND(3, 0xDE, 0x01);
+    for (unsigned number = 0; number < 32; number++) {
+        map_function(number);
+        for (unsigned sent = 0; sent < 32; sent++) {
+            if (sent < 5) SEND(3, f0_f4[sent]);
+            else if (sent < 9) SEND(3, 0xB0 | 1 << (sent - 5));
+            else if (sent < 13) SEND(3, 0xA0 | 1 << (sent - 9));
+            else if (sent < 21) SEND(3, 0xDE, 1 << (sent - 13));
+            else if (sent < 29) SEND(3, 0xDF, 1 << (sent - 21));
+            else SEND(3, 0xD8, 1 << (sent - 29));
+            CHECK_EQ(stub_pwm_level[2], sent == number ? 100 : 0);
+            SEND(3, 0x80); SEND(3, 0xB0); SEND(3, 0xA0);
+            SEND(3, 0xDE, 0); SEND(3, 0xDF, 0); SEND(3, 0xD8, 0);
+            CHECK_EQ(stub_pwm_level[2], 0);
+        }
+    }
+}
+
+static void function_long_address(void) {
+    setup_long(1000);
+    map_function(21);
+    SEND(0xC3, 0xE8, 0xDF, 0x01);
     CHECK_EQ(stub_pwm_level[2], 100);
-    SEND(3, 0xDE, 0x00);
-    CHECK_EQ(stub_pwm_level[2], 0);
+}
+
+static void other_addresses(void) {
+    setup();
+    SEND(4, 0x3F, 0x85);
+    SEND(0xC0, 0x03, 0x3F, 0x85);
+    CHECK_EQ(speed_step_target, RUNNING);
+    setup_long(1000);
+    SEND(0xC3, 0xE9, 0x3F, 0x85);
+    SEND(0xC2, 0xE8, 0x3F, 0x85);
+    SEND(3, 0x3F, 0x85);
+    CHECK_EQ(speed_step_target, RUNNING);
 }
 
 static void truncated_function(void) {
     setup();
-    map_f13();
+    map_function(13);
     SEND(3, 0xDE);  // checksum 0xDD has bit 0 set and would enable F13
     CHECK_EQ(stub_pwm_level[2], 0);
 }
@@ -252,11 +319,15 @@ static void long_broadcast_is_no_reset(void) {
 
 int main(int argc, char **argv) {
     static const unit_test_t tests[] = {
+        {"transmission_order", transmission_order},
         {"speed_short", speed_short}, {"speed_long", speed_long},
+        {"long_address_low_byte_255", long_address_low_byte_255},
         {"truncated_speed_short", truncated_speed_short},
         {"truncated_speed_long", truncated_speed_long},
         {"long_address_only", long_address_only},
-        {"function_f13", function_f13}, {"truncated_function", truncated_function},
+        {"all_functions", all_functions},
+        {"function_long_address", function_long_address}, {"other_addresses", other_addresses},
+        {"truncated_function", truncated_function},
         {"function_one_byte", function_one_byte},
         {"direct_write", direct_write}, {"direct_verify", direct_verify},
         {"factory_reset", factory_reset}, {"page_preset_ignored", page_preset_ignored},
