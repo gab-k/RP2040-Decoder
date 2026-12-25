@@ -213,6 +213,32 @@ static void core1_reports_controller(void) {
     CHECK_EQ(stub_watchdog_updates, 0);
 }
 
+// The controller timer expires again while the controller is still measuring.
+static int adc_reads;
+static uint16_t adc_with_timer(void) {
+    if (adc_reads++ == 0) controller_timer_callback(NULL);
+    return 0;
+}
+
+static void core1_idle_overlapping_timer(void) {
+    static int step;
+    switch (step++) {
+        case 0: speed_helper_timer_callback(NULL); break;   // sets the setpoint
+        case 1: controller_timer_callback(NULL); break;
+        default: longjmp(core1_stopped, 1);
+    }
+}
+
+static void overlapping_timer_is_not_lost(void) {
+    memcpy(cvs, CV_ARRAY_DEFAULT, sizeof(cvs));
+    setup();
+    cv_setup_check_done = true;
+    stub_adc = adc_with_timer;
+    stub_idle = core1_idle_overlapping_timer;
+    if (!setjmp(core1_stopped)) core1_entry();
+    CHECK_EQ(adc_reads, 2 * 100);  // two controller runs with CV 61 = 100 measurements each
+}
+
 int main(int argc, char **argv) {
     static const unit_test_t tests[] = {
         {"empty_history", empty_history}, {"partial_history", partial_history},
@@ -225,6 +251,7 @@ int main(int argc, char **argv) {
         {"direction_change_resets_once", direction_change_resets_once},
         {"emergency_stop_without_ramp", emergency_stop_without_ramp},
         {"core1_reports_controller", core1_reports_controller},
+        {"overlapping_timer_is_not_lost", overlapping_timer_is_not_lost},
         {"stalled_motor_stays_within_limit", stalled_motor_stays_within_limit},
     };
     return run_tests(argc, argv, tests, sizeof(tests) / sizeof(tests[0]));

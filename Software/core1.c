@@ -379,14 +379,15 @@ void core1_entry() {
 
     // Endless loop
     while (true) {
+        // The flags are cleared first, so that a timer which expires during processing isn't missed
         if (controller_flag) {
-            controller_general(ctrl_par);
             controller_flag = false;
+            controller_general(ctrl_par);
             motor_control_ran = true;  // Core0 only updates the watchdog when this is set
         }
         else if (speed_helper_flag) {
-            speed_helper(ctrl_par);
             speed_helper_flag = false;
+            speed_helper(ctrl_par);
         }
         else {
             tight_loop_contents();
