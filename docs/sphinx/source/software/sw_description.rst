@@ -96,7 +96,7 @@ Speed Table Initialization
 The speed table is a crucial component of the motor control system, as it translates the 128 speed steps received from the DCC controller into specific setpoints for the PID controller. This table is initialized once at startup in the :c:func:`init_controller` function. The shape of the speed curve can be configured using three CV values: `V_min` (CV2), `V_mid` (CV6), and `V_max` (CV5).
 
 - **V_min (CV2):** Defines the starting voltage (setpoint) for the first speed step.
-- **V_mid (CV6):** Sets the voltage at the midpoint of the speed range (speed step 64).
+- **V_mid (CV6):** Sets the voltage at the midpoint of the speed range (speed step 63).
 - **V_max (CV5):** Determines the maximum voltage at the highest speed step (126).
 
 The speed table is calculated with two linear interpolations: one from `V_min` to `V_mid` and another from `V_mid` to `V_max`. This creates a two-segment linear speed curve, which allows for a non-linear relationship between the speed step and the motor voltage. For example, you can have a gentle acceleration at low speeds and a more aggressive one at higher speeds.

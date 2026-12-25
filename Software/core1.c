@@ -71,52 +71,40 @@ uint8_t get_speed_step_table_index_of_speed_step(uint8_t speed_step) {
 // This function gets called every x milliseconds where x is CV_175.
 // The purpose of this function is to implement a time delay in acceleration or deceleration
 void speed_helper(controller_parameter_t * ctrl_par) {
-    // ctrl_par->setpoint only gets adjusted when the speed_helper_counter is equal to the accel_rate/decel_rate
-    // -> Time for 1 Speed Step := (speed_helper timer delay)*(accel_rate) or CV_175*CV_3 or CV_175*CV_4
+    // Time for 1 speed step := (speed_helper timer delay)*(accel_rate) or CV_175*CV_3 or CV_175*CV_4
     const uint8_t accel_rate = CV_ARRAY_FLASH[CV_ACCELERATION_RATE];
     const uint8_t decel_rate = CV_ARRAY_FLASH[CV_DECELERATION_RATE];
-    static uint8_t speed_helper_counter;
+    static uint8_t calls_since_last_step;
     static uint8_t speed_table_index;
 
-    // Get speed_step_table_end_index corresponding to current speed_step_target
-    const uint8_t speed_step_table_end_index = get_speed_step_table_index_of_speed_step(speed_step_target);
+    // Get target_index corresponding to current speed_step_target
+    const uint8_t target_index = get_speed_step_table_index_of_speed_step(speed_step_target);
     const bool direction_changed = get_direction_of_speed_step(speed_step_target) !=
                                    get_direction_of_speed_step(speed_step_target_prev);
+    const bool emergency_stop = speed_step_target == SPEED_STEP_FORWARD_EMERGENCY_STOP ||
+                                speed_step_target == SPEED_STEP_REVERSE_EMERGENCY_STOP;
 
-    if (speed_step_target == SPEED_STEP_FORWARD_EMERGENCY_STOP || speed_step_target == SPEED_STEP_REVERSE_EMERGENCY_STOP) {
-        // Emergency Stop
-        speed_table_index = 0;
-        speed_helper_counter = 0;
-        ctrl_par->setpoint = ctrl_par->speed_table[speed_table_index];
-    }
-    else if (speed_step_table_end_index > speed_table_index && speed_helper_counter == accel_rate) {
-        // Acceleration
-        if (!accel_rate) speed_table_index = speed_step_table_end_index; // directly accelerate to end target speed
-        else speed_table_index++;
-        ctrl_par->setpoint = ctrl_par->speed_table[speed_table_index];
-        speed_helper_counter = 0;
-    }
-    else if (speed_step_table_end_index < speed_table_index && speed_helper_counter == decel_rate) {
-        // Deceleration
-        if (!decel_rate) speed_table_index = speed_step_table_end_index; // directly decelerate to end target speed
-        else speed_table_index--;
-        ctrl_par->setpoint = ctrl_par->speed_table[speed_table_index];
-        speed_helper_counter = 0;
-    }
-    else if (direction_changed) {
-        // Change of direction while decelerating -> jump to most recent speed_step without delay (other direction)
-        speed_table_index = speed_step_table_end_index;
-        ctrl_par->setpoint = ctrl_par->speed_table[speed_table_index];
-        speed_helper_counter = 0;
-    }
-    else if (speed_step_table_end_index != speed_table_index) {
-        // Acceleration/Deceleration "scheduled"
-        speed_helper_counter++;
+    if (emergency_stop || direction_changed || speed_table_index == target_index) {
+        // Emergency stop and change of direction -> jump to the target without delay (index 0 for emergency stop)
+        speed_table_index = target_index;
+        calls_since_last_step = 0;
     }
     else {
-        // Target reached -> Reset Counter
-        speed_helper_counter = 0;
+        const bool accelerate = target_index > speed_table_index;
+        const uint8_t calls_per_step = accelerate ? accel_rate : decel_rate;
+        calls_since_last_step++;
+        if (calls_per_step == 0) {
+            // No delay configured -> jump to the target
+            speed_table_index = target_index;
+            calls_since_last_step = 0;
+        }
+        else if (calls_since_last_step >= calls_per_step) {
+            if (accelerate) speed_table_index++;
+            else speed_table_index--;
+            calls_since_last_step = 0;
+        }
     }
+    ctrl_par->setpoint = ctrl_par->speed_table[speed_table_index];
 }
 
 // Helper function to adjust pwm level/duty cycle.
@@ -309,9 +297,9 @@ void init_controller(controller_parameter_t *const ctrl_par) {
     const double v_mid = (double) CV_ARRAY_FLASH[CV_V_MID] * 16;
     const double v_max = (double) CV_ARRAY_FLASH[CV_V_MAX] * 16;
 
-    const double delta_x = 63;
-    const double m_1 = (v_mid - v_min) / delta_x;
-    const double m_2 = (v_max - v_mid) / delta_x;
+    // V_min is reached at speed step 1, V_mid at 63 and V_max at 126
+    const double m_1 = (v_mid - v_min) / (63 - 1);
+    const double m_2 = (v_max - v_mid) / (126 - 63);
     ctrl_par->speed_table[0] = 0;
     for (uint8_t i = 1; i < 64; ++i) {
         ctrl_par->speed_table[i] = (uint16_t) lround(m_1 * (i - 1) + v_min);

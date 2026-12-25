@@ -79,6 +79,82 @@ static void emf_cutoffs(void) {
     CHECK_EQ(measure(1, 0, 0, 0, DIRECTION_FORWARD), 1234);
 }
 
+static void setup_speed_table(int v_min, int v_mid, int v_max) {
+    cvs[2 - 1] = v_min;
+    cvs[6 - 1] = v_mid;
+    cvs[5 - 1] = v_max;
+    init_controller(&ctrl);
+}
+
+static void speed_table(void) {
+    setup();
+    setup_speed_table(8, 63, 100);  // default values
+    CHECK_EQ(ctrl.speed_table[0], 0);
+    CHECK_EQ(ctrl.speed_table[1], 8);
+    CHECK_EQ(ctrl.speed_table[32], 508);  // halfway between steps 1 and 63
+    CHECK_EQ(ctrl.speed_table[63], 63 * 16);
+    CHECK_EQ(ctrl.speed_table[64], 1017);
+    CHECK_EQ(ctrl.speed_table[126], 100 * 16);
+}
+
+static void setup_ramp(int accel_rate, int decel_rate) {
+    setup();
+    setup_speed_table(8, 63, 100);
+    cvs[3 - 1] = accel_rate;
+    cvs[4 - 1] = decel_rate;
+}
+
+// Calls speed_helper() several times, the speed step must only change in the last call.
+static void check_step(int calls, int step_before, int step_after) {
+    for (int i = 0; i < calls; i++) {
+        CHECK_EQ(ctrl.setpoint, ctrl.speed_table[step_before]);
+        speed_helper(&ctrl);
+    }
+    CHECK_EQ(ctrl.setpoint, ctrl.speed_table[step_after]);
+}
+
+static void ramp_rates(void) {
+    static const int rates[] = {1, 2, 5, 255};
+    for (size_t i = 0; i < sizeof(rates) / sizeof(rates[0]); i++) {
+        setup_ramp(rates[i], rates[i]);
+        for (int step = 0; step < 15; step++) check_step(rates[i], step, step + 1);
+        check_step(300, 15, 15);  // target reached
+        speed_step_target = speed_step_target_prev = SPEED_STEP_FORWARD_STOP;
+        for (int step = 15; step > 0; step--) check_step(rates[i], step, step - 1);
+        check_step(300, 0, 0);
+    }
+}
+
+static void ramp_disabled(void) {
+    setup_ramp(0, 0);
+    check_step(1, 0, 15);
+    speed_step_target = speed_step_target_prev = SPEED_STEP_FORWARD_STOP;
+    check_step(1, 15, 0);
+}
+
+// CV 3 and CV 4 can be changed while a ramp is running.
+static void ramp_rate_lowered(void) {
+    setup_ramp(10, 10);
+    check_step(8, 0, 0);
+    cvs[3 - 1] = 5;
+    check_step(1, 0, 1);
+    check_step(5, 1, 2);
+}
+
+static void direction_change_without_ramp(void) {
+    setup_ramp(1, 1);
+    check_step(1, 0, 1);
+    speed_step_target = SPEED_STEP_REVERSE_015;
+    check_step(1, 1, 15);
+}
+
+static void emergency_stop_without_ramp(void) {
+    setup_ramp(1, 5);
+    for (int step = 0; step < 15; step++) check_step(1, step, step + 1);
+    speed_step_target = SPEED_STEP_FORWARD_EMERGENCY_STOP;
+    check_step(1, 15, 0);
+}
+
 // Core 1 must report the controller, but never update the watchdog itself.
 static jmp_buf core1_stopped;
 
@@ -112,7 +188,11 @@ int main(int argc, char **argv) {
         {"empty_history", empty_history}, {"partial_history", partial_history},
         {"full_history", full_history}, {"zero_entry_in_history", zero_entry_in_history},
         {"first_start_ramps_from_zero", first_start_ramps_from_zero},
-        {"emf_cutoffs", emf_cutoffs},
+        {"emf_cutoffs", emf_cutoffs}, {"speed_table", speed_table},
+        {"ramp_rates", ramp_rates}, {"ramp_disabled", ramp_disabled},
+        {"ramp_rate_lowered", ramp_rate_lowered},
+        {"direction_change_without_ramp", direction_change_without_ramp},
+        {"emergency_stop_without_ramp", emergency_stop_without_ramp},
         {"core1_reports_controller", core1_reports_controller},
         {"stalled_motor_stays_within_limit", stalled_motor_stays_within_limit},
     };
