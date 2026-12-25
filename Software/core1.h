@@ -96,6 +96,7 @@ typedef struct controller_parameter_t{
     controller_mode_t mode;         /**< Current controller mode */
     float feed_fwd;                 /**< Current feed forward value set by startup controller */
     uint32_t setpoint;              /**< Current setpoint */
+    direction_t direction;          /**< Current direction, only changed together with the setpoint in speed_helper() */
     uint16_t speed_table[127];      /**< Array with setpoint values corresponding to every speed step */
     // Startup controller parameters
     startup_parameters_t startup;   /**< Struct for startup controller specific variables */
@@ -154,8 +155,16 @@ void speed_helper(controller_parameter_t * ctrl_par);
  * @brief Function to adjust the PWM level/duty cycle.
  *
  * @param level The new PWM level.
+ * @param direction The direction of the motor.
  */
-void adjust_pwm_level(uint16_t level);
+void adjust_pwm_level(uint16_t level, direction_t direction);
+
+/**
+ * @brief Switches off the motor and resets the controller, so that it begins in startup mode again.
+ *
+ * @param ctrl_par Pointer to the controller parameter structure.
+ */
+void reset_controller(controller_parameter_t * ctrl_par);
 
 /**
  * @brief Function to calculate and return the proportional gain based on the speed step.

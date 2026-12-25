@@ -410,14 +410,6 @@ enum {
 extern volatile speed_step_t speed_step_target;
 
 /**
- * @brief Previous target speed step.
- *
- * This variable holds the previous target speed step value for the decoder.
- * It is used to keep track of the last speed step that was set.
- */
-extern volatile speed_step_t speed_step_target_prev;
-
-/**
  * @brief Indicates whether the CV setup check has been completed.
  *
  * This flag is used to track the status of the CV setup check.

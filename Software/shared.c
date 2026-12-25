@@ -8,7 +8,6 @@
 
 // TODO: Implement getter and setter functions for speed steps, checking validity of speed step values.
 volatile speed_step_t speed_step_target = SPEED_STEP_REVERSE_STOP;
-volatile speed_step_t speed_step_target_prev = SPEED_STEP_REVERSE_STOP;
 volatile bool cv_setup_check_done = false;
 volatile bool flash_safe_execute_core_init_done = false;
 volatile bool motor_control_ran = false;

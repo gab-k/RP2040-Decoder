@@ -12,7 +12,7 @@ static const speed_step_t RUNNING = SPEED_STEP_FORWARD_015;
 
 static void setup(void) {
     CV_ARRAY_FLASH = CV_ARRAY_DEFAULT;  // short address 3
-    speed_step_target = speed_step_target_prev = RUNNING;
+    speed_step_target = RUNNING;
 }
 
 static void setup_long(uint16_t address) {
@@ -79,7 +79,6 @@ static void speed_short(void) {
     setup();
     SEND(3, 0x3F, 0x85);
     CHECK_EQ(speed_step_target, 0x85);
-    CHECK_EQ(speed_step_target_prev, RUNNING);
 }
 
 static void speed_long(void) {
@@ -98,21 +97,18 @@ static void truncated_speed_short(void) {
     setup();
     SEND(3, 0x3F);  // the checksum 0x3C must not become the speed
     CHECK_EQ(speed_step_target, RUNNING);
-    CHECK_EQ(speed_step_target_prev, RUNNING);
 }
 
 static void truncated_speed_long(void) {
     setup_long(1000);
     SEND(0xC3, 0xE8, 0x3F);
     CHECK_EQ(speed_step_target, RUNNING);
-    CHECK_EQ(speed_step_target_prev, RUNNING);
 }
 
 static void long_address_only(void) {
     setup_long(255);
     SEND(0xC0, 0xFF);  // checksum 0x3F looks like a speed instruction
     CHECK_EQ(speed_step_target, RUNNING);
-    CHECK_EQ(speed_step_target_prev, RUNNING);
 }
 
 // Switches every function on and off, one at a time. Another function must not switch the output.
@@ -274,7 +270,7 @@ static void setup_service(void) {
     memcpy(cv_sector, CV_ARRAY_DEFAULT, sizeof(CV_ARRAY_DEFAULT));
     stub_flash_sector = cv_sector;
     CV_ARRAY_FLASH = cv_sector;
-    speed_step_target = speed_step_target_prev = RUNNING;
+    speed_step_target = RUNNING;
 }
 
 #define CV(number) cv_sector[(number) - 1]

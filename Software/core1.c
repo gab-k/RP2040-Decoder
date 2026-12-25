@@ -77,12 +77,18 @@ void speed_helper(controller_parameter_t * ctrl_par) {
     static uint8_t calls_since_last_step;
     static uint8_t speed_table_index;
 
-    // Get target_index corresponding to current speed_step_target
-    const uint8_t target_index = get_speed_step_table_index_of_speed_step(speed_step_target);
-    const bool direction_changed = get_direction_of_speed_step(speed_step_target) !=
-                                   get_direction_of_speed_step(speed_step_target_prev);
-    const bool emergency_stop = speed_step_target == SPEED_STEP_FORWARD_EMERGENCY_STOP ||
-                                speed_step_target == SPEED_STEP_REVERSE_EMERGENCY_STOP;
+    // Core0 can change speed_step_target at any time, only read it once
+    const speed_step_t target = speed_step_target;
+    const uint8_t target_index = get_speed_step_table_index_of_speed_step(target);
+    const direction_t target_direction = get_direction_of_speed_step(target);
+    const bool direction_changed = target_direction != ctrl_par->direction;
+    const bool emergency_stop = target == SPEED_STEP_FORWARD_EMERGENCY_STOP ||
+                                target == SPEED_STEP_REVERSE_EMERGENCY_STOP;
+
+    if (direction_changed) {
+        ctrl_par->direction = target_direction;
+        reset_controller(ctrl_par);
+    }
 
     if (emergency_stop || direction_changed || speed_table_index == target_index) {
         // Emergency stop and change of direction -> jump to the target without delay (index 0 for emergency stop)
@@ -108,14 +114,13 @@ void speed_helper(controller_parameter_t * ctrl_par) {
 }
 
 // Helper function to adjust pwm level/duty cycle.
-void adjust_pwm_level(const uint16_t level) {
-    direction_t dir =  get_direction_of_speed_step(speed_step_target);
-    if (dir == DIRECTION_FORWARD) {
+void adjust_pwm_level(const uint16_t level, const direction_t direction) {
+    if (direction == DIRECTION_FORWARD) {
         // Forward
         pwm_set_gpio_level(MOTOR_REV_PIN, 0);
         pwm_set_gpio_level(MOTOR_FWD_PIN, level);
     }
-    else if (dir == DIRECTION_REVERSE){
+    else if (direction == DIRECTION_REVERSE){
         // Reverse
         pwm_set_gpio_level(MOTOR_FWD_PIN, 0);
         pwm_set_gpio_level(MOTOR_REV_PIN, level);
@@ -157,7 +162,7 @@ void controller_startup_mode(controller_parameter_t *const ctrl_par) {
     }
     if (ctrl_par->measurement_corrected < 7.5f){
         const uint16_t max_level = get_motor_pwm_max_level();
-        adjust_pwm_level(ctrl_par->startup.level);
+        adjust_pwm_level(ctrl_par->startup.level, ctrl_par->direction);
         ctrl_par->startup.level += max_level / 250;
         if (ctrl_par->startup.level > max_level) {
             // Try again with half value...
@@ -211,27 +216,27 @@ void controller_pid_mode(controller_parameter_t *const ctrl_par) {
     }
 
     // Set PWM Level and discard results in adc fifo
-    //adjust_pwm_level((uint16_t) roundf(output_f));
-    adjust_pwm_level((uint16_t) output_f);
+    adjust_pwm_level((uint16_t) output_f, ctrl_par->direction);
     // Save previous error, integrator, differentiator values
     ctrl_par->pid.e_prev = ctrl_par->pid.e;
     ctrl_par->pid.i_prev = i;
     ctrl_par->pid.d_prev = d;
 }
 
+void reset_controller(controller_parameter_t * ctrl_par) {
+    ctrl_par->pid.d_prev = 0.0f;
+    ctrl_par->pid.i_prev = 0.0f;
+    ctrl_par->pid.e_prev = 0.0f;
+    ctrl_par->mode = STARTUP_MODE;
+    ctrl_par->startup.level = 0;
+    adjust_pwm_level(0, ctrl_par->direction);
+}
+
 // General controller function gets called every x milliseconds where x is CV_49 i.e. sampling time (pid->t)
 void controller_general(controller_parameter_t * ctrl_par) {
-    // Change in direction -> reset previous derivative, error and integral parts and pwm_base_done
-    const bool direction_changed = get_direction_of_speed_step(speed_step_target) !=
-                                   get_direction_of_speed_step(speed_step_target_prev);
-    // When setpoint == 0 there is nothing to control -> set output to 0, reset values and return
-    if (!ctrl_par->setpoint || direction_changed) {
-        ctrl_par->pid.d_prev = 0.0f;
-        ctrl_par->pid.i_prev = 0.0f;
-        ctrl_par->pid.e_prev = 0.0f;
-        ctrl_par->mode = STARTUP_MODE;
-        ctrl_par->startup.level = 0;
-        adjust_pwm_level(0);
+    // When setpoint == 0 there is nothing to control
+    if (!ctrl_par->setpoint) {
+        reset_controller(ctrl_par);
         return;
     }
 
@@ -240,7 +245,7 @@ void controller_general(controller_parameter_t * ctrl_par) {
                                     ctrl_par->msr_delay_in_us,
                                     ctrl_par->l_side_arr_cutoff,
                                     ctrl_par->r_side_arr_cutoff,
-                                    get_direction_of_speed_step(speed_step_target));
+                                    ctrl_par->direction);
     ctrl_par->measurement_corrected = ctrl_par->measurement - ctrl_par->adc_offset;
     ctrl_par->pid.e = (float) ctrl_par->setpoint - ctrl_par->measurement_corrected;
 
@@ -269,6 +274,7 @@ void init_controller(controller_parameter_t *const ctrl_par) {
     ctrl_par->measurement_prev = 0.0f;
     ctrl_par->measurement_corrected = 0.0f;
     ctrl_par->setpoint = 0;
+    ctrl_par->direction = get_direction_of_speed_step(speed_step_target);
     ctrl_par->feed_fwd = 0;
 
     // Startup controller variables

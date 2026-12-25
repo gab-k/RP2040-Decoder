@@ -451,11 +451,10 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
         if (!has_data_byte) {
             return;
         }
-        speed_step_target_prev = speed_step_target;
-        speed_step_target = data_byte;
         // Check for direction change
-        const bool direction_changed = get_direction_of_speed_step(speed_step_target) !=
-                                       get_direction_of_speed_step(speed_step_target_prev);
+        const bool direction_changed = get_direction_of_speed_step(data_byte) !=
+                                       get_direction_of_speed_step(speed_step_target);
+        speed_step_target = data_byte;
         // In case of a direction change, functions need to be updated because functions depend on direction
         if (direction_changed) {
             update_active_functions(0, 0, true);  // Bitmask and function group are ignored
@@ -505,8 +504,6 @@ static bool reset_message_check(size_t const number_of_bytes, const uint8_t *con
     // Check for reset message - When reset message is found, stop the motor and disable all functions.
     if (number_of_bytes == 3 && byte_array[0] == 0b00000000 && byte_array[1] == 0b00000000) {
         const direction_t dir = get_direction_of_speed_step(speed_step_target);
-        // Set previous speed step target to current speed step target
-        speed_step_target_prev = speed_step_target;
         // Set speed step target to emergency stop speed step ( 1 for Reverse direction / 129 for forward direction)
         // for details see get_direction_of_speed_step() comment in "shared.h"
         if(dir == DIRECTION_FORWARD) speed_step_target = SPEED_STEP_FORWARD_EMERGENCY_STOP;

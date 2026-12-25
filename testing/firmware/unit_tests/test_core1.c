@@ -2,6 +2,7 @@
 #include <setjmp.h>
 #include "core1.c"
 #include "shared.c"
+#include "CV.h"
 #include "check.h"
 
 static uint8_t cvs[1024];
@@ -11,7 +12,8 @@ static const uint16_t MAX_LEVEL = 5000;  // 125 MHz / 25 kHz
 
 static void setup(void) {
     cvs[8] = 150;  // 25 kHz motor PWM
-    speed_step_target = speed_step_target_prev = SPEED_STEP_FORWARD_015;
+    speed_step_target = SPEED_STEP_FORWARD_015;
+    ctrl.direction = DIRECTION_FORWARD;
 }
 
 static void empty_history(void) {
@@ -119,7 +121,7 @@ static void ramp_rates(void) {
         setup_ramp(rates[i], rates[i]);
         for (int step = 0; step < 15; step++) check_step(rates[i], step, step + 1);
         check_step(300, 15, 15);  // target reached
-        speed_step_target = speed_step_target_prev = SPEED_STEP_FORWARD_STOP;
+        speed_step_target = SPEED_STEP_FORWARD_STOP;
         for (int step = 15; step > 0; step--) check_step(rates[i], step, step - 1);
         check_step(300, 0, 0);
     }
@@ -128,7 +130,7 @@ static void ramp_rates(void) {
 static void ramp_disabled(void) {
     setup_ramp(0, 0);
     check_step(1, 0, 15);
-    speed_step_target = speed_step_target_prev = SPEED_STEP_FORWARD_STOP;
+    speed_step_target = SPEED_STEP_FORWARD_STOP;
     check_step(1, 15, 0);
 }
 
@@ -146,6 +148,34 @@ static void direction_change_without_ramp(void) {
     check_step(1, 0, 1);
     speed_step_target = SPEED_STEP_REVERSE_015;
     check_step(1, 1, 15);
+}
+
+static void check_motor(int forward_level, int reverse_level) {
+    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], forward_level);
+    CHECK_EQ(stub_pwm_level[MOTOR_REV_PIN], reverse_level);
+}
+
+// A direction change resets the controller exactly once, no matter when speed packets arrive.
+static void direction_change_resets_once(void) {
+    static const int STEP = 5000 / 250;  // the startup controller increases the level by this much
+    memcpy(cvs, CV_ARRAY_DEFAULT, sizeof(cvs));
+    setup();
+    init_controller(&ctrl);
+    speed_helper(&ctrl);
+    for (int i = 0; i < 10; i++) {
+        controller_general(&ctrl);
+        check_motor(i * STEP, 0);
+    }
+    speed_step_target = SPEED_STEP_REVERSE_015;
+    controller_general(&ctrl);  // direction and setpoint must change together in speed_helper()
+    check_motor(10 * STEP, 0);
+    speed_helper(&ctrl);
+    check_motor(0, 0);
+    for (int i = 0; i < 10; i++) {
+        controller_general(&ctrl);
+        check_motor(0, i * STEP);
+        speed_helper(&ctrl);
+    }
 }
 
 static void emergency_stop_without_ramp(void) {
@@ -192,6 +222,7 @@ int main(int argc, char **argv) {
         {"ramp_rates", ramp_rates}, {"ramp_disabled", ramp_disabled},
         {"ramp_rate_lowered", ramp_rate_lowered},
         {"direction_change_without_ramp", direction_change_without_ramp},
+        {"direction_change_resets_once", direction_change_resets_once},
         {"emergency_stop_without_ramp", emergency_stop_without_ramp},
         {"core1_reports_controller", core1_reports_controller},
         {"stalled_motor_stays_within_limit", stalled_motor_stays_within_limit},
