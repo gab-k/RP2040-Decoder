@@ -30,6 +30,7 @@ enum { IO_IRQ_BANK0 = 13, HARDFAULT_EXCEPTION = -13 };
 
 // Observed and controlled by tests
 static uint16_t stub_pwm_level[32];
+static uint32_t stub_gpio_output;       // one bit per GPIO
 static uint16_t stub_pwm_wrap[8];
 static uint8_t stub_pwm_divider[8];
 static int stub_gpio_function[32];
@@ -65,7 +66,9 @@ static inline void gpio_init(uint gpio) { (void)gpio; }
 static inline void gpio_init_mask(uint32_t mask) { (void)mask; }
 static inline void gpio_pull_up(uint gpio) { (void)gpio; }
 static inline void gpio_put(uint gpio, bool value) { (void)gpio; (void)value; }
-static inline void gpio_put_masked(uint32_t mask, uint32_t value) { (void)mask; (void)value; }
+static inline void gpio_put_masked(uint32_t mask, uint32_t value) {
+    stub_gpio_output = (stub_gpio_output & ~mask) | (value & mask);
+}
 static inline void gpio_set_dir(uint gpio, bool out) { (void)gpio; (void)out; }
 static inline void gpio_set_dir_out_masked(uint32_t mask) { (void)mask; }
 static inline void gpio_set_function(uint gpio, int function) { stub_gpio_function[gpio] = function; }

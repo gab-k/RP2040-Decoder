@@ -330,40 +330,26 @@ static void program_mode(size_t const number_of_bytes, const uint8_t *const byte
 }
 
 static void set_outputs(uint32_t const functions_to_set_bitmask) {
-    // Get outputs with pwm enabled and preset outputs_to_set_PWM variable with resulting GPIO Bitmask
-    const uint32_t PWM_enabled_outputs = get_32bit_CV(CV_PWM_ENABLE);
-    uint32_t outputs_to_set_PWM = PWM_enabled_outputs;
-
-    // Get enabled output configuration corresponding to set functions and direction
-    uint32_t outputs_to_set = 0;
-    uint32_t temp_mask = 1;
-    for (uint8_t i = 0; i < 32; i++) {
-        if (temp_mask & functions_to_set_bitmask) {
-            const direction_t dir  = get_direction_of_speed_step(speed_step_target);
-            const uint16_t first_index = (dir == DIRECTION_FORWARD) ? CV_FUNCTION_OUTPUTS_FORWARD : CV_FUNCTION_OUTPUTS_REVERSE;
-            const uint16_t function_index = first_index + CVS_PER_FUNCTION * i;
-            outputs_to_set |= get_32bit_CV(function_index);
+    // Collect the outputs of all active functions for the current direction (one bit per GPIO)
+    const direction_t dir = get_direction_of_speed_step(speed_step_target);
+    const uint16_t first_index = (dir == DIRECTION_FORWARD) ? CV_FUNCTION_OUTPUTS_FORWARD : CV_FUNCTION_OUTPUTS_REVERSE;
+    uint32_t active_outputs = 0;
+    for (uint8_t function = 0; function < 32; function++) {
+        if (functions_to_set_bitmask & (1u << function)) {
+            active_outputs |= get_32bit_CV(first_index + CVS_PER_FUNCTION * function);
         }
-        temp_mask <<= 1;
     }
-    outputs_to_set_PWM &= outputs_to_set;                       // Outputs with PWM to be enabled
-    outputs_to_set &= ~outputs_to_set_PWM;                      // Outputs without PWM to be enabled
 
-    // Set regular outputs without PWM, preventing illegal GPIO by masking with GPIO_ALLOWED_OUTPUTS
-    gpio_put_masked(GPIO_ALLOWED_OUTPUTS, outputs_to_set);
+    // Regular outputs, only allowed GPIOs are changed
+    const uint32_t pwm_outputs = get_32bit_CV(CV_PWM_ENABLE) & GPIO_ALLOWED_OUTPUTS;
+    gpio_put_masked(GPIO_ALLOWED_OUTPUTS, active_outputs & ~pwm_outputs);
 
-    // Set PWM enabled outputs to desired level
-    temp_mask = 1;
-    for (uint8_t i = 0; i < 32; ++i) {
-        if (temp_mask & outputs_to_set_PWM) {
-            pwm_set_gpio_level(i, level_table[i]);
-            pwm_gpio_to_channel(i);
-            pwm_gpio_to_slice_num(i);
+    // PWM outputs
+    for (uint8_t gpio = 0; gpio < 32; gpio++) {
+        const uint32_t gpio_mask = 1u << gpio;
+        if (pwm_outputs & gpio_mask) {
+            pwm_set_gpio_level(gpio, (active_outputs & gpio_mask) ? level_table[gpio] : 0);
         }
-        else if (temp_mask & PWM_enabled_outputs) {
-            pwm_set_gpio_level(i, 0);
-        }
-        temp_mask <<= 1;
     }
 }
 

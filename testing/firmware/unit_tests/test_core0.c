@@ -154,6 +154,48 @@ static void reset_disables_all_functions(void) {
     }
 }
 
+// CV 112 to 115 and the function mapping may contain any pin, but only the allowed ones may change.
+static void other_pins_stay_untouched(void) {
+    const uint32_t allowed = GPIO_ALLOWED_OUTPUTS;
+    setup();
+    memset(&CV_ARRAY_DEFAULT[112 - 1], 0xFF, 4);            // PWM for every GPIO
+    memset(&CV_ARRAY_DEFAULT[257 - 1], 0xFF, 8);            // F0 switches every GPIO
+    for (int gpio = 0; gpio < 32; gpio++) {
+        stub_pwm_level[gpio] = 1234;                        // for example the motor
+        level_table[gpio] = 100;
+    }
+    SEND(3, 0x90);
+    for (int gpio = 0; gpio < 32; gpio++) CHECK_EQ(stub_pwm_level[gpio], allowed >> gpio & 1 ? 100 : 1234);
+    SEND(3, 0x80);
+    for (int gpio = 0; gpio < 32; gpio++) CHECK_EQ(stub_pwm_level[gpio], allowed >> gpio & 1 ? 0 : 1234);
+    memset(&CV_ARRAY_DEFAULT[112 - 1], 0, 4);               // no PWM
+    SEND(3, 0x90);
+    CHECK_EQ(stub_gpio_output, allowed);
+    SEND(3, 0x80);
+    CHECK_EQ(stub_gpio_output, 0);
+}
+
+// F0 switches GPIO 2 (PWM) and 24, F1 switches GPIO 3 (PWM) and 24.
+static void mixed_outputs(void) {
+    setup();
+    memset(&CV_ARRAY_DEFAULT[257 - 1], 0, 256);
+    CV_ARRAY_DEFAULT[115 - 1] = 1u << 2 | 1u << 3;
+    CV_ARRAY_DEFAULT[257 - 1] = CV_ARRAY_DEFAULT[265 - 1] = 1u << (24 - 24);
+    CV_ARRAY_DEFAULT[260 - 1] = 1u << 2;
+    CV_ARRAY_DEFAULT[268 - 1] = 1u << 3;
+    level_table[2] = 100;
+    level_table[3] = 200;
+    static const struct { uint8_t command; int level_2, level_3; bool gpio_24; } steps[] = {
+        {0x90, 100, 0, true}, {0x91, 100, 200, true}, {0x81, 0, 200, true}, {0x80, 0, 0, false},
+    };
+    for (size_t i = 0; i < sizeof(steps) / sizeof(steps[0]); i++) {
+        SEND(3, steps[i].command);
+        CHECK_EQ(stub_pwm_level[2], steps[i].level_2);
+        CHECK_EQ(stub_pwm_level[3], steps[i].level_3);
+        CHECK_EQ(stub_gpio_output, (uint32_t)steps[i].gpio_24 << 24);
+    }
+}
+
 static void function_output_depends_on_direction(void) {
     setup();  // moving forward
     map_function(1);
@@ -596,6 +638,7 @@ int main(int argc, char **argv) {
         {"long_address_only", long_address_only},
         {"all_functions", all_functions},
         {"reset_disables_all_functions", reset_disables_all_functions},
+        {"other_pins_stay_untouched", other_pins_stay_untouched}, {"mixed_outputs", mixed_outputs},
         {"function_output_depends_on_direction", function_output_depends_on_direction},
         {"motor_pwm_max_level", motor_pwm_max_level},
         {"function_long_address", function_long_address}, {"other_addresses", other_addresses},
