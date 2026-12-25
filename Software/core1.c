@@ -72,8 +72,8 @@ uint8_t get_speed_step_table_index_of_speed_step(uint8_t speed_step) {
 void speed_helper(controller_parameter_t * ctrl_par) {
     // ctrl_par->setpoint only gets adjusted when the speed_helper_counter is equal to the accel_rate/decel_rate
     // -> Time for 1 Speed Step := (speed_helper timer delay)*(accel_rate) or CV_175*CV_3 or CV_175*CV_4
-    const uint8_t accel_rate = CV_ARRAY_FLASH[2];
-    const uint8_t decel_rate = CV_ARRAY_FLASH[3];
+    const uint8_t accel_rate = CV_ARRAY_FLASH[CV_ACCELERATION_RATE];
+    const uint8_t decel_rate = CV_ARRAY_FLASH[CV_DECELERATION_RATE];
     static uint8_t speed_helper_counter;
     static uint8_t speed_table_index;
 
@@ -167,7 +167,7 @@ void controller_startup_mode(controller_parameter_t *const ctrl_par) {
         ctrl_par->startup.level = get_initial_level(ctrl_par);
     }
     if (ctrl_par->measurement_corrected < 7.5f){
-        const uint16_t max_level = _125M / (CV_ARRAY_FLASH[8] * 100 + 10000);
+        const uint16_t max_level = get_motor_pwm_max_level();
         adjust_pwm_level(ctrl_par->startup.level);
         ctrl_par->startup.level += max_level / 250;
         if (ctrl_par->startup.level > max_level) {
@@ -285,23 +285,23 @@ void init_controller(controller_parameter_t *const ctrl_par) {
     // Startup controller variables
     ctrl_par->startup.level = 0;
     ctrl_par->startup.base_pwm_arr_i = 0;
-    ctrl_par->startup.k_ff = (float) CV_ARRAY_FLASH[46]/255;
+    ctrl_par->startup.k_ff = (float) CV_ARRAY_FLASH[CV_FEED_FORWARD]/255;
     for (int i = 0; i < BASE_PWM_ARR_LEN; ++i) {
         ctrl_par->startup.base_pwm_arr[i] = 0;
     }
 
     // Measurement variables initialization
-    ctrl_par->adc_offset = (float) CV_ARRAY_FLASH[171];
-    ctrl_par->msr_total_iterations = CV_ARRAY_FLASH[60];
-    ctrl_par->msr_delay_in_us = CV_ARRAY_FLASH[61];
-    ctrl_par->l_side_arr_cutoff = CV_ARRAY_FLASH[62];
-    ctrl_par->r_side_arr_cutoff = CV_ARRAY_FLASH[63];
+    ctrl_par->adc_offset = (float) CV_ARRAY_FLASH[CV_ADC_OFFSET];
+    ctrl_par->msr_total_iterations = CV_ARRAY_FLASH[CV_EMF_ITERATIONS];
+    ctrl_par->msr_delay_in_us = CV_ARRAY_FLASH[CV_EMF_DELAY];
+    ctrl_par->l_side_arr_cutoff = CV_ARRAY_FLASH[CV_EMF_CUTOFF_LOW];
+    ctrl_par->r_side_arr_cutoff = CV_ARRAY_FLASH[CV_EMF_CUTOFF_HIGH];
 
     // Speed table initialization
     // Calculate speed setpoint table according to V_min, V_max and V_mid CVs
-    const double v_min = (double) CV_ARRAY_FLASH[1];
-    const double v_mid = (double) CV_ARRAY_FLASH[5] * 16;
-    const double v_max = (double) CV_ARRAY_FLASH[4] * 16;
+    const double v_min = (double) CV_ARRAY_FLASH[CV_V_MIN];
+    const double v_mid = (double) CV_ARRAY_FLASH[CV_V_MID] * 16;
+    const double v_max = (double) CV_ARRAY_FLASH[CV_V_MAX] * 16;
 
     const double delta_x = 63;
     const double m_1 = (v_mid - v_min) / delta_x;
@@ -315,25 +315,25 @@ void init_controller(controller_parameter_t *const ctrl_par) {
     }
 
     // PID Controller initialization
-    ctrl_par->pid.k_i = (float) CV_ARRAY_FLASH[49] / 10;
-    ctrl_par->pid.k_d = (float) CV_ARRAY_FLASH[50] / 10000;
-    ctrl_par->pid.tau = (float) CV_ARRAY_FLASH[47] / 1000;
-    ctrl_par->pid.t = (float) CV_ARRAY_FLASH[48] / 1000;
+    ctrl_par->pid.k_i = (float) CV_ARRAY_FLASH[CV_PID_I_FACTOR] / 10;
+    ctrl_par->pid.k_d = (float) CV_ARRAY_FLASH[CV_PID_D_FACTOR] / 10000;
+    ctrl_par->pid.tau = (float) CV_ARRAY_FLASH[CV_PID_TAU] / 1000;
+    ctrl_par->pid.t = (float) CV_ARRAY_FLASH[CV_PID_SAMPLING_TIME] / 1000;
     ctrl_par->pid.ci_0 = (ctrl_par->pid.k_i * ctrl_par->pid.t) / 2;
     ctrl_par->pid.cd_0 = -(2 * ctrl_par->pid.k_d) / (2 * ctrl_par->pid.tau + ctrl_par->pid.t);
     ctrl_par->pid.cd_1 = (2 * ctrl_par->pid.tau - ctrl_par->pid.t) / (2 * ctrl_par->pid.tau + ctrl_par->pid.t);
-    ctrl_par->pid.int_lim_max = 10 * (float) CV_ARRAY_FLASH[51];
-    ctrl_par->pid.int_lim_min = -10 * (float) CV_ARRAY_FLASH[52];
-    ctrl_par->pid.max_output = (float) (_125M / (CV_ARRAY_FLASH[8] * 100 + 10000));
+    ctrl_par->pid.int_lim_max = 10 * (float) CV_ARRAY_FLASH[CV_PID_INTEGRAL_LIMIT_POS];
+    ctrl_par->pid.int_lim_min = -10 * (float) CV_ARRAY_FLASH[CV_PID_INTEGRAL_LIMIT_NEG];
+    ctrl_par->pid.max_output = (float) get_motor_pwm_max_level();
     ctrl_par->pid.e_prev = 0.0f;
     ctrl_par->pid.i_prev = 0.0f;
     ctrl_par->pid.d_prev = 0.0f;
-    ctrl_par->pid.k_p_x_1_shift = (float) CV_ARRAY_FLASH[59] / 255.0f;
+    ctrl_par->pid.k_p_x_1_shift = (float) CV_ARRAY_FLASH[CV_PID_KP_X1_SHIFT] / 255.0f;
     ctrl_par->pid.k_p_x_1 = (float) ctrl_par->speed_table[126] * ctrl_par->pid.k_p_x_1_shift;
     ctrl_par->pid.k_p_x_2 = (float) ctrl_par->speed_table[126] * (1.0f - ctrl_par->pid.k_p_x_1_shift);
-    ctrl_par->pid.k_p_y_0 = (float) get_16bit_CV(53) / 100.0f;
-    ctrl_par->pid.k_p_y_1 = (float) get_16bit_CV(55) / 100.0f;
-    ctrl_par->pid.k_p_y_2 = (float) get_16bit_CV(57) / 100.0f;
+    ctrl_par->pid.k_p_y_0 = (float) get_16bit_CV(CV_PID_KP_X0) / 100.0f;
+    ctrl_par->pid.k_p_y_1 = (float) get_16bit_CV(CV_PID_KP_X1) / 100.0f;
+    ctrl_par->pid.k_p_y_2 = (float) get_16bit_CV(CV_PID_KP_X2) / 100.0f;
     ctrl_par->pid.k_p_m_1 = (ctrl_par->pid.k_p_y_1 - ctrl_par->pid.k_p_y_0) / ctrl_par->pid.k_p_x_1;
     ctrl_par->pid.k_p_m_2 = (ctrl_par->pid.k_p_y_2 - ctrl_par->pid.k_p_y_1) / ctrl_par->pid.k_p_x_2;
 
@@ -372,8 +372,8 @@ void core1_entry() {
     init_controller(ctrl_par);
     
     struct repeating_timer timer_controller, timer_speed_helper;
-    add_repeating_timer_ms(-CV_ARRAY_FLASH[48], controller_timer_callback, NULL, &timer_controller);
-    add_repeating_timer_ms(-CV_ARRAY_FLASH[174], speed_helper_timer_callback, NULL, &timer_speed_helper);
+    add_repeating_timer_ms(-CV_ARRAY_FLASH[CV_PID_SAMPLING_TIME], controller_timer_callback, NULL, &timer_controller);
+    add_repeating_timer_ms(-CV_ARRAY_FLASH[CV_SPEED_HELPER_DELAY], speed_helper_timer_callback, NULL, &timer_speed_helper);
 
     LOG(1, "core1 initialization done!\n");
 

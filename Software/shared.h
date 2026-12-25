@@ -342,6 +342,65 @@ typedef enum {
 extern const uint8_t *CV_ARRAY_FLASH;
 
 /**
+ * @brief Array indices of the CVs used by the firmware, written as CV number - 1.
+ *
+ * See CV.h for a detailed description of each CV.
+ */
+enum {
+        CV_PRIMARY_ADDRESS          =   1 - 1,  // Short address
+        CV_V_MIN                    =   2 - 1,  // Speed at the lowest speed step
+        CV_ACCELERATION_RATE        =   3 - 1,  // Time per speed step while accelerating
+        CV_DECELERATION_RATE        =   4 - 1,  // Time per speed step while decelerating
+        CV_V_MAX                    =   5 - 1,  // Speed at the highest speed step
+        CV_V_MID                    =   6 - 1,  // Speed at the middle speed step
+        CV_VERSION                  =   7 - 1,  // Read only, writing 7 starts the ADC offset measurement
+        CV_MANUFACTURER             =   8 - 1,  // Read only, writing 8 resets all CVs
+        CV_MOTOR_PWM_FREQUENCY      =   9 - 1,
+        CV_LONG_ADDRESS_HIGH        =  17 - 1,  // Bits 8-13
+        CV_LONG_ADDRESS_LOW         =  18 - 1,  // Bits 0-7
+        CV_CONFIGURATION            =  29 - 1,  // Bit 5 selects the long address
+        CV_INDEX_HIGH               =  31 - 1,
+        CV_INDEX_LOW                =  32 - 1,
+        CV_FEED_FORWARD             =  47 - 1,
+        CV_PID_TAU                  =  48 - 1,  // Time constant of the low pass filter in ms
+        CV_PID_SAMPLING_TIME        =  49 - 1,  // in ms
+        CV_PID_I_FACTOR             =  50 - 1,
+        CV_PID_D_FACTOR             =  51 - 1,
+        CV_PID_INTEGRAL_LIMIT_POS   =  52 - 1,
+        CV_PID_INTEGRAL_LIMIT_NEG   =  53 - 1,
+        CV_PID_KP_X0                =  54 - 1,  // 16 bit
+        CV_PID_KP_X1                =  56 - 1,  // 16 bit
+        CV_PID_KP_X2                =  58 - 1,  // 16 bit
+        CV_PID_KP_X1_SHIFT          =  60 - 1,
+        CV_EMF_ITERATIONS           =  61 - 1,  // Number of measurements
+        CV_EMF_DELAY                =  62 - 1,  // Delay before measuring in us
+        CV_EMF_CUTOFF_LOW           =  63 - 1,  // Number of smallest values to discard
+        CV_EMF_CUTOFF_HIGH          =  64 - 1,  // Number of largest values to discard
+        CV_FACTORY_CONDITION        =  65 - 1,  // 255 when flash was erased
+        CV_PWM_ENABLE               = 112 - 1,  // 32 bit, one bit per GPIO
+        CV_PWM_WRAP                 = 116 - 1,  // 16 bit, slice 0
+        CV_PWM_CLOCK_DIVIDER        = 118 - 1,  // Slice 0
+        CV_PWM_LEVEL                = 119 - 1,  // 16 bit, slice 0 channel A, followed by channel B
+        CV_ADC_OFFSET               = 172 - 1,  // 255 starts the ADC offset measurement
+        CV_MOTOR_PWM_CLOCK_DIVIDER  = 174 - 1,
+        CV_SPEED_HELPER_DELAY       = 175 - 1,  // in ms
+        CV_FUNCTION_OUTPUTS_FORWARD = 257 - 1,  // 32 bit, one bit per GPIO, F0
+        CV_FUNCTION_OUTPUTS_REVERSE = 261 - 1,  // 32 bit, one bit per GPIO, F0
+};
+
+/**
+ * @def CVS_PER_PWM_SLICE
+ * @brief Number of CVs for each PWM slice, starting at CV_PWM_WRAP
+ */
+#define CVS_PER_PWM_SLICE 7
+
+/**
+ * @def CVS_PER_FUNCTION
+ * @brief Number of CVs for each function, 4 for forward direction followed by 4 for reverse direction
+ */
+#define CVS_PER_FUNCTION 8
+
+/**
  * @brief Target speed step for the decoder.
  * 
  * This external variable represents the desired speed step that the decoder
@@ -409,6 +468,13 @@ uint32_t get_32bit_CV (uint16_t CV_start_index);
  * @return The 16-bit CV value starting from the specified index.
  */
 uint16_t get_16bit_CV (uint16_t CV_start_index);
+
+/**
+ * @brief Motor PWM level for a duty cycle of 100%, calculated from the PWM frequency in CV_9.
+ *
+ * @return PWM level, equal to the number of counter steps in one PWM cycle.
+ */
+uint16_t get_motor_pwm_max_level();
 
 /*!
  * @brief Calculates the direction based on a speed step byte.

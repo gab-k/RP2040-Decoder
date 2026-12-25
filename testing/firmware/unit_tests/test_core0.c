@@ -134,6 +134,27 @@ static void all_functions(void) {
     }
 }
 
+static void function_output_depends_on_direction(void) {
+    setup();  // moving forward
+    map_function(1);
+    CV_ARRAY_DEFAULT[261 + 1 * 8 - 1 + 3] = 0;  // F1 reverse, CV 269 to 272
+    SEND(3, 0x81);
+    CHECK_EQ(stub_pwm_level[2], 100);
+    SEND(3, 0x3F, SPEED_STEP_REVERSE_015);
+    CHECK_EQ(stub_pwm_level[2], 0);
+    SEND(3, 0x3F, SPEED_STEP_FORWARD_015);
+    CHECK_EQ(stub_pwm_level[2], 100);
+}
+
+static void motor_pwm_max_level(void) {
+    setup();
+    CHECK_EQ(get_motor_pwm_max_level(), 5000);  // default CV 9 = 150, 25 kHz
+    CV_ARRAY_DEFAULT[9 - 1] = 0;
+    CHECK_EQ(get_motor_pwm_max_level(), 12500);
+    CV_ARRAY_DEFAULT[9 - 1] = 255;
+    CHECK_EQ(get_motor_pwm_max_level(), 3521);
+}
+
 static void function_long_address(void) {
     setup_long(1000);
     map_function(21);
@@ -326,6 +347,8 @@ int main(int argc, char **argv) {
         {"truncated_speed_long", truncated_speed_long},
         {"long_address_only", long_address_only},
         {"all_functions", all_functions},
+        {"function_output_depends_on_direction", function_output_depends_on_direction},
+        {"motor_pwm_max_level", motor_pwm_max_level},
         {"function_long_address", function_long_address}, {"other_addresses", other_addresses},
         {"truncated_function", truncated_function},
         {"function_one_byte", function_one_byte},

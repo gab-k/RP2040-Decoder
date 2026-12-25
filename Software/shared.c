@@ -32,6 +32,11 @@ uint16_t get_16bit_CV (uint16_t CV_start_index){
     return (byte_0) + (byte_1<<8);
 }
 
+uint16_t get_motor_pwm_max_level() {
+    const uint32_t frequency = CV_ARRAY_FLASH[CV_MOTOR_PWM_FREQUENCY] * 100 + 10000;    // in Hz
+    return _125M / frequency;
+}
+
 direction_t get_direction_of_speed_step(speed_step_t speed_step){
     // Bit 7 is the direction bit.
     // Shift by 7 bits to move bit7 into bit0 position and return direction.

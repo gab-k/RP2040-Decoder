@@ -193,7 +193,7 @@ static void adc_offset_adjustment(uint32_t const n) {
     // Create temporary array -> change CV 172 in temp array -> erase flash -> write temp array to flash
     uint8_t CV_ARRAY_TEMP[CV_ARRAY_SIZE];
     memcpy(CV_ARRAY_TEMP, CV_ARRAY_FLASH, sizeof(CV_ARRAY_TEMP));
-    CV_ARRAY_TEMP[171] = overall_avg_offset;
+    CV_ARRAY_TEMP[CV_ADC_OFFSET] = overall_avg_offset;
     uintptr_t params_erase[] = {FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE};
     int ret_val = flash_safe_execute(call_flash_range_erase, params_erase, FLASH_TIMEOUT_IN_MS);
     if (ret_val != PICO_OK){
@@ -210,11 +210,11 @@ static void adc_offset_adjustment(uint32_t const n) {
 
 static void acknowledge() {
     // Acknowledge a CV rd/wr instruction by pulsing the motor in both directions
-    const uint16_t max_lvl = _125M / (CV_ARRAY_FLASH[8] * 100 + 10000);
-    pwm_set_gpio_level(MOTOR_FWD_PIN, max_lvl);
+    const uint16_t max_level = get_motor_pwm_max_level();
+    pwm_set_gpio_level(MOTOR_FWD_PIN, max_level);
     busy_wait_ms(3);
     pwm_set_gpio_level(MOTOR_FWD_PIN, 0);
-    pwm_set_gpio_level(MOTOR_REV_PIN, max_lvl);
+    pwm_set_gpio_level(MOTOR_REV_PIN, max_level);
     busy_wait_ms(3);
     pwm_set_gpio_level(MOTOR_REV_PIN, 0);
 }
@@ -273,7 +273,7 @@ static void reset_cv_array_to_default(){
 static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
     // There are some exceptions to writing CVs - e.g. writing to a read only CV is not valid - this gets handled here
     switch (cv_index) {
-        case 0: //CV_1
+        case CV_PRIMARY_ADDRESS: //CV_1
             // CV_1 => Value = 0 is not allowed
             if (cv_data == 0 || cv_data > 127) {
                 break;
@@ -282,7 +282,7 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
                 write_cv_byte(cv_index, cv_data);
             }
             break;
-        case 6: //CV_7
+        case CV_VERSION: //CV_7
             // Read only (CV_7 - Version no.)
             // ADC offset Adjustment is triggered when setting CV_7 = 7
             if (cv_data == 7) {
@@ -290,7 +290,7 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
                 adc_offset_adjustment(ADC_CALIBRATION_ITERATIONS);
             }
             break;
-        case 7: //CV_8
+        case CV_MANUFACTURER: //CV_8
             // Read only (CV_8 - Manufacturer ID)
             // Reset all CVs to default (CV_ARRAY_DEFAULT) when setting CV_8 = 8)
             if (cv_data == 8) {
@@ -298,23 +298,23 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
                 reset_cv_array_to_default();
             }
             break;
-        case 16: // CV_17
+        case CV_LONG_ADDRESS_HIGH: // CV_17
             // CV_17 must have a value between 11000000->(192dec) and 11100111->(231dec) inclusive
             // CV_17 == 192 && CV_18 == 0 -> Address = 0 is also not valid and therefore shall not be set
-            if ((cv_data < 192 || cv_data > 231) || (CV_ARRAY_FLASH[17] == 0 && cv_data == 192)) {
+            if ((cv_data < 192 || cv_data > 231) || (CV_ARRAY_FLASH[CV_LONG_ADDRESS_LOW] == 0 && cv_data == 192)) {
                 break;
             }
             write_cv_byte(cv_index, cv_data);
             break;
-        case 17: // CV_18
-            if(CV_ARRAY_FLASH[16] == 192 && cv_data == 0){
+        case CV_LONG_ADDRESS_LOW: // CV_18
+            if(CV_ARRAY_FLASH[CV_LONG_ADDRESS_HIGH] == 192 && cv_data == 0){
                 break;
             }
             write_cv_byte(cv_index, cv_data);
             break;
-        case 30: // CV_31 & CV_32 Index isn't implemented and shall not be set
+        case CV_INDEX_HIGH: // CV_31 & CV_32 Index isn't implemented and shall not be set
             break;
-        case 31: // CV_31 & CV_32 Index isn't implemented and shall not be set
+        case CV_INDEX_LOW: // CV_31 & CV_32 Index isn't implemented and shall not be set
             break;
         default: // Regular CV write is carried out
             write_cv_byte(cv_index, cv_data);
@@ -358,7 +358,7 @@ static void program_mode(size_t const number_of_bytes, const uint8_t *const byte
 
 static void set_outputs(uint32_t const functions_to_set_bitmask) {
     // Get outputs with pwm enabled and preset outputs_to_set_PWM variable with resulting GPIO Bitmask
-    const uint32_t PWM_enabled_outputs = get_32bit_CV(111);
+    const uint32_t PWM_enabled_outputs = get_32bit_CV(CV_PWM_ENABLE);
     uint32_t outputs_to_set_PWM = PWM_enabled_outputs;
 
     // Get enabled output configuration corresponding to set functions and direction
@@ -367,7 +367,9 @@ static void set_outputs(uint32_t const functions_to_set_bitmask) {
     for (uint8_t i = 0; i < 32; i++) {
         if (temp_mask & functions_to_set_bitmask) {
             const direction_t dir  = get_direction_of_speed_step(speed_step_target);
-            outputs_to_set |= get_32bit_CV(i * 8 + 260 - 4 * dir);
+            const uint16_t first_index = (dir == DIRECTION_FORWARD) ? CV_FUNCTION_OUTPUTS_FORWARD : CV_FUNCTION_OUTPUTS_REVERSE;
+            const uint16_t function_index = first_index + CVS_PER_FUNCTION * i;
+            outputs_to_set |= get_32bit_CV(function_index);
         }
         temp_mask <<= 1;
     }
@@ -443,7 +445,7 @@ static bool address_evaluation(const uint8_t *const byte_array) {
     }
 
     // Long/extended address decoder configuration (CV_29 Bit5)
-    const bool CV_29_bit5 = (CV_ARRAY_FLASH[28] & 0b00100000) >> 5;
+    const bool CV_29_bit5 = (CV_ARRAY_FLASH[CV_CONFIGURATION] & 0b00100000) >> 5;
     uint16_t read_address;
     // Check if decoder is configured to receive long/extended address (CV_29 Bit5 set)
     if (CV_29_bit5) {
@@ -454,7 +456,7 @@ static bool address_evaluation(const uint8_t *const byte_array) {
             const uint16_t address_byte_1 = byte_array[0] - 192;  // Remove long address identifier bits
             const uint16_t address_byte_0 = byte_array[1];
             read_address = (address_byte_1 << 8) + address_byte_0;
-            const uint16_t long_address = get_16bit_CV(16) & 0x3FFF;      // &Mask to remove long address identifier bits
+            const uint16_t long_address = get_16bit_CV(CV_LONG_ADDRESS_HIGH) & 0x3FFF;      // &Mask to remove long address identifier bits
             return (long_address == read_address);
         }
         else {
@@ -467,7 +469,7 @@ static bool address_evaluation(const uint8_t *const byte_array) {
         // Short address message:
         // start of transmission ->  address_byte_0 -> ... -> end of transmission
         read_address = byte_array[0];
-        return CV_ARRAY_FLASH[0] == read_address;
+        return CV_ARRAY_FLASH[CV_PRIMARY_ADDRESS] == read_address;
     }
 }
 
@@ -694,15 +696,15 @@ static void init_outputs() {
     LOG(1, "Initializing Outputs...\n");
     gpio_init_mask(GPIO_ALLOWED_OUTPUTS);
     gpio_set_dir_out_masked(GPIO_ALLOWED_OUTPUTS);  // Note: This might also disable UART on GPIO0 & GPIO1
-    const uint32_t PWM_enabled_outputs = get_32bit_CV(111) & GPIO_ALLOWED_OUTPUTS;
+    const uint32_t PWM_enabled_outputs = get_32bit_CV(CV_PWM_ENABLE) & GPIO_ALLOWED_OUTPUTS;
     uint32_t mask = 1;
     for (uint8_t i = 0; i < sizeof(uint32_t)*8; ++i) {
         if (PWM_enabled_outputs & mask) {
             const uint32_t slice = pwm_gpio_to_slice_num(i);
             const uint32_t channel = pwm_gpio_to_channel(i);   // Channel A = "0"; Channel B = "1"
-            const uint16_t wrap = get_16bit_CV(115 + 7 * slice);
-            const uint16_t level = get_16bit_CV(118 + 7 * slice + 2 * channel);
-            const uint8_t clock_divider = CV_ARRAY_FLASH[117 + 7 * slice] + 1;
+            const uint16_t wrap = get_16bit_CV(CV_PWM_WRAP + CVS_PER_PWM_SLICE * slice);
+            const uint16_t level = get_16bit_CV(CV_PWM_LEVEL + CVS_PER_PWM_SLICE * slice + 2 * channel);
+            const uint8_t clock_divider = CV_ARRAY_FLASH[CV_PWM_CLOCK_DIVIDER + CVS_PER_PWM_SLICE * slice] + 1;
             gpio_set_function(i, GPIO_FUNC_PWM);
             pwm_set_wrap(slice, wrap);
             pwm_set_gpio_level(i, 0);
@@ -718,14 +720,14 @@ static void init_outputs() {
 static void cv_setup_check() {
     LOG(1, "Checking CV array for factory state of flash or missing ADC offset setup...\n");
     // Check for flash factory setting and set CV_FLASH_ARRAY to default values when factory condition ("0xFF") is found.
-    if (CV_ARRAY_FLASH[64] == 0xFF) {
-        LOG(1, "Detected flash memory factory condidition (CV_65 == %u), resetting all CVs to default values...\n", CV_ARRAY_FLASH[64]);
+    if (CV_ARRAY_FLASH[CV_FACTORY_CONDITION] == 0xFF) {
+        LOG(1, "Detected flash memory factory condidition (CV_65 == %u), resetting all CVs to default values...\n", CV_ARRAY_FLASH[CV_FACTORY_CONDITION]);
         reset_cv_array_to_default();
     }
 
     // Check for existing ADC offset setup
-    if (CV_ARRAY_FLASH[171] == 0xFF) {
-        LOG(1, "Detected ADC offset factory condidition (CV_172 == %u), running offset adjustment measurement function...\n", CV_ARRAY_FLASH[171]);
+    if (CV_ARRAY_FLASH[CV_ADC_OFFSET] == 0xFF) {
+        LOG(1, "Detected ADC offset factory condidition (CV_172 == %u), running offset adjustment measurement function...\n", CV_ARRAY_FLASH[CV_ADC_OFFSET]);
         adc_offset_adjustment(ADC_CALIBRATION_ITERATIONS);
     }
     LOG(1, "CV check done! Setting wait_for_cv_setup_check flag to false!\n");
@@ -737,16 +739,17 @@ static void init_motor_pwm(uint8_t const gpio) {
     LOG(2, "Initializing Motor PWM on GPIO pin: %u...\n", gpio);
     // Set GPIO pin to PWM functionality
     gpio_set_function(gpio, GPIO_FUNC_PWM);
-    // Set wrap counter value saved in CV
-    const uint16_t wrap_counter = (_125M / (CV_ARRAY_FLASH[8] * 100 + 10000)) - 1;
+    // The counter runs from 0 to wrap_counter, so max_level keeps the output on for the entire PWM cycle
+    const uint16_t max_level = get_motor_pwm_max_level();
+    const uint16_t wrap_counter = max_level - 1;
     const uint32_t slice_num = pwm_gpio_to_slice_num(gpio);
-    pwm_set_clkdiv_int_frac(slice_num, CV_ARRAY_FLASH[173], 0);
+    pwm_set_clkdiv_int_frac(slice_num, CV_ARRAY_FLASH[CV_MOTOR_PWM_CLOCK_DIVIDER], 0);
     pwm_set_wrap(slice_num, wrap_counter);
     // Set initial level to 0
     pwm_set_gpio_level(gpio, 0);
     // Enable PWM
     pwm_set_enabled(slice_num, true);
-    LOG(2, "Initialized motor PWM on pin: %u; wrap_counter %u; clkdiv %d;\n", gpio, wrap_counter, CV_ARRAY_FLASH[173]);
+    LOG(2, "Initialized motor PWM on pin: %u; wrap_counter %u; clkdiv %d;\n", gpio, wrap_counter, CV_ARRAY_FLASH[CV_MOTOR_PWM_CLOCK_DIVIDER]);
 }
 
 static void init_adc() {
