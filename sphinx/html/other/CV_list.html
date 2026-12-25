@@ -52,6 +52,7 @@
 <li class="toctree-l2"><a class="reference internal" href="debug_logging.html">Debugging and Logging</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Configuration Variables (CV)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#reset-all-cvs">Reset all CVs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#invalid-values">Invalid values</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#speed-step-configuration">Speed step configuration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#cv-list">CV List</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#cv-1-basic-address"><span class="math notranslate nohighlight">\(CV_{1}\)</span> - Basic address</a></li>
@@ -114,6 +115,15 @@
 <section id="reset-all-cvs">
 <h2>Reset all CVs<a class="headerlink" href="#reset-all-cvs" title="Link to this heading"></a></h2>
 <p>To reset all CVs to default, a value of <code class="docutils literal notranslate"><span class="pre">8</span></code> can be written to <code class="docutils literal notranslate"><span class="pre">CV8</span></code>. Alternatively write a value of <code class="docutils literal notranslate"><span class="pre">255</span></code> to <code class="docutils literal notranslate"><span class="pre">CV_65</span></code> this will also reset all CVs to default, but only after power cycling the decoder.</p>
+</section>
+<section id="invalid-values">
+<h2>Invalid values<a class="headerlink" href="#invalid-values" title="Link to this heading"></a></h2>
+<p>The decoder ignores and does not acknowledge a write if the motor controller can’t work with the value:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CV_5</span></code>, <code class="docutils literal notranslate"><span class="pre">CV_48</span></code>, <code class="docutils literal notranslate"><span class="pre">CV_49</span></code>, <code class="docutils literal notranslate"><span class="pre">CV_61</span></code> and <code class="docutils literal notranslate"><span class="pre">CV_175</span></code> must not be <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CV_60</span></code> must not be <code class="docutils literal notranslate"><span class="pre">255</span></code>.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">CV_63</span> <span class="pre">+</span> <span class="pre">CV_64</span></code> should be smaller than <code class="docutils literal notranslate"><span class="pre">CV_61</span></code>. Otherwise all Back-EMF measurements would be discarded, and the decoder uses only the middle one of the sorted measurements instead (the lower of the two middle ones if <code class="docutils literal notranslate"><span class="pre">CV_61</span></code> is even).</p>
 </section>
 <section id="speed-step-configuration">
 <h2>Speed step configuration<a class="headerlink" href="#speed-step-configuration" title="Link to this heading"></a></h2>
