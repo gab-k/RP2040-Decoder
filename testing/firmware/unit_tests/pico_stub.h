@@ -40,7 +40,9 @@ static inline void pwm_set_gpio_level(uint gpio, uint16_t level) {
     stub_pwm_level[gpio] = level;
     if (level) stub_pwm_pulses[gpio]++;
 }
-static inline uint16_t adc_fifo_get_blocking(void) { return stub_adc_value; }
+static uint stub_adc_channel;
+static uint16_t (*stub_adc)(void);      // replaces stub_adc_value when set
+static inline uint16_t adc_fifo_get_blocking(void) { return stub_adc ? stub_adc() : stub_adc_value; }
 
 static inline absolute_time_t get_absolute_time(void) { return stub_time_us; }
 static inline int64_t absolute_time_diff_us(absolute_time_t a, absolute_time_t b) { return (int64_t)(b - a); }
@@ -88,7 +90,7 @@ static inline void adc_fifo_setup(bool a, bool b, uint16_t c, bool d, bool e) {
 }
 static inline void adc_gpio_init(uint gpio) { (void)gpio; }
 static inline void adc_run(bool run) { (void)run; }
-static inline void adc_select_input(uint input) { (void)input; }
+static inline void adc_select_input(uint input) { stub_adc_channel = input; }
 
 // Only the CV sector is simulated. Any other flash access must fail loudly.
 static inline void flash_do_cmd(const uint8_t *tx, uint8_t *rx, size_t count) {

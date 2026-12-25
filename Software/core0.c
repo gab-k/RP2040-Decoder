@@ -112,12 +112,6 @@ static void call_flash_do_cmd(void *param) {
     flash_do_cmd(tx_buf, rx_buf, *size_ptr);
 }
 
-unsigned int absolute_val(int x) {
-    // Extract the sign bit
-    int mask = x >> (sizeof(x) * 8 - 1); 
-    return (x + mask) ^ mask;
-}
-
 static bool save_cv_array(const uint8_t *const cv_array) {
     // Flash has to be erased before it can be written
     uintptr_t params_erase[] = {FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE};
@@ -135,82 +129,39 @@ static bool save_cv_array(const uint8_t *const cv_array) {
     return true;
 }
 
-static uint16_t two_std_dev(const uint16_t arr[], const uint32_t length) {
-    // Calculate arithmetic average
-    uint64_t sum = 0;
-    for (uint32_t i = 0; i < length; ++i) {
-        sum += arr[i];
+static float measure_adc_average(uint const channel, uint32_t const n) {
+    uint32_t sum = 0;
+    adc_select_input(channel);
+    adc_run(true);
+    for (uint32_t i = 0; i < n; i++) {
+        sum += adc_fifo_get_blocking();
     }
-    const uint64_t x_avg = sum / length;
-
-    // Calculate sample variance and sampled standard deviation
-    sum = 0;
-    for (uint32_t i = 0; i < length; ++i) {
-        sum += (arr[i] - x_avg) * (arr[i] - x_avg);
-    }
-    const uint16_t variance = sum / (length-1);
-    const uint16_t std_dev = (uint16_t) sqrtf((float) variance);
-
-    // Sum every element that is within two times the sampled standard deviation and compute new average
-    sum = 0;
-    uint32_t counter = 0;
-    for (uint32_t i = 0; i < length; ++i) {
-        const uint32_t diff = absolute_val(arr[i] - x_avg);
-        if ( diff <= 2*std_dev ){
-            sum += arr[i];
-            counter++;
-        }
-    }
-    return sum / counter;
+    adc_run(false);
+    adc_fifo_drain();
+    return (float) sum / (float) n;
 }
 
 static void adc_offset_adjustment(uint32_t const n) {
     // Measures constant adc offset and programs the offset into flash
     LOG(1, "ADC offset adjustment with %u iterations...\n", n);
-    
-    uint16_t offsets_fwd[n];
-    uint16_t offsets_rev[n];
-    // Set PWM level to 0 just to be sure
+
+    // Set PWM level to 0 just to be sure and wait until the motor stands still
     pwm_set_gpio_level(MOTOR_FWD_PIN, 0);
     pwm_set_gpio_level(MOTOR_REV_PIN, 0);
     busy_wait_ms(1000);
-
-
-    // Measure n times in (reverse direction)
-    LOG(1, "Measuring ADC offset in reverse direction (input channel: %u)...\n", REV_V_EMF_ADC_CHANNEL);
-    adc_select_input(REV_V_EMF_ADC_CHANNEL);
-    adc_run(true);
-    for (uint32_t i = 0; i < n; i++) {
-        offsets_rev[i] = adc_fifo_get_blocking();
-    }
-    adc_run(false);
-    adc_fifo_drain();
-    LOG(1, "Done measuring in reverse direction...\n");
+    const float offset_rev = measure_adc_average(REV_V_EMF_ADC_CHANNEL, n);
     busy_wait_ms(1000);
+    const float offset_fwd = measure_adc_average(FWD_V_EMF_ADC_CHANNEL, n);
 
-
-    // Measure n times in (forward direction)
-    LOG(1, "Measuring ADC offset in forward direction (input channel: %u)...\n", FWD_V_EMF_ADC_CHANNEL);
-    adc_select_input(FWD_V_EMF_ADC_CHANNEL);
-    adc_run(true);
-    for (uint32_t i = 0; i < n; i++) {
-        offsets_fwd[i] = adc_fifo_get_blocking();
-    }
-    adc_run(false);
-    adc_fifo_drain();
-    LOG(1, "Done measuring in forward direction...\n");
-
-    // Find overall average discarding outliers in measurement
-    const uint16_t offset_avg_fwd = two_std_dev(offsets_fwd, n);
-    const uint16_t offset_avg_rev = two_std_dev(offsets_rev, n);
-    const uint16_t overall_avg_offset = (offset_avg_fwd + offset_avg_rev) / 2;
-
-    LOG(1, "New ADC Offset value CV_172 = %u\n", overall_avg_offset);
+    long offset = lroundf((offset_fwd + offset_rev) / 2);
+    // 255 is reserved, it triggers a new measurement on startup
+    if (offset > ADC_OFFSET_MAX) offset = ADC_OFFSET_MAX;
+    LOG(1, "ADC offset forward: %f, reverse: %f -> new value CV_172 = %ld\n", offset_fwd, offset_rev, offset);
 
     // Create temporary array -> change CV 172 in temp array -> erase flash -> write temp array to flash
     uint8_t CV_ARRAY_TEMP[CV_ARRAY_SIZE];
     memcpy(CV_ARRAY_TEMP, CV_ARRAY_FLASH, sizeof(CV_ARRAY_TEMP));
-    CV_ARRAY_TEMP[CV_ADC_OFFSET] = overall_avg_offset;
+    CV_ARRAY_TEMP[CV_ADC_OFFSET] = offset;
     save_cv_array(CV_ARRAY_TEMP);
 }
 

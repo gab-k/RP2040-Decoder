@@ -73,6 +73,13 @@
  * @brief Iterations for measuring adc offset
  */
 #define ADC_CALIBRATION_ITERATIONS 8192
+
+/**
+ * @def ADC_OFFSET_MAX
+ * @brief Highest valid ADC offset (CV_172), 255 triggers a new measurement on startup.
+ */
+#define ADC_OFFSET_MAX 254
+
 /**
  * @def WATCHDOG_TIMER_IN_MS
  * @brief Watchdog timer setting, watchdog update needs to be called every WATCHDOG_TIMER_IN_MS milliseconds, otherwise decoder resets itself.
@@ -248,25 +255,12 @@ static void call_flash_range_program(void *param);
 static void call_flash_do_cmd(void *param);
 
 /*!
- * \brief Function for calculating the absolute value of an integer.
+ * \brief Measures an ADC channel several times and returns the average.
  *
- * This function takes an integer as input and returns its absolute value.
- *
- * \param x The input integer whose absolute value is to be calculated.
- * \return The absolute value of the input integer.
+ * \param channel ADC input channel
+ * \param n Number of measurements
  */
-static unsigned int absolute_val(int x);
-
-/*!
- * \brief Computes the average of values in an array that deviate less than twice the standard deviation from the original average.
- *
- * This function calculates the average of the elements in the input array that are within two standard deviations of the mean of the array.
- *
- * \param arr The input array of values.
- * \param length The number of elements in the input array.
- * \return The average value of the elements that deviate less than twice the standard deviation from the original average.
- */
-static uint16_t two_std_dev(const uint16_t arr[], uint32_t length);
+static float measure_adc_average(uint channel, uint32_t n);
 
 /*!
  * \brief Measures ADC offset and saves the offset value to flash memory.

@@ -405,6 +405,58 @@ static void emf_measurement_limits(void) {
     check_write(61, 1, true);
 }
 
+// ADC offset adjustment
+
+static uint16_t adc_noise(void) {
+    static unsigned count;
+    // Average 20.5 in forward direction and 22.5 in reverse direction
+    return (stub_adc_channel == FWD_V_EMF_ADC_CHANNEL ? 20 : 22) + count++ % 2;
+}
+
+static uint16_t adc_spikes(void) {
+    static unsigned count;
+    return count++ % 4096 == 0 ? 1000 : 20;
+}
+
+static void adc_offset(void) {
+    setup_service();
+    stub_adc = adc_noise;
+    TIMES(3) RESET();
+    TIMES(5) WRITE_CV(7, 7);
+    CHECK_EQ(CV(172), 22);  // 21.5 rounded
+    CHECK_EQ(CV(7), CV_ARRAY_DEFAULT[7 - 1]);
+    CHECK_EQ(stub_flash_writes, 1);
+}
+
+static void adc_offset_spikes(void) {
+    setup_service();
+    stub_adc = adc_spikes;
+    adc_offset_adjustment(ADC_CALIBRATION_ITERATIONS);
+    CHECK_EQ(CV(172), 20);
+}
+
+// 255 would start a new measurement after every power cycle, higher values don't fit into a CV.
+static void adc_offset_limit(void) {
+    static const uint16_t values[] = {0, 254, 255, 300, 4095};
+    setup_service();
+    for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); i++) {
+        stub_adc_value = values[i];
+        adc_offset_adjustment(ADC_CALIBRATION_ITERATIONS);
+        CHECK_EQ(CV(172), values[i] < 254 ? values[i] : 254);
+    }
+}
+
+static void first_boot(void) {
+    setup_service();
+    memset(cv_sector, 0xFF, sizeof(cv_sector));
+    stub_adc_value = 21;
+    cv_setup_check();
+    for (int number = 1; number <= CV_ARRAY_SIZE; number++) {
+        CHECK_EQ(CV(number), number == 172 ? 21 : CV_ARRAY_DEFAULT[number - 1]);
+    }
+    CHECK_EQ(cv_setup_check_done, true);
+}
+
 static void factory_reset(void) {
     setup_service();
     CV(3) = 42;
@@ -520,6 +572,8 @@ int main(int argc, char **argv) {
         {"short_address_write", short_address_write}, {"short_address_invalid", short_address_invalid},
         {"motor_control_limits", motor_control_limits},
         {"emf_measurement_limits", emf_measurement_limits},
+        {"adc_offset", adc_offset}, {"adc_offset_spikes", adc_offset_spikes},
+        {"adc_offset_limit", adc_offset_limit}, {"first_boot", first_boot},
         {"factory_reset", factory_reset}, {"page_preset_ignored", page_preset_ignored},
         {"single_packet_ignored", single_packet_ignored},
         {"write_without_reset", write_without_reset},
