@@ -30,6 +30,9 @@ enum { IO_IRQ_BANK0 = 13, HARDFAULT_EXCEPTION = -13 };
 
 // Observed and controlled by tests
 static uint16_t stub_pwm_level[32];
+static uint16_t stub_pwm_wrap[8];
+static uint8_t stub_pwm_divider[8];
+static int stub_gpio_function[32];
 static uint16_t stub_adc_value;
 static unsigned stub_pwm_pulses[32];    // times a nonzero level was set
 static uint64_t stub_time_us;
@@ -65,7 +68,7 @@ static inline void gpio_put(uint gpio, bool value) { (void)gpio; (void)value; }
 static inline void gpio_put_masked(uint32_t mask, uint32_t value) { (void)mask; (void)value; }
 static inline void gpio_set_dir(uint gpio, bool out) { (void)gpio; (void)out; }
 static inline void gpio_set_dir_out_masked(uint32_t mask) { (void)mask; }
-static inline void gpio_set_function(uint gpio, int function) { (void)gpio; (void)function; }
+static inline void gpio_set_function(uint gpio, int function) { stub_gpio_function[gpio] = function; }
 static inline void gpio_set_irq_callback(void (*callback)(uint, uint32_t)) { (void)callback; }
 static inline void gpio_set_irq_enabled(uint gpio, uint32_t events, bool enabled) {
     (void)gpio; (void)events; (void)enabled;
@@ -78,10 +81,10 @@ static inline void exception_set_exclusive_handler(int exception, void (*handler
 static inline uint pwm_gpio_to_slice_num(uint gpio) { return (gpio >> 1) & 7; }
 static inline uint pwm_gpio_to_channel(uint gpio) { return gpio & 1; }
 static inline void pwm_set_clkdiv_int_frac(uint slice, uint8_t integer, uint8_t fraction) {
-    (void)slice; (void)integer; (void)fraction;
+    stub_pwm_divider[slice] = integer; (void)fraction;
 }
 static inline void pwm_set_enabled(uint slice, bool enabled) { (void)slice; (void)enabled; }
-static inline void pwm_set_wrap(uint slice, uint16_t wrap) { (void)slice; (void)wrap; }
+static inline void pwm_set_wrap(uint slice, uint16_t wrap) { stub_pwm_wrap[slice] = wrap; }
 
 static inline void adc_init(void) {}
 static inline void adc_fifo_drain(void) {}
@@ -118,7 +121,11 @@ static inline bool flash_safe_execute_core_init(void) { return true; }
 
 static inline void multicore_launch_core1(void (*entry)(void)) { (void)entry; }
 static inline bool watchdog_caused_reboot(void) { return false; }
-static inline void watchdog_enable(uint32_t ms, bool pause) { (void)ms; (void)pause; }
+static void (*stub_startup_done)(void);   // called when main() enables the watchdog, before its endless loop
+static inline void watchdog_enable(uint32_t ms, bool pause) {
+    (void)ms; (void)pause;
+    if (stub_startup_done) stub_startup_done();
+}
 static inline void watchdog_reboot(uint32_t pc, uint32_t sp, uint32_t ms) { (void)pc; (void)sp; (void)ms; }
 static int stub_watchdog_updates;
 static inline void watchdog_update(void) { stub_watchdog_updates++; }

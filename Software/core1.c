@@ -355,7 +355,7 @@ void core1_entry() {
         return;
     }
 
-    // Wait for core0 to finish CV check (see cv_setup_check)
+    // Wait for core0 to finish CV check (see main() in core0.c)
     LOG(1, "Waiting for CV check flag...\n");
     while(!cv_setup_check_done){
         tight_loop_contents();

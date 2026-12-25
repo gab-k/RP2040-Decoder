@@ -521,14 +521,14 @@ static void track_signal_fall();
 static void init_outputs();
 
 /*!
- * \brief Checks various CV values in order to detect factory condition or pending calibrations
- *
- * Procedure:
- * 1. Check for flash memory factory condition when found write default values specified in CV.h to flash memory
- * 2. Check for existing ADC offset setup when not found write 7 to read-only CV_7 in order to trigger a ADC offset measurement/calibration
- * 3. Check for base PWM configuration/calibration, run calibration when none is found
+ * \brief Writes the default CVs from CV.h to flash when the flash is in factory condition (CV_65 = 255).
  */
-static void cv_setup_check();
+static void check_factory_condition();
+
+/*!
+ * \brief Measures the ADC offset when it hasn't been measured yet (CV_172 = 255).
+ */
+static void check_adc_offset();
 
 /*!
  * \brief Function initializes motor PWM for pin specified in CMakeLists.txt

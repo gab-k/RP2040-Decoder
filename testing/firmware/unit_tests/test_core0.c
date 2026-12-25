@@ -1,4 +1,5 @@
 // DCC packet handling in core0.c. Static functions are reached by inclusion.
+#include <setjmp.h>
 #define main firmware_main
 #include "core0.c"
 #undef main
@@ -446,15 +447,50 @@ static void adc_offset_limit(void) {
     }
 }
 
+static jmp_buf startup_done;
+static void stop_main(void) { longjmp(startup_done, 1); }
+
+static uint16_t adc_during_startup(void) {
+    CHECK_EQ(stub_gpio_function[MOTOR_FWD_PIN], GPIO_FUNC_PWM);  // motor must be switched off
+    CHECK_EQ(stub_gpio_function[MOTOR_REV_PIN], GPIO_FUNC_PWM);
+    CHECK_EQ(cv_setup_check_done, false);                        // core 1 must not use the ADC yet
+    return 21;
+}
+
+static void start_main(void) {
+    stub_adc = adc_during_startup;
+    stub_startup_done = stop_main;
+    flash_safe_execute_core_init_done = true;
+    if (!setjmp(startup_done)) firmware_main();
+    CHECK_EQ(cv_setup_check_done, true);
+}
+
+// The default CVs must be in use right away, without another power cycle.
 static void first_boot(void) {
     setup_service();
     memset(cv_sector, 0xFF, sizeof(cv_sector));
-    stub_adc_value = 21;
-    cv_setup_check();
+    start_main();
     for (int number = 1; number <= CV_ARRAY_SIZE; number++) {
         CHECK_EQ(CV(number), number == 172 ? 21 : CV_ARRAY_DEFAULT[number - 1]);
     }
-    CHECK_EQ(cv_setup_check_done, true);
+    CHECK_EQ(stub_flash_writes, 2);
+    for (int gpio = 0; gpio < 32; gpio++) {
+        const bool motor = gpio == MOTOR_FWD_PIN || gpio == MOTOR_REV_PIN;
+        CHECK_EQ(stub_gpio_function[gpio], motor ? GPIO_FUNC_PWM : 0);
+    }
+    const uint slice = pwm_gpio_to_slice_num(MOTOR_FWD_PIN);
+    CHECK_EQ(stub_pwm_wrap[slice], 5000 - 1);  // 25 kHz
+    CHECK_EQ(stub_pwm_divider[slice], CV_ARRAY_DEFAULT[174 - 1]);
+}
+
+static void normal_boot(void) {
+    setup_service();
+    CV(172) = 30;
+    CV(9) = 0;    // 10 kHz
+    start_main();
+    CHECK_EQ(CV(172), 30);
+    CHECK_EQ(stub_flash_writes, 0);
+    CHECK_EQ(stub_pwm_wrap[pwm_gpio_to_slice_num(MOTOR_FWD_PIN)], 12500 - 1);
 }
 
 static void factory_reset(void) {
@@ -574,6 +610,7 @@ int main(int argc, char **argv) {
         {"emf_measurement_limits", emf_measurement_limits},
         {"adc_offset", adc_offset}, {"adc_offset_spikes", adc_offset_spikes},
         {"adc_offset_limit", adc_offset_limit}, {"first_boot", first_boot},
+        {"normal_boot", normal_boot},
         {"factory_reset", factory_reset}, {"page_preset_ignored", page_preset_ignored},
         {"single_packet_ignored", single_packet_ignored},
         {"write_without_reset", write_without_reset},

@@ -695,21 +695,20 @@ static void update_watchdog() {
     }
 }
 
-static void cv_setup_check() {
-    LOG(1, "Checking CV array for factory state of flash or missing ADC offset setup...\n");
+static void check_factory_condition() {
     // Check for flash factory setting and set CV_FLASH_ARRAY to default values when factory condition ("0xFF") is found.
     if (CV_ARRAY_FLASH[CV_FACTORY_CONDITION] == 0xFF) {
         LOG(1, "Detected flash memory factory condidition (CV_65 == %u), resetting all CVs to default values...\n", CV_ARRAY_FLASH[CV_FACTORY_CONDITION]);
         reset_cv_array_to_default();
     }
+}
 
+static void check_adc_offset() {
     // Check for existing ADC offset setup
     if (CV_ARRAY_FLASH[CV_ADC_OFFSET] == 0xFF) {
         LOG(1, "Detected ADC offset factory condidition (CV_172 == %u), running offset adjustment measurement function...\n", CV_ARRAY_FLASH[CV_ADC_OFFSET]);
         adc_offset_adjustment(ADC_CALIBRATION_ITERATIONS);
     }
-    LOG(1, "CV check done! Setting wait_for_cv_setup_check flag to false!\n");
-    cv_setup_check_done = true;
 }
 
 static void init_motor_pwm(uint8_t const gpio) {
@@ -800,6 +799,18 @@ int main() {
         set_error(REBOOT_BY_WATCHDOG);
     }
 
+    // Launch core1. Flash can only be written once core1 is ready to pause during the write (flash_safe_execute)
+    multicore_launch_core1(core1_entry);
+
+    // Wait for core1 to call flash_safe_execute_core_init() and set the flash_safe_execute_core_init_done flag
+    LOG(1, "Waiting for flash_safe_execute_core_init_done flag...\n");
+    while (!flash_safe_execute_core_init_done) {
+        tight_loop_contents();
+    }
+    
+    // Write default CVs on first boot. This must be done first, because the CVs are used for everything below.
+    check_factory_condition();
+
     // Initialize Motor PWM pins
     init_motor_pwm(MOTOR_FWD_PIN);
     init_motor_pwm(MOTOR_REV_PIN);
@@ -810,23 +821,17 @@ int main() {
     // Initialize ADC
     init_adc();
 
+    // Measure the ADC offset on first boot. The motor PWM must already be initialized, so that the motor is off
+    check_adc_offset();
+
+    // CVs are ready, core1 can start controlling the motor
+    cv_setup_check_done = true;
+
     // Initialize digital inputs and track signal irq
     init_digital_input();
-    
+
     LOG(1, "core0 initialization done!\n");
 
-    // Launch core1
-    multicore_launch_core1(core1_entry);
-
-    // Wait for core1 to call flash_safe_execute_core_init() and set the flash_safe_execute_core_init_done flag
-    LOG(1, "Waiting for flash_safe_execute_core_init_done flag...\n");
-    while (!flash_safe_execute_core_init_done) {
-        tight_loop_contents();
-    }
-    
-    // Check CV array for factory state of flash or missing ADC offset setup
-    cv_setup_check();
-    
     // Register GPIO IRQ callback
     gpio_set_irq_callback(gpio_irq_cb);
     // Enable IRQ
