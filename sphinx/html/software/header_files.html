@@ -125,6 +125,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415is_long_addressA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">is_long_address()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv418address_evaluationA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">address_evaluation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422instruction_evaluation6size_tA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">instruction_evaluation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv414emergency_stopv"><code class="docutils literal notranslate"><span class="pre">emergency_stop()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv420check_packet_timeoutv"><code class="docutils literal notranslate"><span class="pre">check_packet_timeout()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419reset_message_check6size_tPCK7uint8_t"><code class="docutils literal notranslate"><span class="pre">reset_message_check()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417detect_dcc_packetv"><code class="docutils literal notranslate"><span class="pre">detect_dcc_packet()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv423bits_to_dcc_packet_dataP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">bits_to_dcc_packet_data()</span></code></a></li>
@@ -498,6 +500,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_410CV_VERSIONE"><code class="docutils literal notranslate"><span class="pre">CV_VERSION</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_415CV_MANUFACTURERE"><code class="docutils literal notranslate"><span class="pre">CV_MANUFACTURER</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_422CV_MOTOR_PWM_FREQUENCYE"><code class="docutils literal notranslate"><span class="pre">CV_MOTOR_PWM_FREQUENCY</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_417CV_PACKET_TIMEOUTE"><code class="docutils literal notranslate"><span class="pre">CV_PACKET_TIMEOUT</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_420CV_LONG_ADDRESS_HIGHE"><code class="docutils literal notranslate"><span class="pre">CV_LONG_ADDRESS_HIGH</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_419CV_LONG_ADDRESS_LOWE"><code class="docutils literal notranslate"><span class="pre">CV_LONG_ADDRESS_LOW</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_418CV_CONSIST_ADDRESSE"><code class="docutils literal notranslate"><span class="pre">CV_CONSIST_ADDRESS</span></code></a></li>
@@ -1174,6 +1177,19 @@
 </ul>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv414emergency_stopv">
+<span id="_CPPv314emergency_stopv"></span><span id="_CPPv214emergency_stopv"></span><span id="emergency_stop"></span><span class="target" id="core0_8h_1a97ca99eaa8e231b83cc08bbfdaba5af9"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">emergency_stop</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv414emergency_stopv" title="Link to this definition"></a><br /></dt>
+<dd><p>Stops the motor immediately, the direction stays the same. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv420check_packet_timeoutv">
+<span id="_CPPv320check_packet_timeoutv"></span><span id="_CPPv220check_packet_timeoutv"></span><span id="check_packet_timeout"></span><span class="target" id="core0_8h_1ac67decb6dd85020d277b8fd08c28b75c"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">check_packet_timeout</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv420check_packet_timeoutv" title="Link to this definition"></a><br /></dt>
+<dd><p>Triggers an emergency stop when no valid packet was received for CV_11 seconds (0 disables the timeout). </p>
+<p>Packets for other addresses also count, as they show that the DCC signal is still there. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -3561,6 +3577,11 @@ CV.h for reference)
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv4NUt1_422CV_MOTOR_PWM_FREQUENCYE">
 <span id="_CPPv3NUt1_422CV_MOTOR_PWM_FREQUENCYE"></span><span class="target" id="shared_8h_1adc29c2ff13d900c2f185ee95427fb06cacf803028dbfee53e7a5e0598369aac05"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_MOTOR_PWM_FREQUENCY</span></span></span><a class="headerlink" href="#_CPPv4NUt1_422CV_MOTOR_PWM_FREQUENCYE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4NUt1_417CV_PACKET_TIMEOUTE">
+<span id="_CPPv3NUt1_417CV_PACKET_TIMEOUTE"></span><span class="target" id="shared_8h_1adc29c2ff13d900c2f185ee95427fb06ca03bebaa57ab730da217a38324e3b8345"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_PACKET_TIMEOUT</span></span></span><a class="headerlink" href="#_CPPv4NUt1_417CV_PACKET_TIMEOUTE" title="Link to this definition"></a><br /></dt>
 <dd></dd></dl>
 
 <dl class="cpp enumerator">
