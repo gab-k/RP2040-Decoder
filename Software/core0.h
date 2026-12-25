@@ -140,19 +140,21 @@ enum {
         FUNCTION_GROUP_F13_F20,
         FUNCTION_GROUP_F21_F28,
         FUNCTION_GROUP_F29_F31,
+        FUNCTION_GROUP_ALL,     // Not a DCC group, used for reset
 };
 
 /*!
  * \brief Bitmasks used for clearing bits corresponding to function blocks
  *
  */
-const uint32_t clr_bit_arr[6] = {
+const uint32_t clr_bit_arr[7] = {
         [FUNCTION_GROUP_F0_F4]    = 0b11111111111111111111111111100000, // Clear Bits 0-4 (F0-F4)
         [FUNCTION_GROUP_F5_F8]    = 0b11111111111111111111111000011111, // Clear Bits 5-8 (F5-F8)
         [FUNCTION_GROUP_F9_F12]   = 0b11111111111111111110000111111111, // Clear Bits 9-12 (F9-F12)
         [FUNCTION_GROUP_F13_F20]  = 0b11111111111000000001111111111111, // Clear Bits 13-20 (F13-F20)
         [FUNCTION_GROUP_F21_F28]  = 0b11100000000111111111111111111111, // Clear Bits 21-28 (F21-F28)
         [FUNCTION_GROUP_F29_F31]  = 0b00011111111111111111111111111111, // Clear Bits 29-31 (F29-F31)
+        [FUNCTION_GROUP_ALL]      = 0,                                  // Clear Bits 0-31 (F0-F31)
 };
 
 

@@ -553,7 +553,7 @@ static bool reset_message_check(size_t const number_of_bytes, const uint8_t *con
         // for details see get_direction_of_speed_step() comment in "shared.h"
         if(dir == DIRECTION_FORWARD) speed_step_target = SPEED_STEP_FORWARD_EMERGENCY_STOP;
         else if(dir == DIRECTION_REVERSE) speed_step_target = SPEED_STEP_REVERSE_EMERGENCY_STOP;
-        update_active_functions(0, FUNCTION_GROUP_F0_F4, false);  // TODO: Disable all functions, not only F0-F4
+        update_active_functions(0, FUNCTION_GROUP_ALL, false);
         return true;
     }
     return false;

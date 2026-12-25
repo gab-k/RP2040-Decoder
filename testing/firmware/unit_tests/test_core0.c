@@ -134,6 +134,24 @@ static void all_functions(void) {
     }
 }
 
+// One output per function group, all of them must be off after a reset packet.
+static void reset_disables_all_functions(void) {
+    static const unsigned numbers[] = {4, 8, 12, 20, 28, 31};
+    for (size_t i = 0; i < sizeof(numbers) / sizeof(numbers[0]); i++) {
+        setup();
+        map_function(numbers[i]);
+        SEND(3, 0x88); SEND(3, 0xB8); SEND(3, 0xA8);
+        SEND(3, 0xDE, 0x80); SEND(3, 0xDF, 0x80); SEND(3, 0xD8, 0x04);
+        CHECK_EQ(stub_pwm_level[2], 100);
+        SEND(0, 0);
+        CHECK_EQ(stub_pwm_level[2], 0);
+        // A function command for another group must not bring the old state back
+        if (numbers[i] == 4) SEND(3, 0xB1);
+        else SEND(3, 0x81);
+        CHECK_EQ(stub_pwm_level[2], 0);
+    }
+}
+
 static void function_output_depends_on_direction(void) {
     setup();  // moving forward
     map_function(1);
@@ -347,6 +365,7 @@ int main(int argc, char **argv) {
         {"truncated_speed_long", truncated_speed_long},
         {"long_address_only", long_address_only},
         {"all_functions", all_functions},
+        {"reset_disables_all_functions", reset_disables_all_functions},
         {"function_output_depends_on_direction", function_output_depends_on_direction},
         {"motor_pwm_max_level", motor_pwm_max_level},
         {"function_long_address", function_long_address}, {"other_addresses", other_addresses},
