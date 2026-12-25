@@ -110,24 +110,49 @@ enum {
         CV_WRITE_BYTE  = 0b00001100,
 };
 
+/**
+ * @def DCC_ONE_BIT_MAX_US
+ * @brief Longest logical high in microseconds which is received as a 1 bit, anything longer is a 0 bit.
+ */
+#define DCC_ONE_BIT_MAX_US 87
+
+/**
+ * @brief Values of the first packet byte (NMRA S-9.2.1 Section 2.3, S-9.2.3 Section C).
+ *
+ * A first byte from 112 to 127 is a regular short address in operations mode.
+ */
+enum {
+        SHORT_ADDRESS_MAX           = 127,
+        SERVICE_MODE_ADDRESS_MIN    = 112,
+        SERVICE_MODE_ADDRESS_MAX    = 127,
+        LONG_ADDRESS_FIRST_BYTE_MIN = 192,  // 0b11000000, the upper two bits mark a long address
+        LONG_ADDRESS_FIRST_BYTE_MAX = 231,
+        IDLE_ADDRESS                = 255,
+};
+
+/**
+ * @brief Functions are received in groups, each group has its own instruction.
+ */
+enum {
+        FUNCTION_GROUP_F0_F4,
+        FUNCTION_GROUP_F5_F8,
+        FUNCTION_GROUP_F9_F12,
+        FUNCTION_GROUP_F13_F20,
+        FUNCTION_GROUP_F21_F28,
+        FUNCTION_GROUP_F29_F31,
+};
+
 /*!
  * \brief Bitmasks used for clearing bits corresponding to function blocks
  *
- * [0] = F0-F4
- * [1] = F5-F8
- * [2] = F9-F12
- * [3] = F13-F20
- * [4] = F21-F28
- * [5] = F29-F31
- *
  */
 const uint32_t clr_bit_arr[6] = {
-        0b11111111111111111111111111100000, // Clear Bits 0-4 (F0-F4)
-        0b11111111111111111111111000011111, // Clear Bits 5-8 (F5-F8)
-        0b11111111111111111110000111111111, // Clear Bits 9-12 (F9-F12)
-        0b11111111111000000001111111111111, // Clear Bits 13-20 (F13-F20)
-        0b11100000000111111111111111111111, // Clear Bits 21-28 (F21-F28)
-        0b00011111111111111111111111111111, // Clear Bits 29-31 (F29-F31)
+        [FUNCTION_GROUP_F0_F4]    = 0b11111111111111111111111111100000, // Clear Bits 0-4 (F0-F4)
+        [FUNCTION_GROUP_F5_F8]    = 0b11111111111111111111111000011111, // Clear Bits 5-8 (F5-F8)
+        [FUNCTION_GROUP_F9_F12]   = 0b11111111111111111110000111111111, // Clear Bits 9-12 (F9-F12)
+        [FUNCTION_GROUP_F13_F20]  = 0b11111111111000000001111111111111, // Clear Bits 13-20 (F13-F20)
+        [FUNCTION_GROUP_F21_F28]  = 0b11100000000111111111111111111111, // Clear Bits 21-28 (F21-F28)
+        [FUNCTION_GROUP_F29_F31]  = 0b00011111111111111111111111111111, // Clear Bits 29-31 (F29-F31)
 };
 
 
@@ -320,10 +345,10 @@ static void set_outputs(uint32_t functions_to_set_bitmask);
  * and handle changes in direction.
  *
  * @param new_function_bitmask New function bitmask representing the state of functions F0 - F31.
- * @param clr_bit_ind Index of the bit to be cleared in the bitmask.
+ * @param function_group Group of functions to be updated, e.g. FUNCTION_GROUP_F0_F4.
  * @param direction_change Flag indicating if there is a change in direction.
  */
-static void update_active_functions(uint32_t new_function_bitmask, uint8_t clr_bit_ind, bool direction_change);
+static void update_active_functions(uint32_t new_function_bitmask, uint8_t function_group, bool direction_change);
 
 /**
  * @brief Detect errors in the byte array using exor of all bytes.

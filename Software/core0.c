@@ -275,7 +275,7 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
     switch (cv_index) {
         case CV_PRIMARY_ADDRESS: //CV_1
             // CV_1 => Value = 0 is not allowed
-            if (cv_data == 0 || cv_data > 127) {
+            if (cv_data == 0 || cv_data > SHORT_ADDRESS_MAX) {
                 break;
             }
             else {
@@ -301,13 +301,14 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
         case CV_LONG_ADDRESS_HIGH: // CV_17
             // CV_17 must have a value between 11000000->(192dec) and 11100111->(231dec) inclusive
             // CV_17 == 192 && CV_18 == 0 -> Address = 0 is also not valid and therefore shall not be set
-            if ((cv_data < 192 || cv_data > 231) || (CV_ARRAY_FLASH[CV_LONG_ADDRESS_LOW] == 0 && cv_data == 192)) {
+            if ((cv_data < LONG_ADDRESS_FIRST_BYTE_MIN || cv_data > LONG_ADDRESS_FIRST_BYTE_MAX) ||
+                (CV_ARRAY_FLASH[CV_LONG_ADDRESS_LOW] == 0 && cv_data == LONG_ADDRESS_FIRST_BYTE_MIN)) {
                 break;
             }
             write_cv_byte(cv_index, cv_data);
             break;
         case CV_LONG_ADDRESS_LOW: // CV_18
-            if(CV_ARRAY_FLASH[CV_LONG_ADDRESS_HIGH] == 192 && cv_data == 0){
+            if(CV_ARRAY_FLASH[CV_LONG_ADDRESS_HIGH] == LONG_ADDRESS_FIRST_BYTE_MIN && cv_data == 0){
                 break;
             }
             write_cv_byte(cv_index, cv_data);
@@ -328,7 +329,7 @@ static void program_mode(size_t const number_of_bytes, const uint8_t *const byte
         return;
     }
     //First check for valid programming command ("address" 112-127)
-    if (byte_array[0] < 128 && byte_array[0] > 111) {
+    if (byte_array[0] >= SERVICE_MODE_ADDRESS_MIN && byte_array[0] <= SERVICE_MODE_ADDRESS_MAX) {
         const uint8_t instruction_type_mask = 0b00001100;
         const uint8_t instruction_type = instruction_type_mask & byte_array[0];
         const uint8_t cv_address_ms_bits_mask = 0b00000011;
@@ -394,7 +395,7 @@ static void set_outputs(uint32_t const functions_to_set_bitmask) {
     }
 }
 
-static void update_active_functions(uint32_t new_function_bitmask, const uint8_t clr_bit_ind, bool const direction_change) {
+static void update_active_functions(uint32_t new_function_bitmask, const uint8_t function_group, bool const direction_change) {
     // Update functions F0 - F31 when function command is received or in case of direction change
     static uint32_t active_functions;
     static uint32_t prev_active_func;
@@ -407,8 +408,8 @@ static void update_active_functions(uint32_t new_function_bitmask, const uint8_t
     else {
         // In case of a change in active functions only the function group corresponding to the instruction is considered for updating the outputs
         // First, check for changes
-        new_function_bitmask &= ~(clr_bit_arr[clr_bit_ind]);    // Clear every bit except bits corresponding to group of functions
-        active_functions &= clr_bit_arr[clr_bit_ind];           // Clear bits corresponding to group of functions
+        new_function_bitmask &= ~(clr_bit_arr[function_group]); // Clear every bit except bits corresponding to group of functions
+        active_functions &= clr_bit_arr[function_group];          // Clear bits corresponding to group of functions
         active_functions |= new_function_bitmask;               // Write bits corresponding to group of functions
         const uint32_t changes = active_functions ^ prev_active_func; // Checks for changes from previous state
         // When there is changes, set outputs accordingly
@@ -431,7 +432,7 @@ static bool error_detection(size_t const number_of_bytes, const uint8_t *const b
 
 static bool is_long_address(const uint8_t *const byte_array) {
     // Check for long address. Function returns true for long address, false for short address.
-    if ((byte_array[0] >> 6) == 0b00000011) {
+    if ((byte_array[0] >> 6) == 0b11) {
         return true;
     }
     return false;
@@ -440,20 +441,20 @@ static bool is_long_address(const uint8_t *const byte_array) {
 static bool address_evaluation(const uint8_t *const byte_array) {
     // First checks for idle message and then evaluates address included in byte_array[] which contains the received DCC message
     // Check for idle message
-    if (byte_array[0] == 255) {
+    if (byte_array[0] == IDLE_ADDRESS) {
         return false;
     }
 
     // Long/extended address decoder configuration (CV_29 Bit5)
-    const bool CV_29_bit5 = (CV_ARRAY_FLASH[CV_CONFIGURATION] & 0b00100000) >> 5;
+    const bool long_address_enabled = CV_ARRAY_FLASH[CV_CONFIGURATION] & 0b00100000;
     uint16_t read_address;
     // Check if decoder is configured to receive long/extended address (CV_29 Bit5 set)
-    if (CV_29_bit5) {
+    if (long_address_enabled) {
         // Check DCC message for long address format
         if (is_long_address(byte_array)) {
             // DCC message received has long address format
             // start of transmission -> address_byte_1 -> address_byte_0 -> ... -> end of transmission
-            const uint16_t address_byte_1 = byte_array[0] - 192;  // Remove long address identifier bits
+            const uint16_t address_byte_1 = byte_array[0] - LONG_ADDRESS_FIRST_BYTE_MIN;  // Remove long address identifier bits
             const uint16_t address_byte_0 = byte_array[1];
             read_address = (address_byte_1 << 8) + address_byte_0;
             const uint16_t long_address = get_16bit_CV(CV_LONG_ADDRESS_HIGH) & 0x3FFF;      // &Mask to remove long address identifier bits
@@ -499,7 +500,7 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
                                        get_direction_of_speed_step(speed_step_target_prev);
         // In case of a direction change, functions need to be updated because functions depend on direction
         if (direction_changed) {
-            update_active_functions(0, 0, true);
+            update_active_functions(0, 0, true);  // Bitmask and function group are ignored
         }
     }
 
@@ -507,15 +508,15 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
         // 10XX-XXXX (Function Group Instruction)
         switch (command_byte >> 4) {
             case 0b1011:    // 1011-XXXX: F8-F5
-                update_active_functions((command_byte << 5), 1, false);
+                update_active_functions((command_byte << 5), FUNCTION_GROUP_F5_F8, false);
                 break;
             case 0b1010:    // 1010-XXXX: F12-F9
-                update_active_functions((command_byte << 9), 2, false);
+                update_active_functions((command_byte << 9), FUNCTION_GROUP_F9_F12, false);
                 break;
             default: {      // 100X-XXXX: F0, F4-F1
                 const uint8_t f0 = (command_byte >> 4) & 0b1;
                 const uint8_t f1_to_f4 = command_byte & 0b1111;
-                update_active_functions((f1_to_f4 << 1) | f0, 0, false);
+                update_active_functions((f1_to_f4 << 1) | f0, FUNCTION_GROUP_F0_F4, false);
                 break;
             }
         }
@@ -528,13 +529,13 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
         }
         switch (command_byte) {
             case CMD_F13_F20:
-                update_active_functions((data_byte << 13), 3, false);
+                update_active_functions((data_byte << 13), FUNCTION_GROUP_F13_F20, false);
                 break;
             case CMD_F21_F28:
-                update_active_functions((data_byte << 21), 4, false);
+                update_active_functions((data_byte << 21), FUNCTION_GROUP_F21_F28, false);
                 break;
             case CMD_F29_F36:   // Only F29-F31 are supported
-                update_active_functions(((uint32_t) data_byte << 29), 5, false);
+                update_active_functions(((uint32_t) data_byte << 29), FUNCTION_GROUP_F29_F31, false);
                 break;
             default:
                 break;
@@ -552,7 +553,7 @@ static bool reset_message_check(size_t const number_of_bytes, const uint8_t *con
         // for details see get_direction_of_speed_step() comment in "shared.h"
         if(dir == DIRECTION_FORWARD) speed_step_target = SPEED_STEP_FORWARD_EMERGENCY_STOP;
         else if(dir == DIRECTION_REVERSE) speed_step_target = SPEED_STEP_REVERSE_EMERGENCY_STOP;
-        update_active_functions(0,0,0);  // Disables all functions
+        update_active_functions(0, FUNCTION_GROUP_F0_F4, false);  // TODO: Disable all functions, not only F0-F4
         return true;
     }
     return false;
@@ -603,7 +604,7 @@ static bool service_mode_evaluation(const dcc_packet_t *const packet) {
     }
 
     const uint8_t address = packet->data[0];
-    if (address < 112 || address > 127) {
+    if (address < SERVICE_MODE_ADDRESS_MIN || address > SERVICE_MODE_ADDRESS_MAX) {
         // Any other valid packet ends service mode
         allowed = false;
         ignore_service_packets = false;
@@ -675,10 +676,8 @@ static void track_signal_fall() {
     falling_edge_time = get_absolute_time();
     // Time difference is equal to the time the signal was in a logical high state
     const int64_t time_logical_high = absolute_time_diff_us(rising_edge_time, falling_edge_time);
-    // When logical high was longer than 87us write 0 bit into buffer otherwise 1
-    bool bit;
-    if (time_logical_high > 87) bit = 0;
-    else bit = 1;
+    // A short logical high is a 1 bit, a long one is a 0 bit
+    const bool bit = time_logical_high <= DCC_ONE_BIT_MAX_US;
     input_bit_buffer <<= 1;
     input_bit_buffer |= bit;
     // Check if input buffer contains a valid dcc packet
