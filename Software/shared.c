@@ -22,7 +22,7 @@ uint32_t get_32bit_CV (uint16_t CV_start_index){
     uint8_t byte_2 = CV_ARRAY_FLASH[CV_start_index+1];
     uint8_t byte_1 = CV_ARRAY_FLASH[CV_start_index+2];
     uint8_t byte_0 = CV_ARRAY_FLASH[CV_start_index+3];
-    return (byte_0) + (byte_1<<8) + (byte_2<<16) + (byte_3<<24);
+    return (byte_0) + (byte_1<<8) + (byte_2<<16) + ((uint32_t) byte_3<<24);
 }
 
 
