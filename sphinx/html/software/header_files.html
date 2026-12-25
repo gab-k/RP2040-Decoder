@@ -55,7 +55,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#c.MESSAGE_MASK_4_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_MASK_4_BYTES</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.MESSAGE_5_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_5_BYTES</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.MESSAGE_MASK_5_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_MASK_5_BYTES</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#c.INVALID_PACKAGE"><code class="docutils literal notranslate"><span class="pre">INVALID_PACKAGE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.INVALID_PACKET"><code class="docutils literal notranslate"><span class="pre">INVALID_PACKET</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.RING_BUFFER_PACKETS"><code class="docutils literal notranslate"><span class="pre">RING_BUFFER_PACKETS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.RING_BUFFER_BYTES"><code class="docutils literal notranslate"><span class="pre">RING_BUFFER_BYTES</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.FLASH_CMD_READ_JEDEC_ID"><code class="docutils literal notranslate"><span class="pre">FLASH_CMD_READ_JEDEC_ID</span></code></a></li>
@@ -101,7 +101,8 @@
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_318FUNCTION_GROUP_ALLE"><code class="docutils literal notranslate"><span class="pre">FUNCTION_GROUP_ALL</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv425increment_ring_buffer_idxPV6size_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">increment_ring_buffer_idx()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv420next_ring_buffer_idx6size_t"><code class="docutils literal notranslate"><span class="pre">next_ring_buffer_idx()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv415get_next_packetP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">get_next_packet()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422call_flash_range_erasePv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_erase()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv424call_flash_range_programPv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_program()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417call_flash_do_cmdPv"><code class="docutils literal notranslate"><span class="pre">call_flash_do_cmd()</span></code></a></li>
@@ -156,7 +157,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv47measure7uint8_t7uint8_t7uint8_t7uint8_t11direction_t"><code class="docutils literal notranslate"><span class="pre">measure()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv440get_speed_step_table_index_of_speed_step7uint8_t"><code class="docutils literal notranslate"><span class="pre">get_speed_step_table_index_of_speed_step()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412speed_helperP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">speed_helper()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv416adjust_pwm_level8uint16_t"><code class="docutils literal notranslate"><span class="pre">adjust_pwm_level()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv416adjust_pwm_level8uint16_t11direction_t"><code class="docutils literal notranslate"><span class="pre">adjust_pwm_level()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv416reset_controllerP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">reset_controller()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv46get_kpPK22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">get_kp()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417get_initial_levelP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">get_initial_level()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv423controller_startup_modeP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">controller_startup_mode()</span></code></a></li>
@@ -193,6 +195,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t4modeE"><code class="docutils literal notranslate"><span class="pre">mode</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t8feed_fwdE"><code class="docutils literal notranslate"><span class="pre">feed_fwd</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t8setpointE"><code class="docutils literal notranslate"><span class="pre">setpoint</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t9directionE"><code class="docutils literal notranslate"><span class="pre">direction</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t11speed_tableE"><code class="docutils literal notranslate"><span class="pre">speed_table</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t7startupE"><code class="docutils literal notranslate"><span class="pre">startup</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t3pidE"><code class="docutils literal notranslate"><span class="pre">pid</span></code></a></li>
@@ -539,7 +542,6 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415get_error_statev"><code class="docutils literal notranslate"><span class="pre">get_error_state()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv414CV_ARRAY_FLASH"><code class="docutils literal notranslate"><span class="pre">CV_ARRAY_FLASH</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417speed_step_target"><code class="docutils literal notranslate"><span class="pre">speed_step_target</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv422speed_step_target_prev"><code class="docutils literal notranslate"><span class="pre">speed_step_target_prev</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419cv_setup_check_done"><code class="docutils literal notranslate"><span class="pre">cv_setup_check_done</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv433flash_safe_execute_core_init_done"><code class="docutils literal notranslate"><span class="pre">flash_safe_execute_core_init_done</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417motor_control_ran"><code class="docutils literal notranslate"><span class="pre">motor_control_ran</span></code></a></li>
@@ -623,15 +625,15 @@
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.INVALID_PACKAGE">
-<span class="target" id="core0_8h_1ac1932f57a9f28bdf042ee0a3757dac5a"></span><span class="sig-name descname"><span class="n"><span class="pre">INVALID_PACKAGE</span></span></span><a class="headerlink" href="#c.INVALID_PACKAGE" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="c.INVALID_PACKET">
+<span class="target" id="core0_8h_1ac3bee55047af40b236d425d24834b5ee"></span><span class="sig-name descname"><span class="n"><span class="pre">INVALID_PACKET</span></span></span><a class="headerlink" href="#c.INVALID_PACKET" title="Link to this definition"></a><br /></dt>
 <dd><p>Return value of <a class="reference internal" href="#core0_8h_1ab1bf8cf01407d60cdc1651fc28eaa811"><span class="std std-ref">detect_dcc_packet()</span></a> when the packet is invalid, meaning no packet was detected. </p>
 </dd></dl>
 
 <dl class="cpp macro">
 <dt class="sig sig-object cpp" id="c.RING_BUFFER_PACKETS">
 <span class="target" id="core0_8h_1a9fd4f02954121919a3768cdc6c3b6df7"></span><span class="sig-name descname"><span class="n"><span class="pre">RING_BUFFER_PACKETS</span></span></span><a class="headerlink" href="#c.RING_BUFFER_PACKETS" title="Link to this definition"></a><br /></dt>
-<dd><p>First dimension of dcc ring buffer array - meaning RING_BUFFER_PACKETS can be retained inside the buffer. </p>
+<dd><p>Number of slots in the DCC ring buffer. One slot always stays free, so RING_BUFFER_PACKETS - 1 packets can wait. When more packets arrive, the oldest ones are dropped. </p>
 </dd></dl>
 
 <dl class="cpp macro">
@@ -847,16 +849,21 @@
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv425increment_ring_buffer_idxPV6size_t7uint8_t">
-<span id="_CPPv325increment_ring_buffer_idxPV6size_t7uint8_t"></span><span id="_CPPv225increment_ring_buffer_idxPV6size_t7uint8_t"></span><span id="increment_ring_buffer_idx__sVP.uint8_t"></span><span class="target" id="core0_8h_1ac322d7504d49cd039672063a0e731910"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">increment_ring_buffer_idx</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">idx</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">ring_buffer_length</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv425increment_ring_buffer_idxPV6size_t7uint8_t" title="Link to this definition"></a><br /></dt>
-<dd><p>Increment the index of a ring buffer. </p>
-<p>This function increments the provided index of a ring buffer, wrapping around to zero if the end of the buffer is reached.</p>
+<dt class="sig sig-object cpp" id="_CPPv420next_ring_buffer_idx6size_t">
+<span id="_CPPv320next_ring_buffer_idx6size_t"></span><span id="_CPPv220next_ring_buffer_idx6size_t"></span><span id="next_ring_buffer_idx__s"></span><span class="target" id="core0_8h_1a6d6346b2308eb32101bc6c52c4109ea1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">next_ring_buffer_idx</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">idx</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv420next_ring_buffer_idx6size_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Returns the index following idx in the ring buffer, 0 follows after the last one. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv415get_next_packetP12dcc_packet_t">
+<span id="_CPPv315get_next_packetP12dcc_packet_t"></span><span id="_CPPv215get_next_packetP12dcc_packet_t"></span><span id="get_next_packet__dcc_packet_tP"></span><span class="target" id="core0_8h_1a0522141c421cdbb218d588958de4540a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">get_next_packet</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415get_next_packetP12dcc_packet_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Takes the oldest packet out of the ring buffer. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>idx</strong> – Pointer to the index to be incremented. </p></li>
-<li><p><strong>ring_buffer_length</strong> – The length of the ring buffer. </p></li>
-</ul>
+<dd class="field-odd"><p><strong>packet</strong> – The packet is copied to this address. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>false when there is no packet. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1175,7 +1182,7 @@
 <dd><p>Check for reset message - When reset message is found, stop the motor and disable all functions. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Number of bytes if valid reset message bit-pattern is found. Otherwise -1 is returned. </p>
+<dd class="field-odd"><p>true if the packet is a reset message. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1183,15 +1190,10 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv417detect_dcc_packetv">
 <span id="_CPPv317detect_dcc_packetv"></span><span id="_CPPv217detect_dcc_packetv"></span><span id="detect_dcc_packet"></span><span class="target" id="core0_8h_1ab1bf8cf01407d60cdc1651fc28eaa811"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">detect_dcc_packet</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv417detect_dcc_packetv" title="Link to this definition"></a><br /></dt>
-<dd><p>Verify DCC message. </p>
-<p>Procedure:<ol class="loweralpha simple">
-<li><p>Check for valid preamble using bitmasks</p></li>
-<li><p>Return number of bytes if valid bit-pattern is found. Otherwise -1 is returned.</p></li>
-</ol>
-</p>
+<dd><p>Checks whether input_bit_buffer contains a complete DCC packet, including the preamble. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Number of bytes if valid bit-pattern is found. Otherwise return -1. </p>
+<dd class="field-odd"><p>Length of the packet in bytes, INVALID_PACKET when there is none. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1361,7 +1363,7 @@ CV.h for reference)
 
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N17dcc_ring_buffer_t6rd_idxE">
-<span id="_CPPv3N17dcc_ring_buffer_t6rd_idxE"></span><span id="_CPPv2N17dcc_ring_buffer_t6rd_idxE"></span><span id="dcc_ring_buffer_t::rd_idx__s"></span><span class="target" id="structdcc__ring__buffer__t_1aa5d15d3e3018775bc2fa08190df1cfec"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rd_idx</span></span></span><a class="headerlink" href="#_CPPv4N17dcc_ring_buffer_t6rd_idxE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N17dcc_ring_buffer_t6rd_idxE"></span><span id="_CPPv2N17dcc_ring_buffer_t6rd_idxE"></span><span id="dcc_ring_buffer_t::rd_idx__sV"></span><span class="target" id="structdcc__ring__buffer__t_1ac8d303e4c9823917684a8b75f0c12b37"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rd_idx</span></span></span><a class="headerlink" href="#_CPPv4N17dcc_ring_buffer_t6rd_idxE" title="Link to this definition"></a><br /></dt>
 <dd><p>Index for the next read operation in the ring buffer. </p>
 </dd></dl>
 
@@ -1479,12 +1481,26 @@ CV.h for reference)
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv416adjust_pwm_level8uint16_t">
-<span id="_CPPv316adjust_pwm_level8uint16_t"></span><span id="_CPPv216adjust_pwm_level8uint16_t"></span><span id="adjust_pwm_level__uint16_t"></span><span class="target" id="core1_8h_1ab1cbb775c3da8f7890db76d05fa0a584"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">adjust_pwm_level</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">level</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv416adjust_pwm_level8uint16_t" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv416adjust_pwm_level8uint16_t11direction_t">
+<span id="_CPPv316adjust_pwm_level8uint16_t11direction_t"></span><span id="_CPPv216adjust_pwm_level8uint16_t11direction_t"></span><span id="adjust_pwm_level__uint16_t.direction_t"></span><span class="target" id="core1_8h_1a7e66dc5dc748fed78b20558ae1204e07"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">adjust_pwm_level</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">level</span></span>, <a class="reference internal" href="#_CPPv411direction_t" title="direction_t"><span class="n"><span class="pre">direction_t</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">direction</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv416adjust_pwm_level8uint16_t11direction_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Function to adjust the PWM level/duty cycle. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>level</strong> – The new PWM level. </p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>level</strong> – The new PWM level. </p></li>
+<li><p><strong>direction</strong> – The direction of the motor. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv416reset_controllerP22controller_parameter_t">
+<span id="_CPPv316reset_controllerP22controller_parameter_t"></span><span id="_CPPv216reset_controllerP22controller_parameter_t"></span><span id="reset_controller__controller_parameter_tP"></span><span class="target" id="core1_8h_1a9c17b5591ff182516c55fb103279eb6c"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reset_controller</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv422controller_parameter_t" title="controller_parameter_t"><span class="n"><span class="pre">controller_parameter_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">ctrl_par</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv416reset_controllerP22controller_parameter_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Switches off the motor and resets the controller, so that it begins in startup mode again. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ctrl_par</strong> – Pointer to the controller parameter structure. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1765,6 +1781,12 @@ CV.h for reference)
 <dt class="sig sig-object cpp" id="_CPPv4N22controller_parameter_t8setpointE">
 <span id="_CPPv3N22controller_parameter_t8setpointE"></span><span id="_CPPv2N22controller_parameter_t8setpointE"></span><span id="controller_parameter_t::setpoint__uint32_t"></span><span class="target" id="structcontroller__parameter__t_1ab9634817457d201f929a9bc098c1f766"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">setpoint</span></span></span><a class="headerlink" href="#_CPPv4N22controller_parameter_t8setpointE" title="Link to this definition"></a><br /></dt>
 <dd><p>Current setpoint </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N22controller_parameter_t9directionE">
+<span id="_CPPv3N22controller_parameter_t9directionE"></span><span id="_CPPv2N22controller_parameter_t9directionE"></span><span id="controller_parameter_t::direction__direction_t"></span><span class="target" id="structcontroller__parameter__t_1a82cf22b4bc10caeb561690f88bc05256"></span><a class="reference internal" href="#_CPPv411direction_t" title="direction_t"><span class="n"><span class="pre">direction_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">direction</span></span></span><a class="headerlink" href="#_CPPv4N22controller_parameter_t9directionE" title="Link to this definition"></a><br /></dt>
+<dd><p>Current direction, only changed together with the setpoint in <a class="reference internal" href="#core1_8h_1a7e9a7b9dc1be0271f39ea782c64259a8"><span class="std std-ref">speed_helper()</span></a></p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -3915,13 +3937,6 @@ CV.h for reference)
 <span id="_CPPv317speed_step_target"></span><span id="_CPPv217speed_step_target"></span><span id="speed_step_target__speed_step_tV"></span><span class="target" id="shared_8h_1a253726464f3e1f948b0ad5b28f7df2c5"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412speed_step_t" title="speed_step_t"><span class="n"><span class="pre">speed_step_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">speed_step_target</span></span></span><a class="headerlink" href="#_CPPv417speed_step_target" title="Link to this definition"></a><br /></dt>
 <dd><p>Target speed step for the decoder. </p>
 <p>This external variable represents the desired speed step that the decoder should aim to achieve. </p>
-</dd></dl>
-
-<dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv422speed_step_target_prev">
-<span id="_CPPv322speed_step_target_prev"></span><span id="_CPPv222speed_step_target_prev"></span><span id="speed_step_target_prev__speed_step_tV"></span><span class="target" id="shared_8h_1a52603c29bdfff9a87f8dab21f71d6e1b"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412speed_step_t" title="speed_step_t"><span class="n"><span class="pre">speed_step_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">speed_step_target_prev</span></span></span><a class="headerlink" href="#_CPPv422speed_step_target_prev" title="Link to this definition"></a><br /></dt>
-<dd><p>Previous target speed step. </p>
-<p>This variable holds the previous target speed step value for the decoder. It is used to keep track of the last speed step that was set. </p>
 </dd></dl>
 
 <dl class="cpp var">

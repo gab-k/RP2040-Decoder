@@ -8,7 +8,7 @@ Software files high level overview:
 
 - **core0.c / core0.h**
 
-   - DCC package detection & decoding
+   - DCC packet detection & decoding
    - Programming mode (Modify and read CVs on programming track)
    - ADC-Offset measurement
 
