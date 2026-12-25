@@ -297,6 +297,11 @@ void init_controller(controller_parameter_t *const ctrl_par) {
     ctrl_par->msr_delay_in_us = CV_ARRAY_FLASH[CV_EMF_DELAY];
     ctrl_par->l_side_arr_cutoff = CV_ARRAY_FLASH[CV_EMF_CUTOFF_LOW];
     ctrl_par->r_side_arr_cutoff = CV_ARRAY_FLASH[CV_EMF_CUTOFF_HIGH];
+    // Keep only the middle measurement (the lower one if there are two) if CV_63 and CV_64 would discard all of them
+    if (ctrl_par->l_side_arr_cutoff + ctrl_par->r_side_arr_cutoff >= ctrl_par->msr_total_iterations) {
+        ctrl_par->l_side_arr_cutoff = (ctrl_par->msr_total_iterations - 1) / 2;
+        ctrl_par->r_side_arr_cutoff = ctrl_par->msr_total_iterations / 2;
+    }
 
     // Speed table initialization
     // Calculate speed setpoint table according to V_min, V_max and V_mid CVs

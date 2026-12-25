@@ -54,6 +54,31 @@ static void stalled_motor_stays_within_limit(void) {
     CHECK_EQ(ctrl.mode, STARTUP_MODE);
 }
 
+static void check_cutoffs(int iterations, int low, int high, int expected_low, int expected_high) {
+    cvs[61 - 1] = iterations;
+    cvs[63 - 1] = low;
+    cvs[64 - 1] = high;
+    init_controller(&ctrl);
+    CHECK_EQ(ctrl.msr_total_iterations, iterations);
+    CHECK_EQ(ctrl.l_side_arr_cutoff, expected_low);
+    CHECK_EQ(ctrl.r_side_arr_cutoff, expected_high);
+}
+
+// If CV 63 and CV 64 discard every measurement, the middle one is used.
+static void emf_cutoffs(void) {
+    setup();
+    check_cutoffs(100, 15, 15, 15, 15);
+    check_cutoffs(100, 90, 9, 90, 9);
+    check_cutoffs(100, 90, 10, 49, 50);
+    check_cutoffs(101, 255, 255, 50, 50);
+    check_cutoffs(255, 255, 0, 127, 127);
+    check_cutoffs(2, 0, 2, 0, 1);
+    check_cutoffs(1, 15, 15, 0, 0);
+    check_cutoffs(1, 0, 0, 0, 0);
+    stub_adc_value = 1234;
+    CHECK_EQ(measure(1, 0, 0, 0, DIRECTION_FORWARD), 1234);
+}
+
 // Core 1 must report the controller, but never update the watchdog itself.
 static jmp_buf core1_stopped;
 
@@ -87,6 +112,7 @@ int main(int argc, char **argv) {
         {"empty_history", empty_history}, {"partial_history", partial_history},
         {"full_history", full_history}, {"zero_entry_in_history", zero_entry_in_history},
         {"first_start_ramps_from_zero", first_start_ramps_from_zero},
+        {"emf_cutoffs", emf_cutoffs},
         {"core1_reports_controller", core1_reports_controller},
         {"stalled_motor_stays_within_limit", stalled_motor_stays_within_limit},
     };

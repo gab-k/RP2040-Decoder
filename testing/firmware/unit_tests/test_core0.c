@@ -369,6 +369,42 @@ static void short_address_invalid(void) {
     CHECK_EQ(stub_flash_writes, 0);
 }
 
+static void check_write(int number, uint8_t value, bool allowed) {
+    const uint8_t before = CV(number);
+    const int writes = stub_flash_writes, pulses = stub_pwm_pulses[MOTOR_FWD_PIN];
+    TIMES(3) RESET();
+    TIMES(5) WRITE_CV(number, value);
+    CHECK_EQ(CV(number), allowed ? value : before);
+    CHECK_EQ(stub_flash_writes, writes + allowed);
+    CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], pulses + allowed);
+}
+
+// The motor controller would divide by zero with these values.
+static void motor_control_limits(void) {
+    static const int not_zero[] = {5, 48, 49, 175};
+    setup_service();
+    for (size_t i = 0; i < sizeof(not_zero) / sizeof(not_zero[0]); i++) {
+        check_write(not_zero[i], 0, false);
+        check_write(not_zero[i], 1, true);
+        check_write(not_zero[i], 255, true);
+    }
+    check_write(60, 255, false);
+    check_write(60, 254, true);
+    check_write(60, 0, true);
+}
+
+// The order of writing must not matter. A bad combination is handled when the motor controller starts.
+static void emf_measurement_limits(void) {
+    setup_service();
+    check_write(61, 0, false);
+    check_write(61, 20, true);  // less than CV 63 + CV 64
+    check_write(63, 2, true);
+    check_write(64, 2, true);
+    check_write(63, 255, true);
+    check_write(64, 255, true);
+    check_write(61, 1, true);
+}
+
 static void factory_reset(void) {
     setup_service();
     CV(3) = 42;
@@ -482,6 +518,8 @@ int main(int argc, char **argv) {
         {"bit_write", bit_write}, {"bit_write_invalid_value", bit_write_invalid_value},
         {"bit_write_read_only", bit_write_read_only},
         {"short_address_write", short_address_write}, {"short_address_invalid", short_address_invalid},
+        {"motor_control_limits", motor_control_limits},
+        {"emf_measurement_limits", emf_measurement_limits},
         {"factory_reset", factory_reset}, {"page_preset_ignored", page_preset_ignored},
         {"single_packet_ignored", single_packet_ignored},
         {"write_without_reset", write_without_reset},

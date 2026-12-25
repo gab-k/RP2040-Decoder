@@ -319,6 +319,18 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
             break;
         case CV_INDEX_LOW: // CV_31 & CV_32 Index isn't implemented and shall not be set
             break;
+        case CV_V_MAX: // CV_5
+        case CV_PID_TAU: // CV_48
+        case CV_PID_SAMPLING_TIME: // CV_49
+        case CV_EMF_ITERATIONS: // CV_61
+        case CV_SPEED_HELPER_DELAY: // CV_175
+            // Value = 0 is not allowed, the motor controller can't work with it
+            if (cv_data != 0) write_cv_byte(cv_index, cv_data);
+            break;
+        case CV_PID_KP_X1_SHIFT: // CV_60
+            // Value = 255 is not allowed, there would be no speed range left for the second part of the k_p curve
+            if (cv_data != 255) write_cv_byte(cv_index, cv_data);
+            break;
         default: // Regular CV write is carried out
             write_cv_byte(cv_index, cv_data);
     }
