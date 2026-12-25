@@ -61,6 +61,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#c.FLASH_CMD_READ_JEDEC_ID"><code class="docutils literal notranslate"><span class="pre">FLASH_CMD_READ_JEDEC_ID</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.FLASH_TIMEOUT_IN_MS"><code class="docutils literal notranslate"><span class="pre">FLASH_TIMEOUT_IN_MS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.ADC_CALIBRATION_ITERATIONS"><code class="docutils literal notranslate"><span class="pre">ADC_CALIBRATION_ITERATIONS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.ADC_OFFSET_MAX"><code class="docutils literal notranslate"><span class="pre">ADC_OFFSET_MAX</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.WATCHDOG_TIMER_IN_MS"><code class="docutils literal notranslate"><span class="pre">WATCHDOG_TIMER_IN_MS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.SERVICE_MODE_TIMEOUT_IN_US"><code class="docutils literal notranslate"><span class="pre">SERVICE_MODE_TIMEOUT_IN_US</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.DIRECT_MODE_PACKET_LENGTH"><code class="docutils literal notranslate"><span class="pre">DIRECT_MODE_PACKET_LENGTH</span></code></a></li>
@@ -104,8 +105,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422call_flash_range_erasePv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_erase()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv424call_flash_range_programPv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_program()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417call_flash_do_cmdPv"><code class="docutils literal notranslate"><span class="pre">call_flash_do_cmd()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv412absolute_vali"><code class="docutils literal notranslate"><span class="pre">absolute_val()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv411two_std_devA_K8uint16_t8uint32_t"><code class="docutils literal notranslate"><span class="pre">two_std_dev()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv419measure_adc_average4uint8uint32_t"><code class="docutils literal notranslate"><span class="pre">measure_adc_average()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv421adc_offset_adjustment8uint32_t"><code class="docutils literal notranslate"><span class="pre">adc_offset_adjustment()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv411acknowledgev"><code class="docutils literal notranslate"><span class="pre">acknowledge()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv413save_cv_arrayPK7uint8_t"><code class="docutils literal notranslate"><span class="pre">save_cv_array()</span></code></a></li>
@@ -132,7 +132,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417track_signal_risev"><code class="docutils literal notranslate"><span class="pre">track_signal_rise()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417track_signal_fallv"><code class="docutils literal notranslate"><span class="pre">track_signal_fall()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412init_outputsv"><code class="docutils literal notranslate"><span class="pre">init_outputs()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv414cv_setup_checkv"><code class="docutils literal notranslate"><span class="pre">cv_setup_check()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv423check_factory_conditionv"><code class="docutils literal notranslate"><span class="pre">check_factory_condition()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv416check_adc_offsetv"><code class="docutils literal notranslate"><span class="pre">check_adc_offset()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv414init_motor_pwm7uint8_t"><code class="docutils literal notranslate"><span class="pre">init_motor_pwm()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv48init_adcv"><code class="docutils literal notranslate"><span class="pre">init_adc()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N12dcc_packet_t4dataE"><code class="docutils literal notranslate"><span class="pre">data</span></code></a></li>
@@ -658,6 +659,12 @@
 </dd></dl>
 
 <dl class="cpp macro">
+<dt class="sig sig-object cpp" id="c.ADC_OFFSET_MAX">
+<span class="target" id="core0_8h_1a6165adaf934cc7661e871fe2608a9ab8"></span><span class="sig-name descname"><span class="n"><span class="pre">ADC_OFFSET_MAX</span></span></span><a class="headerlink" href="#c.ADC_OFFSET_MAX" title="Link to this definition"></a><br /></dt>
+<dd><p>Highest valid ADC offset (CV_172), 255 triggers a new measurement on startup. </p>
+</dd></dl>
+
+<dl class="cpp macro">
 <dt class="sig sig-object cpp" id="c.WATCHDOG_TIMER_IN_MS">
 <span class="target" id="core0_8h_1aae5502652083e22fb33d15c03ab868be"></span><span class="sig-name descname"><span class="n"><span class="pre">WATCHDOG_TIMER_IN_MS</span></span></span><a class="headerlink" href="#c.WATCHDOG_TIMER_IN_MS" title="Link to this definition"></a><br /></dt>
 <dd><p>Watchdog timer setting, watchdog update needs to be called every WATCHDOG_TIMER_IN_MS milliseconds, otherwise decoder resets itself. Must be longer than an ADC offset adjustment, which takes about 2 seconds. See <a class="reference internal" href="#core0_8h_1a5a58273ed55627ff13e7538af660948d"><span class="std std-ref">update_watchdog()</span></a>. </p>
@@ -899,34 +906,15 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv412absolute_vali">
-<span id="_CPPv312absolute_vali"></span><span id="_CPPv212absolute_vali"></span><span id="absolute_val__i"></span><span class="target" id="core0_8h_1a3f5b2b36f6d5c0efc1649fde451f52e6"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">absolute_val</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">x</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv412absolute_vali" title="Link to this definition"></a><br /></dt>
-<dd><p>Function for calculating the absolute value of an integer. </p>
-<p>This function takes an integer as input and returns its absolute value.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>x</strong> – The input integer whose absolute value is to be calculated. </p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The absolute value of the input integer. </p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv411two_std_devA_K8uint16_t8uint32_t">
-<span id="_CPPv311two_std_devA_K8uint16_t8uint32_t"></span><span id="_CPPv211two_std_devA_K8uint16_t8uint32_t"></span><span id="two_std_dev__uint16_tCA.uint32_t"></span><span class="target" id="core0_8h_1a257713b2e4cb58f8e12042033e839e66"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">two_std_dev</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">arr</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">length</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv411two_std_devA_K8uint16_t8uint32_t" title="Link to this definition"></a><br /></dt>
-<dd><p>Computes the average of values in an array that deviate less than twice the standard deviation from the original average. </p>
-<p>This function calculates the average of the elements in the input array that are within two standard deviations of the mean of the array.</p>
+<dt class="sig sig-object cpp" id="_CPPv419measure_adc_average4uint8uint32_t">
+<span id="_CPPv319measure_adc_average4uint8uint32_t"></span><span id="_CPPv219measure_adc_average4uint8uint32_t"></span><span id="measure_adc_average__uint.uint32_t"></span><span class="target" id="core0_8h_1a65dca914755a53cf57d191a667336c84"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">measure_adc_average</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">channel</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv419measure_adc_average4uint8uint32_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Measures an ADC channel several times and returns the average. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>arr</strong> – The input array of values. </p></li>
-<li><p><strong>length</strong> – The number of elements in the input array. </p></li>
+<li><p><strong>channel</strong> – ADC input channel </p></li>
+<li><p><strong>n</strong> – Number of measurements </p></li>
 </ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The average value of the elements that deviate less than twice the standard deviation from the original average. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1285,15 +1273,15 @@ CV.h for reference)
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv414cv_setup_checkv">
-<span id="_CPPv314cv_setup_checkv"></span><span id="_CPPv214cv_setup_checkv"></span><span id="cv_setup_check"></span><span class="target" id="core0_8h_1acf754d9122f124d63563bf7c7ed48cfe"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cv_setup_check</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv414cv_setup_checkv" title="Link to this definition"></a><br /></dt>
-<dd><p>Checks various CV values in order to detect factory condition or pending calibrations. </p>
-<p>Procedure:<ol class="loweralpha simple">
-<li><p>Check for flash memory factory condition when found write default values specified in CV.h to flash memory</p></li>
-<li><p>Check for existing ADC offset setup when not found write 7 to read-only CV_7 in order to trigger a ADC offset measurement/calibration</p></li>
-<li><p>Check for base PWM configuration/calibration, run calibration when none is found </p></li>
-</ol>
-</p>
+<dt class="sig sig-object cpp" id="_CPPv423check_factory_conditionv">
+<span id="_CPPv323check_factory_conditionv"></span><span id="_CPPv223check_factory_conditionv"></span><span id="check_factory_condition"></span><span class="target" id="core0_8h_1a9a759cdf0c2df6b064dbbe797a067b66"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">check_factory_condition</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv423check_factory_conditionv" title="Link to this definition"></a><br /></dt>
+<dd><p>Writes the default CVs from CV.h to flash when the flash is in factory condition (CV_65 = 255). </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv416check_adc_offsetv">
+<span id="_CPPv316check_adc_offsetv"></span><span id="_CPPv216check_adc_offsetv"></span><span id="check_adc_offset"></span><span class="target" id="core0_8h_1aea77bd36e23dbc44ec40ea1771d40d9b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">check_adc_offset</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv416check_adc_offsetv" title="Link to this definition"></a><br /></dt>
+<dd><p>Measures the ADC offset when it hasn’t been measured yet (CV_172 = 255). </p>
 </dd></dl>
 
 <dl class="cpp function">
