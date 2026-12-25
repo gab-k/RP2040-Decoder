@@ -780,13 +780,13 @@ int main() {
         busy_wait_ms(200);
     #endif
     
-    // Initialize stdio when enabled
-    #if (STDIO_UART_ENABLED || STDIO_USB_ENABLED)
+    // Initialize stdio when logging is enabled
+    #if (LOGLEVEL > 0) && (STDIO_UART_ENABLED || STDIO_USB_ENABLED)
         if(stdio_init_all() != true){
             set_error(STDIO_INIT_FAILURE);
         }
-        // When LOG_WAIT == 1 and LOGLEVEL > 0 wait for user input before continuing. User input can be any character.
-        #if (LOGLEVEL > 0 && LOG_WAIT == 1)
+        // When LOG_WAIT == 1 wait for user input before continuing. User input can be any character.
+        #if (LOG_WAIT == 1)
             wait_for_stdio_input();
             printf("%u", STDIO_UART_ENABLED);
         #endif
