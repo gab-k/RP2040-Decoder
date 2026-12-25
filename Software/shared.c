@@ -45,6 +45,8 @@ direction_t get_direction_of_speed_step(speed_step_t speed_step){
 }
 
 void set_error(error_t err){
+    // Only log new errors, some could occur again with every motor measurement
+    if (!(error_state & err)) LOG(1, "Error 0x%x set\n", err);
     error_state |= err;
     #ifdef RP2040_DECODER_DEFAULT_LED_PIN
         gpio_put(RP2040_DECODER_DEFAULT_LED_PIN, true);
