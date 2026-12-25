@@ -21,7 +21,7 @@ uint8_t CV_ARRAY_DEFAULT [CV_ARRAY_SIZE] = {
    0b00001101,         //CV_8  -    Manufacturer (13 = Public Domain & Do-It-Yourself Decoders)         (read-only)
    0b10010110,         //CV_9  -    PWM frequency in Hz = CV_9*100+10000    - Default = (150*100+10000)Hz = 25kHz
    0b00000001,         //CV_10  -
-   0b11111111,         //CV_11  -   Packet timeout in seconds
+   0b00000101,         //CV_11  -   Packet timeout in seconds, 0 disables the timeout    - Default = 5s
    0b00000100,         //CV_12  -   Permitted operating modes
    0b00000000,         //CV_13  -
    0b00000000,         //CV_14  -

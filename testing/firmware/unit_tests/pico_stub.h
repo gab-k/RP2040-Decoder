@@ -133,7 +133,11 @@ static inline void watchdog_enable(uint32_t ms, bool pause) {
 }
 static inline void watchdog_reboot(uint32_t pc, uint32_t sp, uint32_t ms) { (void)pc; (void)sp; (void)ms; }
 static int stub_watchdog_updates;
-static inline void watchdog_update(void) { stub_watchdog_updates++; }
+static void (*stub_watchdog_updated)(void);
+static inline void watchdog_update(void) {
+    stub_watchdog_updates++;
+    if (stub_watchdog_updated) stub_watchdog_updated();
+}
 // Runs whenever a core has nothing to do, lets a test act as the other core or as an interrupt.
 static void (*stub_idle)(void);
 static inline void tight_loop_contents(void) { if (stub_idle) stub_idle(); }

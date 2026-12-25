@@ -20,6 +20,7 @@ volatile absolute_time_t falling_edge_time, rising_edge_time;
 // Input bit buffer for DCC signal
 uint64_t input_bit_buffer = 0;
 dcc_ring_buffer_t dcc_r_buf = {0};
+absolute_time_t last_valid_packet_time;     // Used for the packet timeout, see check_packet_timeout()
 
 
 static size_t next_ring_buffer_idx(size_t const idx) {
@@ -510,14 +511,23 @@ static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *
     }
 }
 
+static void emergency_stop() {
+    // The emergency stop speed step also contains the direction (1 for reverse / 129 for forward),
+    // for details see get_direction_of_speed_step() comment in "shared.h"
+    const direction_t dir = get_direction_of_speed_step(speed_step_target);
+    speed_step_target = (dir == DIRECTION_FORWARD) ? SPEED_STEP_FORWARD_EMERGENCY_STOP : SPEED_STEP_REVERSE_EMERGENCY_STOP;
+}
+
+static void check_packet_timeout() {
+    const uint8_t timeout_in_s = CV_ARRAY_FLASH[CV_PACKET_TIMEOUT];
+    if (timeout_in_s == 0) return;
+    if (absolute_time_diff_us(last_valid_packet_time, get_absolute_time()) > timeout_in_s * 1000000) emergency_stop();
+}
+
 static bool reset_message_check(size_t const number_of_bytes, const uint8_t *const byte_array) {
     // Check for reset message - When reset message is found, stop the motor and disable all functions.
     if (number_of_bytes == 3 && byte_array[0] == 0b00000000 && byte_array[1] == 0b00000000) {
-        const direction_t dir = get_direction_of_speed_step(speed_step_target);
-        // Set speed step target to emergency stop speed step ( 1 for Reverse direction / 129 for forward direction)
-        // for details see get_direction_of_speed_step() comment in "shared.h"
-        if(dir == DIRECTION_FORWARD) speed_step_target = SPEED_STEP_FORWARD_EMERGENCY_STOP;
-        else if(dir == DIRECTION_REVERSE) speed_step_target = SPEED_STEP_REVERSE_EMERGENCY_STOP;
+        emergency_stop();
         update_active_functions(0, FUNCTION_GROUP_ALL, false);
         return true;
     }
@@ -601,6 +611,7 @@ static void evaluate_packet(dcc_packet_t * packet) {
     if (!error_detection(packet->length, packet->data)) {
         return;
     }
+    last_valid_packet_time = get_absolute_time();
     // Service mode has priority, as its packets look like packets for the short addresses 112 to 127
     if (service_mode_evaluation(packet)) {
         return;
@@ -844,6 +855,7 @@ int main() {
                 LOG(1, "Time to evaluate message: %lld us\n", absolute_time_diff_us(start_time, end_time));
             }
         }
+        check_packet_timeout();
         update_watchdog();
     }
 }

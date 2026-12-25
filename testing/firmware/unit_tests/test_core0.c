@@ -565,6 +565,91 @@ static void normal_boot(void) {
     CHECK_EQ(stub_pwm_wrap[pwm_gpio_to_slice_num(MOTOR_FWD_PIN)], 12500 - 1);
 }
 
+// Packet timeout, CV 11
+
+static uint32_t main_loop_delay_ms;
+static void enter_main_loop(void) {
+    stub_time_us += main_loop_delay_ms * 1000ull;
+    motor_control_ran = true;
+}
+
+// Runs main() until the first watchdog update in its endless loop.
+static void run_main_loop_once(uint8_t timeout, uint32_t delay_ms) {
+    setup_service();
+    CV(11) = timeout;
+    CV(172) = 30;
+    main_loop_delay_ms = delay_ms;
+    stub_startup_done = enter_main_loop;
+    stub_watchdog_updated = stop_main;
+    flash_safe_execute_core_init_done = true;
+    transmit_speed(SPEED_STEP_FORWARD_015);
+    if (!setjmp(startup_done)) firmware_main();
+}
+
+static void packet_timeout(void) {
+    run_main_loop_once(2, 0);
+    CHECK_EQ(speed_step_target, SPEED_STEP_FORWARD_015);
+    speed_step_target = SPEED_STEP_FORWARD_015;
+    stub_startup_done = NULL;
+    // Packets for other locomotives also show that the signal is still there
+    TIMES(5) {
+        stub_time_us += 1900000;
+        SEND(4, 0x3F, 0x85);
+        check_packet_timeout();
+        CHECK_EQ(speed_step_target, SPEED_STEP_FORWARD_015);
+    }
+    stub_time_us += 1900000;
+    check_packet_timeout();
+    CHECK_EQ(speed_step_target, SPEED_STEP_FORWARD_015);
+    stub_time_us += 200000;
+    check_packet_timeout();
+    CHECK_EQ(speed_step_target, SPEED_STEP_FORWARD_EMERGENCY_STOP);
+    SEND(3, 0x3F, SPEED_STEP_REVERSE_015);
+    check_packet_timeout();
+    CHECK_EQ(speed_step_target, SPEED_STEP_REVERSE_015);
+    stub_time_us += 2100000;
+    check_packet_timeout();
+    CHECK_EQ(speed_step_target, SPEED_STEP_REVERSE_EMERGENCY_STOP);
+}
+
+static void packet_timeout_limits(void) {
+    setup_service();
+    CV(11) = 0;  // disabled
+    SEND(3, 0x3F, SPEED_STEP_FORWARD_015);
+    stub_time_us += 3600 * 1000000ull;
+    check_packet_timeout();
+    CHECK_EQ(speed_step_target, SPEED_STEP_FORWARD_015);
+    CV(11) = 255;
+    SEND(3, 0x3F, SPEED_STEP_FORWARD_015);
+    stub_time_us += 254 * 1000000ull;
+    check_packet_timeout();
+    CHECK_EQ(speed_step_target, SPEED_STEP_FORWARD_015);
+    stub_time_us += 2 * 1000000ull;
+    check_packet_timeout();
+    CHECK_EQ(speed_step_target, SPEED_STEP_FORWARD_EMERGENCY_STOP);
+}
+
+// Noise on the track must not keep the locomotive running.
+static void packet_timeout_invalid_packets(void) {
+    setup_service();
+    CV(11) = 1;
+    SEND(3, 0x3F, SPEED_STEP_FORWARD_015);
+    stub_time_us += 1100000;
+    dcc_packet_t packet = {.length = 3, .data = {3, 0x90, 0}};  // wrong checksum
+    evaluate_packet(&packet);
+    check_packet_timeout();
+    CHECK_EQ(speed_step_target, SPEED_STEP_FORWARD_EMERGENCY_STOP);
+}
+
+static void main_loop_checks_packet_timeout(void) {
+    run_main_loop_once(2, 0);
+    CHECK_EQ(speed_step_target, SPEED_STEP_FORWARD_015);
+    stub_time_us += 3000000;
+    main_loop_delay_ms = 3000;
+    if (!setjmp(startup_done)) firmware_main();
+    CHECK_EQ(speed_step_target, SPEED_STEP_FORWARD_EMERGENCY_STOP);
+}
+
 static void factory_reset(void) {
     setup_service();
     CV(3) = 42;
@@ -686,6 +771,9 @@ int main(int argc, char **argv) {
         {"adc_offset", adc_offset}, {"adc_offset_spikes", adc_offset_spikes},
         {"adc_offset_limit", adc_offset_limit}, {"first_boot", first_boot},
         {"normal_boot", normal_boot},
+        {"packet_timeout", packet_timeout}, {"packet_timeout_limits", packet_timeout_limits},
+        {"packet_timeout_invalid_packets", packet_timeout_invalid_packets},
+        {"main_loop_checks_packet_timeout", main_loop_checks_packet_timeout},
         {"factory_reset", factory_reset}, {"page_preset_ignored", page_preset_ignored},
         {"single_packet_ignored", single_packet_ignored},
         {"write_without_reset", write_without_reset},

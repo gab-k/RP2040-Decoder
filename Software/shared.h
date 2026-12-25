@@ -356,6 +356,7 @@ enum {
         CV_VERSION                  =   7 - 1,  // Read only, writing 7 starts the ADC offset measurement
         CV_MANUFACTURER             =   8 - 1,  // Read only, writing 8 resets all CVs
         CV_MOTOR_PWM_FREQUENCY      =   9 - 1,
+        CV_PACKET_TIMEOUT           =  11 - 1,  // in seconds, 0 disables the timeout
         CV_LONG_ADDRESS_HIGH        =  17 - 1,  // Bits 8-13
         CV_LONG_ADDRESS_LOW         =  18 - 1,  // Bits 0-7
         CV_CONSIST_ADDRESS          =  19 - 1,  // Not used, consists aren't supported

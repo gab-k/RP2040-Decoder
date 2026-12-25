@@ -439,6 +439,18 @@ static bool address_evaluation(const uint8_t byte_array[]);
 static void instruction_evaluation(size_t  number_of_bytes, const uint8_t byte_array[]);
 
 /**
+ * @brief Stops the motor immediately, the direction stays the same.
+ */
+static void emergency_stop();
+
+/**
+ * @brief Triggers an emergency stop when no valid packet was received for CV_11 seconds (0 disables the timeout).
+ *
+ * Packets for other addresses also count, as they show that the DCC signal is still there.
+ */
+static void check_packet_timeout();
+
+/**
  * @brief Check for reset message - When reset message is found, stop the motor and disable all functions.
  *
  * @return true if the packet is a reset message.
