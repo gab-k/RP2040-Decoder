@@ -470,7 +470,7 @@ static void motor_control_limits(void) {
 static void emf_measurement_limits(void) {
     setup_service();
     check_write(61, 0, false);
-    check_write(61, 20, true);  // less than CV 63 + CV 64
+    check_write(61, 10, true);  // less than CV 63 + CV 64
     check_write(63, 2, true);
     check_write(64, 2, true);
     check_write(63, 255, true);

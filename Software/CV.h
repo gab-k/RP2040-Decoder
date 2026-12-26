@@ -78,14 +78,14 @@ uint8_t CV_ARRAY_DEFAULT [CV_ARRAY_SIZE] = {
    0b10010110,         //CV_59  -   k_p @ x2 - Low Byte (Bits 0-7)                  Default = 150 -> 1.5              //
    0b00001101,         //CV_60  -   x_1 shift in % = CV_60/255                                                        //
    // V_EMF Measurement Configuration //////////////////////////////////////////////////////////////////////////////////
-   0b01100100,         //CV_61  -   V_EMF Total amount of Measurement Iterations    -   Default = 100 iterations      //
-   0b01100100,         //CV_62  -   V_EMF Delay before Measuring                    -   Default = 100us               //
+   0b00110010,         //CV_61  -   V_EMF Total amount of Measurement Iterations    -   Default = 50 iterations       //
+   0b11001000,         //CV_62  -   V_EMF Delay before Measuring                    -   Default = 200us               //
    // CV_63 and CV_64 are used to determine how many elements of the sorted measurement array will be discarded       //
    // For Example: CV_63 = x and CV_64 = y                                                                            //
    // -> The x smallest values will be discarded.                                                                     //
    // -> The y largest values will be discarded.                                                                      //
-   0b00001111,         //CV_63  -   l_side_arr_cutoff      -   Default = 15                                           //
-   0b00001111,         //CV_64  -   r_side_arr_cutoff      -   Default = 15                                           //
+   0b00000111,         //CV_63  -   l_side_arr_cutoff      -   Default = 7                                            //
+   0b00000111,         //CV_64  -   r_side_arr_cutoff      -   Default = 7                                            //
    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
    0b00000000,         //CV_65  -   Values > 0 indicate that flash is still in factory condition
    0b00000000,         //CV_66  -

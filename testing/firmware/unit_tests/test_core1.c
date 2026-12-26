@@ -295,7 +295,7 @@ static void overlapping_timer_is_not_lost(void) {
     stub_adc = adc_with_timer;
     stub_idle = core1_idle_overlapping_timer;
     if (!setjmp(core1_stopped)) core1_entry();
-    CHECK_EQ(adc_reads, 2 * 100);  // two controller runs with CV 61 = 100 measurements each
+    CHECK_EQ(adc_reads, 2 * cvs[61 - 1]);  // two controller runs
 }
 
 int main(int argc, char **argv) {
