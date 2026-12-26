@@ -47,10 +47,11 @@ Build first with [testing/firmware/build.sh](firmware/README.md). Use the
 same bench conditions as the probe check.
 
 ```sh
-python3 testing/run.py deploy --bench [--image build/decoder/Legacy]
+python3 testing/run.py deploy --bench --board <Legacy|USB>
 ```
 
-The runner refuses a build directory that is not a Legacy build or whose
+The runner takes the build from `build/decoder/<board>`. It can't detect which
+board is connected. It refuses a build made for the other board or one whose
 `.bin` differs from `MANIFEST`. It attaches to core 0, runs the chip check,
 then prepares the chip for the probe's boot ROM flash routines:
 

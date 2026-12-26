@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from experiments.deploy import BOARD, check_boot, check_image, check_readback, name
+from experiments.deploy import check_boot, check_image, check_readback, name
 from instruments.decoder import deploy
 
 BINARY = bytearray(range(256)) * 40
@@ -27,20 +27,20 @@ class DeployTest(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def build(self, board=BOARD, binary=BINARY):
+    def build(self, board="Legacy", binary=BINARY):
         image = self.root / "Legacy"
         image.mkdir(exist_ok=True)
-        (image / "CMakeCache.txt").write_text(f"X:BOOL=ON\nPICO_BOARD:STRING={board}\n")
+        (image / "CMakeCache.txt").write_text(f"X:BOOL=ON\nPICO_BOARD:STRING=RP2040-Decoder-board-{board}\n")
         (image / "RP2040-Decoder.bin").write_bytes(binary)
         (self.root / "MANIFEST").write_text(
             f"source abc\n{sha256(BINARY).hexdigest()}  Legacy/RP2040-Decoder.bin\n")
         return image
 
     def test_image(self):
-        self.assertEqual(check_image(self.build())[0], BINARY)
-        for build in (dict(board="RP2040-Decoder-board-USB"), dict(binary=BINARY[:-1])):
+        self.assertEqual(check_image(self.build(), "Legacy")[0], BINARY)
+        for build in (dict(board="USB"), dict(binary=BINARY[:-1])):
             with self.subTest(build=build), self.assertRaises(ValueError):
-                check_image(self.build(**build))
+                check_image(self.build(**build), "Legacy")
 
     def test_readback(self):
         for n in (1, 2):

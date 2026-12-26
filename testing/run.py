@@ -18,7 +18,7 @@ def main():
     commands = parser.add_subparsers(dest="experiment", required=True)
     experiments = {
         "probe-check": (probe_check, "targets", "Halt and inspect both RP2040 cores"),
-        "deploy": (deploy, "deploy", "Program a Legacy build, verify it and reboot"),
+        "deploy": (deploy, "deploy", "Program a decoder build, verify it and reboot"),
     }
     for name, (*_, description) in experiments.items():
         command = commands.add_parser(name, help=description)
@@ -26,7 +26,7 @@ def main():
                              help="Confirm motor and track are disconnected")
         command.add_argument("--host", help="Override the configured probe hostname or IPv4")
     commands.choices["deploy"].add_argument(
-        "--image", default=deploy.IMAGE, help="Legacy build directory (default build/decoder/Legacy)")
+        "--board", choices=("Legacy", "USB"), required=True, help="Hardware revision of the connected decoder")
     args = parser.parse_args()
     start = datetime.now(timezone.utc)
     directory = ROOT / "results" / f"{start:%Y%m%dT%H%M%S.%fZ}-{args.experiment}"
@@ -38,7 +38,7 @@ def main():
             config["host"] = args.host
         metadata["probe"] = config
         experiment, key, _ = experiments[args.experiment]
-        options = dict(image=args.image) if args.experiment == "deploy" else {}
+        options = dict(board=args.board) if args.experiment == "deploy" else {}
         metadata[key] = experiment.run(config, directory, **options)
         metadata["status"] = "passed"
     except (OSError, ValueError, subprocess.SubprocessError, KeyError) as error:

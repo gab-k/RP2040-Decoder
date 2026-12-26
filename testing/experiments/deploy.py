@@ -1,4 +1,4 @@
-"""Deploy a Legacy build through core 0, verify the flash and reboot."""
+"""Deploy a decoder build through core 0, verify the flash and reboot."""
 
 import hashlib
 from pathlib import Path
@@ -12,8 +12,7 @@ from instruments.blackmagic import run_gdb
 from instruments.decoder import deploy, inspect
 
 REPO = Path(__file__).resolve().parents[2]
-IMAGE = REPO / "build/decoder/Legacy"
-BOARD = "RP2040-Decoder-board-Legacy"
+BUILDS = REPO / "build/decoder"
 CHUNK = 8 << 10
 
 
@@ -21,11 +20,11 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def check_image(image):
-    """The build's board, its manifest hash, and the flash-resident binary."""
+def check_image(image, board):
+    """Check the build's board and hash, return the flash-resident binary and the manifest."""
     cache = (image / "CMakeCache.txt").read_text()
-    if f"PICO_BOARD:STRING={BOARD}\n" not in cache:
-        raise ValueError(f"{image} is not a {BOARD} build")
+    if f"PICO_BOARD:STRING=RP2040-Decoder-board-{board}\n" not in cache:
+        raise ValueError(f"{image} is not a {board} build")
     binary = (image / "RP2040-Decoder.bin").read_bytes()
     manifest = image.parent / "MANIFEST"
     line = f"{sha256(binary)}  {image.name}/RP2040-Decoder.bin"
@@ -80,9 +79,9 @@ def check_boot(log, binary):
     return targets
 
 
-def run(config, directory, image=IMAGE):
-    image = Path(image).resolve()
-    binary, manifest = check_image(image)
+def run(config, directory, board):
+    image = BUILDS / board
+    binary, manifest = check_image(image, board)
     shutil.copy2(image / "RP2040-Decoder.elf", directory)
     shutil.copy2(image / "RP2040-Decoder.bin", directory)
     (directory / "MANIFEST").write_text(manifest)
@@ -116,5 +115,5 @@ def run(config, directory, image=IMAGE):
     for core, sample in ((0, first[0]), (1, second[1])):
         pc = int(sample["pc"], 16)
         cores.append(dict(core=core, pc=hex(pc), function=name(table, pc)))
-    return dict(image=str(image), bytes=len(binary), sha256=sha256(binary),
+    return dict(board=board, image=str(image), bytes=len(binary), sha256=sha256(binary),
                 readback_passes=2, reset_error=reset_error, cores=cores)
