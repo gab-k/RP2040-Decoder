@@ -14,13 +14,8 @@ volatile bool speed_helper_flag = false;
 // Measures Back-EMF voltage (proportional to the rotational speed of the motor) on GPIO 28 and GPIO 29 respectively (depending on direction)
 float measure(uint8_t total_iterations,
               uint8_t measurement_delay_us,
-              uint8_t l_side_arr_cutoff,
-              uint8_t r_side_arr_cutoff,
               direction_t direction){
     uint32_t sum = 0;
-    uint16_t adc_val[total_iterations];
-    int32_t j = 0;
-    uint16_t key;
     pwm_set_gpio_level(MOTOR_FWD_PIN, 0);
     pwm_set_gpio_level(MOTOR_REV_PIN, 0);
     // The motor is switched off when the running PWM period ends. Wait for that (the wrap sets the interrupt flag),
@@ -37,27 +32,11 @@ float measure(uint8_t total_iterations,
     }
     busy_wait_us(measurement_delay_us);
     adc_run(true);
-    for (int32_t i = 0; i < total_iterations; ++i) {
-        //Take adc value out of fifo when available, then do one step of insertion sort.
-        adc_val[i] = adc_fifo_get_blocking();
-        key = adc_val[i];
-        j = i - 1;
-        while (j >= 0 && adc_val[j] > key) {
-            adc_val[j + 1] = adc_val[j];
-            j--;
-        }
-        adc_val[j + 1] = key;
+    for (uint32_t i = 0; i < total_iterations; ++i) {
+        sum += adc_fifo_get_blocking();
     }
     adc_run(false);
-    //adc_fifo_drain();
-    //discard x entries beginning from the lowest entry of the array (counting up); x = msr.l_side_arr_cutoff
-    //discard y entries beginning from the highest index of the array (counting down); y = msr.r_side_arr_cutoff
-    for (int32_t i = l_side_arr_cutoff; i < total_iterations - r_side_arr_cutoff ; ++i) {
-        sum += adc_val[i];
-    }
-    float res = (float)sum / (float)( total_iterations - (l_side_arr_cutoff + r_side_arr_cutoff) );
-    // return true to keep the repeating timer active
-    return res;
+    return (float)sum / (float)total_iterations;
 }
 
 // Get speed_step_table_index depending on speed_step
@@ -255,8 +234,6 @@ void controller_general(controller_parameter_t * ctrl_par) {
     // Measure BEMF voltage and compute error
     ctrl_par->measurement = measure(ctrl_par->msr_total_iterations,
                                     ctrl_par->msr_delay_in_us,
-                                    ctrl_par->l_side_arr_cutoff,
-                                    ctrl_par->r_side_arr_cutoff,
                                     ctrl_par->direction);
     ctrl_par->measurement_corrected = ctrl_par->measurement - ctrl_par->adc_offset;
     ctrl_par->pid.e = (float) ctrl_par->setpoint - ctrl_par->measurement_corrected;
@@ -301,13 +278,6 @@ void init_controller(controller_parameter_t *const ctrl_par) {
     ctrl_par->adc_offset = (float) CV_ARRAY_FLASH[CV_ADC_OFFSET];
     ctrl_par->msr_total_iterations = CV_ARRAY_FLASH[CV_EMF_ITERATIONS];
     ctrl_par->msr_delay_in_us = CV_ARRAY_FLASH[CV_EMF_DELAY];
-    ctrl_par->l_side_arr_cutoff = CV_ARRAY_FLASH[CV_EMF_CUTOFF_LOW];
-    ctrl_par->r_side_arr_cutoff = CV_ARRAY_FLASH[CV_EMF_CUTOFF_HIGH];
-    // Keep only the middle measurement (the lower one if there are two) if CV_63 and CV_64 would discard all of them
-    if (ctrl_par->l_side_arr_cutoff + ctrl_par->r_side_arr_cutoff >= ctrl_par->msr_total_iterations) {
-        ctrl_par->l_side_arr_cutoff = (ctrl_par->msr_total_iterations - 1) / 2;
-        ctrl_par->r_side_arr_cutoff = ctrl_par->msr_total_iterations / 2;
-    }
 
     // Speed table initialization
     // Calculate speed setpoint table according to V_min, V_max and V_mid CVs

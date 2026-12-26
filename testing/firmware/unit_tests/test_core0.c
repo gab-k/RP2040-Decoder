@@ -466,15 +466,9 @@ static void motor_control_limits(void) {
     check_write(60, 0, true);
 }
 
-// The order of writing must not matter. A bad combination is handled when the motor controller starts.
 static void emf_measurement_limits(void) {
     setup_service();
     check_write(61, 0, false);
-    check_write(61, 10, true);  // less than CV 63 + CV 64
-    check_write(63, 2, true);
-    check_write(64, 2, true);
-    check_write(63, 255, true);
-    check_write(64, 255, true);
     check_write(61, 1, true);
 }
 

@@ -376,8 +376,6 @@ enum {
         CV_PID_KP_X1_SHIFT          =  60 - 1,
         CV_EMF_ITERATIONS           =  61 - 1,  // Number of measurements
         CV_EMF_DELAY                =  62 - 1,  // Delay before measuring in us
-        CV_EMF_CUTOFF_LOW           =  63 - 1,  // Number of smallest values to discard
-        CV_EMF_CUTOFF_HIGH          =  64 - 1,  // Number of largest values to discard
         CV_FACTORY_CONDITION        =  65 - 1,  // 255 when flash was erased
         CV_PWM_ENABLE               = 112 - 1,  // 32 bit, one bit per GPIO
         CV_PWM_WRAP                 = 116 - 1,  // 16 bit, slice 0

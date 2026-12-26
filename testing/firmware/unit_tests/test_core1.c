@@ -93,29 +93,23 @@ static void stalled_motor_stays_within_limit(void) {
     CHECK_EQ(ctrl.mode, STARTUP_MODE);
 }
 
-static void check_cutoffs(int iterations, int low, int high, int expected_low, int expected_high) {
-    cvs[61 - 1] = iterations;
-    cvs[63 - 1] = low;
-    cvs[64 - 1] = high;
-    init_controller(&ctrl);
-    CHECK_EQ(ctrl.msr_total_iterations, iterations);
-    CHECK_EQ(ctrl.l_side_arr_cutoff, expected_low);
-    CHECK_EQ(ctrl.r_side_arr_cutoff, expected_high);
+static uint16_t adc_with_ripple(void) {
+    static int reads;
+    return 1000 + 10 * (reads++ % 5);
 }
 
-// If CV 63 and CV 64 discard every measurement, the middle one is used.
-static void emf_cutoffs(void) {
+static void emf_average(void) {
     setup();
-    check_cutoffs(100, 15, 15, 15, 15);
-    check_cutoffs(100, 90, 9, 90, 9);
-    check_cutoffs(100, 90, 10, 49, 50);
-    check_cutoffs(101, 255, 255, 50, 50);
-    check_cutoffs(255, 255, 0, 127, 127);
-    check_cutoffs(2, 0, 2, 0, 1);
-    check_cutoffs(1, 15, 15, 0, 0);
-    check_cutoffs(1, 0, 0, 0, 0);
-    stub_adc_value = 1234;
-    CHECK_EQ(measure(1, 0, 0, 0, DIRECTION_FORWARD), 1234);
+    stub_adc = adc_with_ripple;
+    CHECK_EQ(measure(50, 0, DIRECTION_FORWARD), 1020);
+    CHECK_EQ(measure(255, 0, DIRECTION_FORWARD), 1020);
+    CHECK_EQ(measure(1, 0, DIRECTION_FORWARD), 1000);
+    CHECK_EQ(10 * measure(4, 0, DIRECTION_FORWARD), 10250);
+    CHECK_EQ(10 * measure(3, 0, DIRECTION_FORWARD), 10100);
+    CHECK_EQ(10 * measure(8, 0, DIRECTION_FORWARD), 10212);  // 1021.25, decimals are kept
+    stub_adc = NULL;
+    stub_adc_value = 4095;
+    CHECK_EQ(measure(255, 0, DIRECTION_FORWARD), 4095);
 }
 
 static uint64_t first_adc_read;
@@ -134,7 +128,7 @@ static void emf_delay_begins_after_pwm_period(void) {
         first_adc_read = 0;
         stub_pwm_level[MOTOR_FWD_PIN] = 1000;
         const uint64_t start = stub_time_us = 1000;
-        measure(100, 100, 15, 15, DIRECTION_FORWARD);
+        measure(50, 100, DIRECTION_FORWARD);
         CHECK_EQ(first_adc_read - start, remaining + 100);
         CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], 0);
     }
@@ -304,7 +298,7 @@ int main(int argc, char **argv) {
         {"full_history", full_history}, {"zero_entry_in_history", zero_entry_in_history},
         {"first_start_ramps_from_zero", first_start_ramps_from_zero},
         {"motor_starts_moving", motor_starts_moving}, {"motor_already_moving", motor_already_moving},
-        {"emf_cutoffs", emf_cutoffs}, {"emf_delay_begins_after_pwm_period", emf_delay_begins_after_pwm_period},
+        {"emf_average", emf_average}, {"emf_delay_begins_after_pwm_period", emf_delay_begins_after_pwm_period},
         {"speed_table", speed_table},
         {"ramp_rates", ramp_rates}, {"ramp_disabled", ramp_disabled},
         {"ramp_rate_lowered", ramp_rate_lowered},

@@ -109,28 +109,21 @@ typedef struct controller_parameter_t{
     float adc_offset;               /**< ADC offset value */ 
     uint8_t msr_delay_in_us;        /**< Delay before V_EMF is measured */ 
     uint8_t msr_total_iterations;   /**< Amount of samples */ 
-    uint8_t l_side_arr_cutoff;      /**< Discarded outlier samples (left side) */ 
-    uint8_t r_side_arr_cutoff;      /**< Discarded outlier samples (right side) */ 
 } controller_parameter_t;
 
 
 /**
  * @brief Measures Back-EMF voltage (proportional to the rotational speed of the motor) on GPIO 28 and GPIO 29 respectively (depending on direction).
  *
- * This function performs multiple ADC measurements, sorts the results using insertion sort, and calculates the average of the middle values,
- * discarding a specified number of the lowest and highest values.
+ * This function performs multiple ADC measurements and calculates their average.
  *
  * @param total_iterations The total number of ADC measurements to perform.
  * @param measurement_delay_us The delay in microseconds between the end of the last motor PWM period and the measurement.
- * @param l_side_arr_cutoff The number of lowest ADC values to discard.
- * @param r_side_arr_cutoff The number of highest ADC values to discard.
  * @param direction The direction of the motor.
- * @return The average of the middle ADC values after discarding the specified number of lowest and highest values.
+ * @return The average of the ADC values.
  */
 float measure(uint8_t total_iterations,
               uint8_t measurement_delay_us,
-              uint8_t l_side_arr_cutoff,
-              uint8_t r_side_arr_cutoff,
               direction_t direction);
 
 

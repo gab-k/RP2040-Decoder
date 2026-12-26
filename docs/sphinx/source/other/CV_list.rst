@@ -21,8 +21,6 @@ The decoder ignores and does not acknowledge a write if the motor controller can
 * ``CV_5``, ``CV_48``, ``CV_49``, ``CV_61`` and ``CV_175`` must not be ``0``.
 * ``CV_60`` must not be ``255``.
 
-``CV_63 + CV_64`` should be smaller than ``CV_61``. Otherwise all Back-EMF measurements would be discarded, and the decoder uses only the middle one of the sorted measurements instead (the lower of the two middle ones if ``CV_61`` is even).
-
 Speed step configuration
 ------------------------
 
