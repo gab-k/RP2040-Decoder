@@ -81,7 +81,7 @@ While the central component is the PID controller, there is an additional block 
    Digital Controller - Block diagram
 
 The controller is divided into two parts, depending on whether the motor is stationary or in motion.
-At all times either the startup controller or the PID controller is active.
+Either the startup controller or the PID controller is active, unless the motor is stopped or blocked.
 
 The startup controller handles overcoming friction of the motor, and finding a base PWM level for overcoming friction.
 The base PWM level is equivalent to a certain PWM duty cycle.
@@ -118,7 +118,9 @@ The ramp-up begins one step above the initial level.
 
 From this starting point, the controller progressively ramps up the duty cycle until motor movement is detected. The ramp-up is not smooth but occurs in steps, with the step size determined by the maximum PWM level (which is a function of the PWM frequency).
 
-If the PWM level reaches its maximum without motor movement, the controller reduces the starting level by half and retries, preventing excessive power to a stalled motor.
+If the PWM level reaches its maximum without motor movement, the controller reduces the starting level by half and retries.
+
+After three failed starts (up to about 4 seconds with default settings) the motor is probably blocked and gets switched off, so that it doesn't overheat. It stays off until the decoder receives a different speed step or direction. Repeated packets with the same speed step don't start it again.
 
 Once movement is detected (via back-EMF voltage), the PWM `level` which got the motor moving is saved as a new base value for future startups. This value is also multiplied by `K_FF` (from CV47) and used as the feed-forward term for the PID controller. The PID controller takes over immediately, so that the motor stays powered.
 

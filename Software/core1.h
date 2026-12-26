@@ -18,6 +18,12 @@
 #define BASE_PWM_ARR_LEN 16
 
 /**
+ * @def MAX_FAILED_STARTS
+ * @brief The motor is switched off after this many start attempts without movement
+ */
+#define MAX_FAILED_STARTS 3
+
+/**
  * @brief Enumeration for controller operating modes.
  *
  * Defines the two controller operating modes.
@@ -27,6 +33,7 @@
 typedef enum {
     STARTUP_MODE, /**< Controller startup mode state */
     PID_MODE, /**< Controller pid mode state */
+    BLOCKED_MODE, /**< Motor didn't start moving, it stays off until a new speed command */
 } controller_mode_t;
 
 /**
@@ -40,6 +47,7 @@ typedef enum {
  */
 typedef struct startup_parameters_t {
     uint16_t level; /**< Latest level */
+    uint8_t failed_starts; /**< Start attempts which reached the maximum level without movement */
     uint16_t base_pwm_arr[BASE_PWM_ARR_LEN]; /**< base pwm ring buffer array */
     uint16_t base_pwm_arr_i; /**< base pwm ring buffer array index */
     float k_ff; /**< Feed forward factor */

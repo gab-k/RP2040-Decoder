@@ -60,6 +60,7 @@ void speed_helper(controller_parameter_t * ctrl_par) {
     const uint8_t decel_rate = CV_ARRAY_FLASH[CV_DECELERATION_RATE];
     static uint8_t calls_since_last_step;
     static uint8_t speed_table_index;
+    static speed_step_t previous_target;
 
     // Core0 can change speed_step_target at any time, only read it once
     const speed_step_t target = speed_step_target;
@@ -69,8 +70,15 @@ void speed_helper(controller_parameter_t * ctrl_par) {
     const bool emergency_stop = target == SPEED_STEP_FORWARD_EMERGENCY_STOP ||
                                 target == SPEED_STEP_REVERSE_EMERGENCY_STOP;
 
+    const bool new_speed = target != previous_target && target_index != 0;
+    previous_target = target;
+
     if (direction_changed) {
         ctrl_par->direction = target_direction;
+        reset_controller(ctrl_par);
+    }
+    else if (new_speed && ctrl_par->mode == BLOCKED_MODE) {
+        // Try to start the motor again
         reset_controller(ctrl_par);
     }
 
@@ -152,6 +160,14 @@ void controller_startup_mode(controller_parameter_t *const ctrl_par) {
         const uint16_t max_level = get_motor_pwm_max_level();
         ctrl_par->startup.level += max_level / 250;
         if (ctrl_par->startup.level > max_level) {
+            ctrl_par->startup.failed_starts++;
+            if (ctrl_par->startup.failed_starts >= MAX_FAILED_STARTS) {
+                // The motor is probably blocked, switch it off before it overheats
+                LOG(1, "Motor doesn't move, switched off until the next speed command\n");
+                ctrl_par->mode = BLOCKED_MODE;
+                adjust_pwm_level(0, ctrl_par->direction);
+                return;
+            }
             // Try again with half value...
             ctrl_par->startup.level = get_initial_level(ctrl_par)/2;
         }
@@ -220,6 +236,7 @@ void reset_controller(controller_parameter_t * ctrl_par) {
     ctrl_par->pid.e_prev = 0.0f;
     ctrl_par->mode = STARTUP_MODE;
     ctrl_par->startup.level = 0;
+    ctrl_par->startup.failed_starts = 0;
     adjust_pwm_level(0, ctrl_par->direction);
 }
 
@@ -245,6 +262,9 @@ void controller_general(controller_parameter_t * ctrl_par) {
         case PID_MODE:
             controller_pid_mode(ctrl_par);
             break;
+        case BLOCKED_MODE:
+            adjust_pwm_level(0, ctrl_par->direction);
+            break;
     }
 
     adc_fifo_drain();
@@ -268,6 +288,7 @@ void init_controller(controller_parameter_t *const ctrl_par) {
 
     // Startup controller variables
     ctrl_par->startup.level = 0;
+    ctrl_par->startup.failed_starts = 0;
     ctrl_par->startup.base_pwm_arr_i = 0;
     ctrl_par->startup.k_ff = (float) CV_ARRAY_FLASH[CV_FEED_FORWARD]/255;
     for (int i = 0; i < BASE_PWM_ARR_LEN; ++i) {

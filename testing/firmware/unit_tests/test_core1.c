@@ -82,15 +82,106 @@ static void motor_already_moving(void) {
     CHECK_EQ(ctrl.pid.d_prev == 0, true);  // the old measurement must not cause a jump
 }
 
-static void stalled_motor_stays_within_limit(void) {
-    setup();
+// Runs the controller until the motor is switched off, returns the number of calls (0 if it stays on).
+static int calls_until_blocked(void) {
     uint16_t highest = 0;
-    for (int i = 0; i < 1000; i++) {
-        controller_startup_mode(&ctrl);
+    for (int i = 1; i <= 2000; i++) {
+        controller_general(&ctrl);
         if (stub_pwm_level[MOTOR_FWD_PIN] > highest) highest = stub_pwm_level[MOTOR_FWD_PIN];
+        if (ctrl.mode == BLOCKED_MODE) {
+            CHECK_EQ(highest, MAX_LEVEL);
+            CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], 0);
+            return i;
+        }
     }
-    CHECK_EQ(highest, MAX_LEVEL);
+    return 0;
+}
+
+static void check_stays_off(void) {
+    for (int i = 0; i < 1000; i++) {
+        speed_helper(&ctrl);  // the command station repeats the same speed
+        controller_general(&ctrl);
+        CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], 0);
+        CHECK_EQ(stub_pwm_level[MOTOR_REV_PIN], 0);
+    }
+}
+
+static void check_tries_again(speed_step_t target) {
+    speed_step_target = target;
+    speed_helper(&ctrl);
     CHECK_EQ(ctrl.mode, STARTUP_MODE);
+    CHECK_EQ(calls_until_blocked() > 500, true);  // all attempts again
+}
+
+// The motor is switched off after three failed starts, only a new speed command starts it again.
+static void blocked_motor_is_switched_off(void) {
+    setup_defaults();
+    stub_adc_value = 10;  // standing still
+    CHECK_EQ(calls_until_blocked(), 3 * 251);  // 250 calls up to the maximum level, about 3.8 s in total
+    check_stays_off();
+    check_tries_again(SPEED_STEP_FORWARD_016);
+    check_stays_off();
+    check_tries_again(SPEED_STEP_FORWARD_015);
+    check_stays_off();
+}
+
+static void blocked_motor_direction_change(void) {
+    setup_defaults();
+    stub_adc_value = 10;
+    calls_until_blocked();
+    speed_step_target = SPEED_STEP_REVERSE_015;
+    speed_helper(&ctrl);
+    controller_general(&ctrl);
+    CHECK_EQ(ctrl.mode, STARTUP_MODE);
+    CHECK_EQ(stub_pwm_level[MOTOR_REV_PIN], MAX_LEVEL / 250);
+}
+
+// The motor must stay off while the speed is ramped down, but the same speed as before works after a stop.
+static void blocked_motor_stop(void) {
+    setup_defaults();
+    cvs[3 - 1] = cvs[4 - 1] = 5;
+    for (int i = 0; i < 100; i++) speed_helper(&ctrl);
+    stub_adc_value = 10;
+    calls_until_blocked();
+    speed_step_target = SPEED_STEP_FORWARD_STOP;
+    speed_helper(&ctrl);
+    CHECK_EQ(ctrl.setpoint > 0, true);
+    check_stays_off();
+    CHECK_EQ(ctrl.setpoint, 0);
+    speed_step_target = SPEED_STEP_FORWARD_015;
+    for (int i = 0; i < 5; i++) speed_helper(&ctrl);
+    CHECK_EQ(calls_until_blocked() > 500, true);
+}
+
+// With an acceleration ramp the setpoint changes all the time, this isn't a new speed command.
+static void blocked_motor_acceleration_ramp(void) {
+    setup_defaults();
+    cvs[3 - 1] = 200;
+    speed_step_target = SPEED_STEP_FORWARD_126;
+    speed_helper(&ctrl);
+    stub_adc_value = 10;
+    calls_until_blocked();
+    const uint32_t setpoint = ctrl.setpoint;
+    check_stays_off();
+    CHECK_EQ(ctrl.setpoint > setpoint, true);
+}
+
+// A motor which starts in a later attempt isn't blocked, and failed starts don't add up over several starts.
+static void hard_start_is_not_blocked(void) {
+    setup_defaults();
+    for (int start = 0; start < 3; start++) {
+        stub_adc_value = 10;
+        for (int i = 0; i < 400; i++) controller_general(&ctrl);
+        CHECK_EQ(ctrl.mode, STARTUP_MODE);
+        stub_adc_value = 30;
+        controller_general(&ctrl);
+        CHECK_EQ(ctrl.mode, PID_MODE);
+        speed_step_target = SPEED_STEP_FORWARD_STOP;
+        speed_helper(&ctrl);
+        controller_general(&ctrl);
+        speed_step_target = SPEED_STEP_FORWARD_015;
+        speed_helper(&ctrl);
+    }
 }
 
 static uint16_t adc_with_ripple(void) {
@@ -307,7 +398,10 @@ int main(int argc, char **argv) {
         {"emergency_stop_without_ramp", emergency_stop_without_ramp},
         {"core1_reports_controller", core1_reports_controller},
         {"overlapping_timer_is_not_lost", overlapping_timer_is_not_lost},
-        {"stalled_motor_stays_within_limit", stalled_motor_stays_within_limit},
+        {"blocked_motor_is_switched_off", blocked_motor_is_switched_off},
+        {"blocked_motor_direction_change", blocked_motor_direction_change}, {"blocked_motor_stop", blocked_motor_stop},
+        {"blocked_motor_acceleration_ramp", blocked_motor_acceleration_ramp},
+        {"hard_start_is_not_blocked", hard_start_is_not_blocked},
     };
     return run_tests(argc, argv, tests, sizeof(tests) / sizeof(tests[0]));
 }
