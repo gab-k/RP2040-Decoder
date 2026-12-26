@@ -164,6 +164,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv416adjust_pwm_level8uint16_t11direction_t"><code class="docutils literal notranslate"><span class="pre">adjust_pwm_level()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv416reset_controllerP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">reset_controller()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv46get_kpPK22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">get_kp()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv412get_feed_fwdPK22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">get_feed_fwd()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417get_initial_levelP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">get_initial_level()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv423controller_startup_modeP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">controller_startup_mode()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419controller_pid_modePC22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">controller_pid_mode()</span></code></a></li>
@@ -198,7 +199,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N16pid_parameters_t7k_p_m_1E"><code class="docutils literal notranslate"><span class="pre">k_p_m_1</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N16pid_parameters_t7k_p_m_2E"><code class="docutils literal notranslate"><span class="pre">k_p_m_2</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t4modeE"><code class="docutils literal notranslate"><span class="pre">mode</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t8feed_fwdE"><code class="docutils literal notranslate"><span class="pre">feed_fwd</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t10base_levelE"><code class="docutils literal notranslate"><span class="pre">base_level</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t8setpointE"><code class="docutils literal notranslate"><span class="pre">setpoint</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t9directionE"><code class="docutils literal notranslate"><span class="pre">direction</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t11speed_tableE"><code class="docutils literal notranslate"><span class="pre">speed_table</span></code></a></li>
@@ -1546,6 +1547,21 @@ CV.h for reference)
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv412get_feed_fwdPK22controller_parameter_t">
+<span id="_CPPv312get_feed_fwdPK22controller_parameter_t"></span><span id="_CPPv212get_feed_fwdPK22controller_parameter_t"></span><span id="get_feed_fwd__controller_parameter_tCP"></span><span class="target" id="core1_8h_1a73bb580cf6d50b1052f0f95e4340be28"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">get_feed_fwd</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv422controller_parameter_t" title="controller_parameter_t"><span class="n"><span class="pre">controller_parameter_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">ctrl_par</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv412get_feed_fwdPK22controller_parameter_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Function to calculate the feed forward value, an estimate of the PWM level needed for the current setpoint in addition to the base level. </p>
+<p>It rises linearly from 0 at standstill, base level + feed forward reach the maximum PWM level at the highest speed step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ctrl_par</strong> – Pointer to the controller parameter structure. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The feed forward value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv417get_initial_levelP22controller_parameter_t">
 <span id="_CPPv317get_initial_levelP22controller_parameter_t"></span><span id="_CPPv217get_initial_levelP22controller_parameter_t"></span><span id="get_initial_level__controller_parameter_tP"></span><span class="target" id="core1_8h_1ad5fe7c9d50449d3e4ef78ec94565419a"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">get_initial_level</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv422controller_parameter_t" title="controller_parameter_t"><span class="n"><span class="pre">controller_parameter_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">ctrl_par</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv417get_initial_levelP22controller_parameter_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Calculate and return the initial PWM level. </p>
@@ -1803,9 +1819,9 @@ CV.h for reference)
 </dd></dl>
 
 <dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N22controller_parameter_t8feed_fwdE">
-<span id="_CPPv3N22controller_parameter_t8feed_fwdE"></span><span id="_CPPv2N22controller_parameter_t8feed_fwdE"></span><span id="controller_parameter_t::feed_fwd__float"></span><span class="target" id="structcontroller__parameter__t_1aa1bd918ef17ead45c71448a6267825cf"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">feed_fwd</span></span></span><a class="headerlink" href="#_CPPv4N22controller_parameter_t8feed_fwdE" title="Link to this definition"></a><br /></dt>
-<dd><p>Current feed forward value set by startup controller </p>
+<dt class="sig sig-object cpp" id="_CPPv4N22controller_parameter_t10base_levelE">
+<span id="_CPPv3N22controller_parameter_t10base_levelE"></span><span id="_CPPv2N22controller_parameter_t10base_levelE"></span><span id="controller_parameter_t::base_level__float"></span><span class="target" id="structcontroller__parameter__t_1a5b0c538692e998a63f6b88f1a7212150"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">base_level</span></span></span><a class="headerlink" href="#_CPPv4N22controller_parameter_t10base_levelE" title="Link to this definition"></a><br /></dt>
+<dd><p>PWM level needed to overcome friction, set by the startup controller </p>
 </dd></dl>
 
 <dl class="cpp var">

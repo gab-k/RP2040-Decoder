@@ -202,7 +202,7 @@ Either the startup controller or the PID controller is active, unless the motor 
 <p>The startup controller handles overcoming friction of the motor, and finding a base PWM level for overcoming friction.
 The base PWM level is equivalent to a certain PWM duty cycle.
 The base level gets saved and added to the output of the PID controller which handles motor control when the motor is in motion.
-This means the actual output of the PID controller is the sum of the PID output and the base PWM level. This is referred to as the <a class="reference internal" href="#id2"><span class="std std-ref">feed forward</span></a> block.
+This means the actual output of the PID controller is the sum of the PID output, the base PWM level and a value which depends on the setpoint, see <a class="reference internal" href="#id2"><span class="std std-ref">feed forward</span></a>.
 The benefit of doing this is that the PID controller does not have to work in the non linear friction region of the motor, improving control performance.</p>
 <section id="speed-table-initialization">
 <h3>Speed Table Initialization<a class="headerlink" href="#speed-table-initialization" title="Link to this heading"></a></h3>
@@ -227,8 +227,8 @@ The benefit of doing this is that the PID controller does not have to work in th
 <p>From this starting point, the controller progressively ramps up the duty cycle until motor movement is detected. The ramp-up is not smooth but occurs in steps, with the step size determined by the maximum PWM level (which is a function of the PWM frequency).</p>
 <p>If the PWM level reaches its maximum without motor movement, the controller reduces the starting level by half and retries.</p>
 <p>After three failed starts (up to about 4 seconds with default settings) the motor is probably blocked and gets switched off, so that it doesn’t overheat. It stays off until the decoder receives a different speed step or direction. Repeated packets with the same speed step don’t start it again.</p>
-<p>Once movement is detected (via back-EMF voltage), the PWM <cite>level</cite> which got the motor moving is saved as a new base value for future startups. This value is also multiplied by <cite>K_FF</cite> (from CV47) and used as the feed-forward term for the PID controller. The PID controller takes over immediately, so that the motor stays powered.</p>
-<p>If the motor is still moving when the startup controller begins, no new base value is saved and the initial PWM level is used for the feed-forward term.</p>
+<p>Once movement is detected (via back-EMF voltage), the PWM <cite>level</cite> which got the motor moving is saved as a new base value for future startups. This value is also multiplied by <cite>K_FF</cite> (from CV47) and used as the base level of the <a class="reference internal" href="#id2"><span class="std std-ref">feed forward</span></a> block. The PID controller takes over immediately, so that the motor stays powered.</p>
+<p>If the motor is still moving when the startup controller begins, no new base value is saved and the initial PWM level is used for the feed-forward block.</p>
 </section>
 <section id="pid-controller">
 <h3>PID Controller<a class="headerlink" href="#pid-controller" title="Link to this heading"></a></h3>
@@ -240,28 +240,25 @@ The benefit of doing this is that the PID controller does not have to work in th
 </figure>
 <p>The block diagram above shows the PID controller in the s-domain. The derivative part contains an additional digital low-pass filter used to filter out high-frequency noise.</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}\begin{align}
-\text{Output} &amp;= E \cdot \left(K_P + \frac{K_I}{s} + \frac{K_D \cdot s}{s \tau + 1}\right) = P + I + D \\
+\[\begin{split}\text{Output} &amp;= E \cdot \left(K_P + \frac{K_I}{s} + \frac{K_D \cdot s}{s \tau + 1}\right) = P + I + D \\
 P &amp;= E \cdot K_P \\
 I &amp;= E \cdot \frac{K_I}{s} \\
-D &amp;= E \cdot \frac{K_D \cdot s}{s \tau + 1}
-\end{align}\end{split}\]</div>
+D &amp;= E \cdot \frac{K_D \cdot s}{s \tau + 1}\end{split}\]</div>
 <p>With <span class="math notranslate nohighlight">\(T_s\)</span> being the sampling time / controller update rate / time step of the discrete system.
 And <span class="math notranslate nohighlight">\(\tau\)</span> being the filter time constant of the digital filter</p>
 <p>The continuous-time system representation can now be transformed into a discrete-time representation using <a class="reference external" href="https://en.wikipedia.org/wiki/Bilinear_transform">bilinear transform</a> <span class="math notranslate nohighlight">\(s = \frac{2 \cdot (z - 1)}{T_s \cdot (z + 1)}\)</span>.</p>
 <p>This results in the following difference equations which are then implemented in software:</p>
 <div class="math notranslate nohighlight">
-\[\begin{split}\begin{align}
-p_n &amp;= K_P \cdot e_n \\
-i_n &amp;= 0.5 \cdot K_I \cdot \left(e_n + e_{n-1}\right) + i_{n-1} \\
-d_n &amp;= \frac{2 K_D \cdot \left(e_n - e_{n-1}\right) + \left(2 \tau - T_s\right) \cdot d_{n-1}}{2 \tau + T_s} \\
-\text{output}_n &amp;= p_n + i_n + d_n
-\end{align}\end{split}\]</div>
+\[\begin{split}p_n &amp;= K_P \cdot e_n \\
+i_n &amp;= \frac{K_I \cdot T_s}{2} \cdot \left(e_n + e_{n-1}\right) + i_{n-1} \\
+d_n &amp;= \frac{-2 K_D \cdot \left(y_n - y_{n-1}\right) + \left(2 \tau - T_s\right) \cdot d_{n-1}}{2 \tau + T_s} \\
+\text{output}_n &amp;= p_n + i_n + d_n\end{split}\]</div>
+<p>With <span class="math notranslate nohighlight">\(e_n\)</span> being the error (setpoint - measurement) and <span class="math notranslate nohighlight">\(y_n\)</span> being the measurement.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <ul class="simple">
-<li><p>Instead of using the derivative of error, the derivative on measurement is used. This is done to prevent a high derivative part in the event of a large change in setpoint.</p></li>
-<li><p>The previously explained base PWM is added to the actual output as well, meaning the formula above only shows the actual PID control part without feed forward.</p></li>
+<li><p>Instead of using the derivative of error like in the block diagram, the derivative on measurement is used, which is why <span class="math notranslate nohighlight">\(d_n\)</span> contains <span class="math notranslate nohighlight">\(-\left(y_n - y_{n-1}\right)\)</span> instead of <span class="math notranslate nohighlight">\(e_n - e_{n-1}\)</span>. This is done to prevent a high derivative part in the event of a large change in setpoint.</p></li>
+<li><p>The base level and the <a class="reference internal" href="#id2"><span class="std std-ref">feed forward</span></a> value are added to the actual output as well, meaning the formula above only shows the actual PID control part without feed forward.</p></li>
 </ul>
 </div>
 <section id="gain-scheduling">
@@ -279,8 +276,11 @@ d_n &amp;= \frac{2 K_D \cdot \left(e_n - e_{n-1}\right) + \left(2 \tau - T_s\rig
 <section id="id2">
 <span id="id3"></span><h4>Feed-forward<a class="headerlink" href="#id2" title="Link to this heading"></a></h4>
 <p>As previously mentioned, to achieve better control, <a class="reference external" href="https://en.wikipedia.org/wiki/Feed_forward_(control)">Feed-forward</a> is used.
-In essence this means that the output of the PID controller is not only the sum of the proportional, integral, and derivative parts, but also the base PWM level.
-The base PWM level is set by the startup controller and is the PWM level at which the motor starts moving.</p>
+In essence this means that the output of the PID controller is not only the sum of the proportional, integral, and derivative parts, but also the base PWM level and the feed-forward value.
+The base level <span class="math notranslate nohighlight">\(b\)</span> covers friction. The feed-forward value <span class="math notranslate nohighlight">\(\text{ff}\)</span> covers the additional PWM level the motor needs for the current setpoint <span class="math notranslate nohighlight">\(r\)</span>. Together they form a line from the base level at standstill to the maximum PWM level at the highest speed step, so that the PID controller only has to correct the remaining difference in either direction:</p>
+<div class="math notranslate nohighlight">
+\[b = K_{FF} \cdot \text{level} \qquad \text{ff} = \left(\text{PWM}_{max} - b\right) \cdot \frac{r}{r_{126}}\]</div>
+<p>The startup controller provides the <cite>level</cite> at which the motor started moving. Keeping a motor moving takes less than starting it, <cite>K_FF</cite> (CV_47 / 255) accounts for that.</p>
 </section>
 <section id="speed-helper">
 <h4>Speed Helper<a class="headerlink" href="#speed-helper" title="Link to this heading"></a></h4>
