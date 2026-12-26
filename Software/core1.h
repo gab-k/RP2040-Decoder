@@ -102,7 +102,7 @@ typedef struct pid_parameters_t{
 typedef struct controller_parameter_t{
     // General controller parameters
     controller_mode_t mode;         /**< Current controller mode */
-    float feed_fwd;                 /**< Current feed forward value set by startup controller */
+    float base_level;               /**< PWM level needed to overcome friction, set by the startup controller */
     uint32_t setpoint;              /**< Current setpoint */
     direction_t direction;          /**< Current direction, only changed together with the setpoint in speed_helper() */
     uint16_t speed_table[127];      /**< Array with setpoint values corresponding to every speed step */
@@ -176,6 +176,17 @@ void reset_controller(controller_parameter_t * ctrl_par);
  * @return The proportional gain.
  */
 float get_kp(const controller_parameter_t *ctrl_par);
+
+/**
+ * @brief Function to calculate the feed forward value, an estimate of the PWM level needed for the current setpoint
+ * in addition to the base level.
+ *
+ * It rises linearly from 0 at standstill, base level + feed forward reach the maximum PWM level at the highest speed step.
+ *
+ * @param ctrl_par Pointer to the controller parameter structure.
+ * @return The feed forward value.
+ */
+float get_feed_fwd(const controller_parameter_t *ctrl_par);
 
 /**
  * @brief Calculate and return the initial PWM level.

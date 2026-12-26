@@ -63,8 +63,34 @@ static void motor_starts_moving(void) {
     controller_general(&ctrl);
     CHECK_EQ(ctrl.mode, PID_MODE);
     CHECK_EQ(ctrl.startup.base_pwm_arr[0], applied_level);
-    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN] >= (int) ctrl.feed_fwd, true);
-    CHECK_EQ((int) ctrl.feed_fwd, applied_level * 230 / 255);  // CV 47 = 230
+    CHECK_EQ((int) ctrl.base_level, applied_level * cvs[47 - 1] / 255);
+    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN] >= (int) (ctrl.base_level + get_feed_fwd(&ctrl)), true);
+}
+
+// The feed forward value follows the setpoint. Together with the base level it reaches the maximum at the highest speed step.
+static void feed_forward_line(void) {
+    setup_defaults();
+    ctrl.base_level = 1000;
+    ctrl.setpoint = 0;
+    CHECK_EQ(get_feed_fwd(&ctrl), 0);
+    ctrl.setpoint = ctrl.speed_table[126] / 2;
+    CHECK_EQ(get_feed_fwd(&ctrl), (MAX_LEVEL - 1000) / 2);
+    ctrl.setpoint = ctrl.speed_table[126];
+    CHECK_EQ(get_feed_fwd(&ctrl), MAX_LEVEL - 1000);
+}
+
+// Without a control error the output is base level + feed forward value, also after the setpoint has changed.
+static void feed_forward_is_applied(void) {
+    setup_defaults();
+    ctrl.mode = PID_MODE;
+    ctrl.base_level = 1000;
+    for (int step = 1; step <= 126; step += 25) {
+        ctrl.setpoint = ctrl.speed_table[step];
+        ctrl.measurement = ctrl.measurement_prev = 0;
+        ctrl.pid.e = 0;
+        controller_pid_mode(&ctrl);
+        CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], (int) (1000 + (MAX_LEVEL - 1000.0) * ctrl.setpoint / ctrl.speed_table[126]));
+    }
 }
 
 // Restart while the motor is still coasting: No startup level was needed, so none is saved.
@@ -78,7 +104,7 @@ static void motor_already_moving(void) {
     CHECK_EQ(ctrl.mode, PID_MODE);
     CHECK_EQ(ctrl.startup.base_pwm_arr[1], 0);
     CHECK_EQ(get_initial_level(&ctrl), 600);
-    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN] >= 600 * 230 / 255, true);
+    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN] >= 600 * cvs[47 - 1] / 255, true);
     CHECK_EQ(ctrl.pid.d_prev == 0, true);  // the old measurement must not cause a jump
 }
 
@@ -389,6 +415,7 @@ int main(int argc, char **argv) {
         {"full_history", full_history}, {"zero_entry_in_history", zero_entry_in_history},
         {"first_start_ramps_from_zero", first_start_ramps_from_zero},
         {"motor_starts_moving", motor_starts_moving}, {"motor_already_moving", motor_already_moving},
+        {"feed_forward_line", feed_forward_line}, {"feed_forward_is_applied", feed_forward_is_applied},
         {"emf_average", emf_average}, {"emf_delay_begins_after_pwm_period", emf_delay_begins_after_pwm_period},
         {"speed_table", speed_table},
         {"ramp_rates", ramp_rates}, {"ramp_disabled", ramp_disabled},

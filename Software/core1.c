@@ -130,6 +130,13 @@ float get_kp(const controller_parameter_t *const ctrl_par) {
 }
 
 
+// Returns the feed forward value corresponding to the current setpoint, it is added to the base level
+float get_feed_fwd(const controller_parameter_t *const ctrl_par) {
+    const float slope = (ctrl_par->pid.max_output - ctrl_par->base_level) / (float) ctrl_par->speed_table[126];
+    return slope * (float) ctrl_par->setpoint;
+}
+
+
 uint16_t get_initial_level(controller_parameter_t *const ctrl_par){
     uint32_t sum = 0;
     uint32_t count = 0;
@@ -180,8 +187,8 @@ void controller_startup_mode(controller_parameter_t *const ctrl_par) {
         ctrl_par->startup.base_pwm_arr[ctrl_par->startup.base_pwm_arr_i] = ctrl_par->startup.level;
         ctrl_par->startup.base_pwm_arr_i = (ctrl_par->startup.base_pwm_arr_i+1)%BASE_PWM_ARR_LEN;
     }
-    // Multiply with k_ff constant and set as current feed forward value
-    ctrl_par->feed_fwd = ctrl_par->startup.k_ff * (float)ctrl_par->startup.level;
+    // Keeping the motor moving takes less than starting it, k_ff accounts for that
+    ctrl_par->base_level = ctrl_par->startup.k_ff * (float)ctrl_par->startup.level;
     // The motor is switched off for the measurement, continue in PID mode right away to keep it moving
     ctrl_par->mode = PID_MODE;
     ctrl_par->measurement_prev = ctrl_par->measurement;
@@ -204,8 +211,8 @@ void controller_pid_mode(controller_parameter_t *const ctrl_par) {
         i = ctrl_par->pid.int_lim_min;
     }
 
-    // Sum feed forward + all controller terms (p+i+d). Limit Output from 0% to 100% duty cycle
-    float output_f = ctrl_par->feed_fwd + p + i + d;
+    // Sum base level (friction) + feed forward (speed) + all controller terms (p+i+d). Limit Output from 0% to 100% duty cycle
+    float output_f = ctrl_par->base_level + get_feed_fwd(ctrl_par) + p + i + d;
     if (output_f < 0) {
         output_f = 0.0f;
     }
@@ -284,7 +291,7 @@ void init_controller(controller_parameter_t *const ctrl_par) {
     ctrl_par->measurement_corrected = 0.0f;
     ctrl_par->setpoint = 0;
     ctrl_par->direction = get_direction_of_speed_step(speed_step_target);
-    ctrl_par->feed_fwd = 0;
+    ctrl_par->base_level = 0;
 
     // Startup controller variables
     ctrl_par->startup.level = 0;

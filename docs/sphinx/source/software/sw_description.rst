@@ -86,7 +86,7 @@ Either the startup controller or the PID controller is active, unless the motor 
 The startup controller handles overcoming friction of the motor, and finding a base PWM level for overcoming friction.
 The base PWM level is equivalent to a certain PWM duty cycle.
 The base level gets saved and added to the output of the PID controller which handles motor control when the motor is in motion.
-This means the actual output of the PID controller is the sum of the PID output and the base PWM level. This is referred to as the :ref:`feed forward <feed_forward>` block.
+This means the actual output of the PID controller is the sum of the PID output, the base PWM level and a value which depends on the setpoint, see :ref:`feed forward <feed_forward>`.
 The benefit of doing this is that the PID controller does not have to work in the non linear friction region of the motor, improving control performance.
 
 
@@ -122,9 +122,9 @@ If the PWM level reaches its maximum without motor movement, the controller redu
 
 After three failed starts (up to about 4 seconds with default settings) the motor is probably blocked and gets switched off, so that it doesn't overheat. It stays off until the decoder receives a different speed step or direction. Repeated packets with the same speed step don't start it again.
 
-Once movement is detected (via back-EMF voltage), the PWM `level` which got the motor moving is saved as a new base value for future startups. This value is also multiplied by `K_FF` (from CV47) and used as the feed-forward term for the PID controller. The PID controller takes over immediately, so that the motor stays powered.
+Once movement is detected (via back-EMF voltage), the PWM `level` which got the motor moving is saved as a new base value for future startups. This value is also multiplied by `K_FF` (from CV47) and used as the base level of the :ref:`feed forward <feed_forward>` block. The PID controller takes over immediately, so that the motor stays powered.
 
-If the motor is still moving when the startup controller begins, no new base value is saved and the initial PWM level is used for the feed-forward term.
+If the motor is still moving when the startup controller begins, no new base value is saved and the initial PWM level is used for the feed-forward block.
 
 
 
@@ -141,12 +141,10 @@ The block diagram above shows the PID controller in the s-domain. The derivative
 
 .. math::
 
-   \begin{align}
    \text{Output} &= E \cdot \left(K_P + \frac{K_I}{s} + \frac{K_D \cdot s}{s \tau + 1}\right) = P + I + D \\
    P &= E \cdot K_P \\
    I &= E \cdot \frac{K_I}{s} \\
    D &= E \cdot \frac{K_D \cdot s}{s \tau + 1}
-   \end{align}
 
 With :math:`T_s` being the sampling time / controller update rate / time step of the discrete system.
 And :math:`\tau` being the filter time constant of the digital filter
@@ -157,17 +155,16 @@ This results in the following difference equations which are then implemented in
 
 .. math::
    
-   \begin{align}
    p_n &= K_P \cdot e_n \\
-   i_n &= 0.5 \cdot K_I \cdot \left(e_n + e_{n-1}\right) + i_{n-1} \\
-   d_n &= \frac{2 K_D \cdot \left(e_n - e_{n-1}\right) + \left(2 \tau - T_s\right) \cdot d_{n-1}}{2 \tau + T_s} \\
+   i_n &= \frac{K_I \cdot T_s}{2} \cdot \left(e_n + e_{n-1}\right) + i_{n-1} \\
+   d_n &= \frac{-2 K_D \cdot \left(y_n - y_{n-1}\right) + \left(2 \tau - T_s\right) \cdot d_{n-1}}{2 \tau + T_s} \\
    \text{output}_n &= p_n + i_n + d_n
-   \end{align}
 
+With :math:`e_n` being the error (setpoint - measurement) and :math:`y_n` being the measurement.
 
 .. note::
-   - Instead of using the derivative of error, the derivative on measurement is used. This is done to prevent a high derivative part in the event of a large change in setpoint.
-   - The previously explained base PWM is added to the actual output as well, meaning the formula above only shows the actual PID control part without feed forward. 
+   - Instead of using the derivative of error like in the block diagram, the derivative on measurement is used, which is why :math:`d_n` contains :math:`-\left(y_n - y_{n-1}\right)` instead of :math:`e_n - e_{n-1}`. This is done to prevent a high derivative part in the event of a large change in setpoint.
+   - The base level and the :ref:`feed forward <feed_forward>` value are added to the actual output as well, meaning the formula above only shows the actual PID control part without feed forward. 
 
 
 Gain Scheduling
@@ -192,8 +189,14 @@ Feed-forward
 ^^^^^^^^^^^^^^^^^^
 
 As previously mentioned, to achieve better control, `Feed-forward <https://en.wikipedia.org/wiki/Feed_forward_(control)>`_ is used.
-In essence this means that the output of the PID controller is not only the sum of the proportional, integral, and derivative parts, but also the base PWM level.
-The base PWM level is set by the startup controller and is the PWM level at which the motor starts moving.
+In essence this means that the output of the PID controller is not only the sum of the proportional, integral, and derivative parts, but also the base PWM level and the feed-forward value.
+The base level :math:`b` covers friction. The feed-forward value :math:`\text{ff}` covers the additional PWM level the motor needs for the current setpoint :math:`r`. Together they form a line from the base level at standstill to the maximum PWM level at the highest speed step, so that the PID controller only has to correct the remaining difference in either direction:
+
+.. math::
+
+   b = K_{FF} \cdot \text{level} \qquad \text{ff} = \left(\text{PWM}_{max} - b\right) \cdot \frac{r}{r_{126}}
+
+The startup controller provides the `level` at which the motor started moving. Keeping a motor moving takes less than starting it, `K_FF` (CV_47 / 255) accounts for that.
 
 
 Speed Helper
