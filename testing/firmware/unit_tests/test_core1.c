@@ -32,17 +32,54 @@ static void full_history(void) {
 }
 
 static void zero_entry_in_history(void) {
-    // A motor that is still turning can finish startup at level 0.
     ctrl.startup.base_pwm_arr[1] = 900;
     CHECK_EQ(get_initial_level(&ctrl), 600);
 }
 
 static void first_start_ramps_from_zero(void) {
     setup();
-    controller_startup_mode(&ctrl);
-    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], 0);
-    controller_startup_mode(&ctrl);
-    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], MAX_LEVEL / 250);
+    for (int i = 1; i < 10; i++) {
+        controller_startup_mode(&ctrl);
+        CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], i * MAX_LEVEL / 250);
+    }
+}
+
+static void setup_defaults(void) {
+    memcpy(cvs, CV_ARRAY_DEFAULT, sizeof(cvs));
+    cvs[172 - 1] = 10;  // ADC offset
+    setup();
+    init_controller(&ctrl);
+    speed_helper(&ctrl);
+}
+
+// The motor must stay powered when it starts to move, and the level which moved it is saved.
+static void motor_starts_moving(void) {
+    setup_defaults();
+    stub_adc_value = 10;  // standing still
+    for (int i = 0; i < 30; i++) controller_general(&ctrl);
+    const int applied_level = stub_pwm_level[MOTOR_FWD_PIN];
+    CHECK_EQ(applied_level > 0, true);
+    stub_adc_value = 30;  // moving
+    controller_general(&ctrl);
+    CHECK_EQ(ctrl.mode, PID_MODE);
+    CHECK_EQ(ctrl.startup.base_pwm_arr[0], applied_level);
+    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN] >= (int) ctrl.feed_fwd, true);
+    CHECK_EQ((int) ctrl.feed_fwd, applied_level * 230 / 255);  // CV 47 = 230
+}
+
+// Restart while the motor is still coasting: No startup level was needed, so none is saved.
+static void motor_already_moving(void) {
+    setup_defaults();
+    ctrl.startup.base_pwm_arr[0] = 900;
+    ctrl.startup.base_pwm_arr_i = 1;
+    ctrl.measurement_prev = 1000;  // from before the stop
+    stub_adc_value = 30;
+    controller_general(&ctrl);
+    CHECK_EQ(ctrl.mode, PID_MODE);
+    CHECK_EQ(ctrl.startup.base_pwm_arr[1], 0);
+    CHECK_EQ(get_initial_level(&ctrl), 600);
+    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN] >= 600 * 230 / 255, true);
+    CHECK_EQ(ctrl.pid.d_prev == 0, true);  // the old measurement must not cause a jump
 }
 
 static void stalled_motor_stays_within_limit(void) {
@@ -162,16 +199,16 @@ static void direction_change_resets_once(void) {
     setup();
     init_controller(&ctrl);
     speed_helper(&ctrl);
-    for (int i = 0; i < 10; i++) {
+    for (int i = 1; i <= 10; i++) {
         controller_general(&ctrl);
         check_motor(i * STEP, 0);
     }
     speed_step_target = SPEED_STEP_REVERSE_015;
     controller_general(&ctrl);  // direction and setpoint must change together in speed_helper()
-    check_motor(10 * STEP, 0);
+    check_motor(11 * STEP, 0);
     speed_helper(&ctrl);
     check_motor(0, 0);
-    for (int i = 0; i < 10; i++) {
+    for (int i = 1; i <= 10; i++) {
         controller_general(&ctrl);
         check_motor(0, i * STEP);
         speed_helper(&ctrl);
@@ -244,6 +281,7 @@ int main(int argc, char **argv) {
         {"empty_history", empty_history}, {"partial_history", partial_history},
         {"full_history", full_history}, {"zero_entry_in_history", zero_entry_in_history},
         {"first_start_ramps_from_zero", first_start_ramps_from_zero},
+        {"motor_starts_moving", motor_starts_moving}, {"motor_already_moving", motor_already_moving},
         {"emf_cutoffs", emf_cutoffs}, {"speed_table", speed_table},
         {"ramp_rates", ramp_rates}, {"ramp_disabled", ramp_disabled},
         {"ramp_rate_lowered", ramp_rate_lowered},

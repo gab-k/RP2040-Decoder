@@ -141,7 +141,7 @@ float get_kp(const controller_parameter_t *const ctrl_par) {
 uint16_t get_initial_level(controller_parameter_t *const ctrl_par){
     uint32_t sum = 0;
     uint32_t count = 0;
-    // Entries equal to zero are unused, or were saved while the motor was still turning
+    // Entries equal to zero are unused
     for (uint32_t i = 0; i < BASE_PWM_ARR_LEN; i++) {
         if (ctrl_par->startup.base_pwm_arr[i] > 0) {
             sum += ctrl_par->startup.base_pwm_arr[i];
@@ -157,28 +157,35 @@ uint16_t get_initial_level(controller_parameter_t *const ctrl_par){
 
 // Controller - Startup mode
 void controller_startup_mode(controller_parameter_t *const ctrl_par) {
-    if(ctrl_par->startup.level == 0) {
+    // startup.level is the level which was applied until this measurement, 0 if there was none yet
+    const bool motor_is_moving = ctrl_par->measurement_corrected >= 7.5f;
+    const bool first_call = ctrl_par->startup.level == 0;
+    if (first_call) {
         ctrl_par->startup.level = get_initial_level(ctrl_par);
     }
-    if (ctrl_par->measurement_corrected < 7.5f){
+
+    if (!motor_is_moving) {
         const uint16_t max_level = get_motor_pwm_max_level();
-        adjust_pwm_level(ctrl_par->startup.level, ctrl_par->direction);
         ctrl_par->startup.level += max_level / 250;
         if (ctrl_par->startup.level > max_level) {
             // Try again with half value...
             ctrl_par->startup.level = get_initial_level(ctrl_par)/2;
         }
+        adjust_pwm_level(ctrl_par->startup.level, ctrl_par->direction);
+        return;
     }
-    else {
-        // Save level value in array
+
+    if (!first_call) {
+        // Save the level which got the motor moving. On the first call the motor was still moving from before.
         ctrl_par->startup.base_pwm_arr[ctrl_par->startup.base_pwm_arr_i] = ctrl_par->startup.level;
-        // Update index
         ctrl_par->startup.base_pwm_arr_i = (ctrl_par->startup.base_pwm_arr_i+1)%BASE_PWM_ARR_LEN;
-        // Set ramp_up_mode flag to true
-        ctrl_par->mode = PID_MODE;
-        // Multiply with k_ff constant and set as current feed forward value
-        ctrl_par->feed_fwd = ctrl_par->startup.k_ff * (float)ctrl_par->startup.level;
     }
+    // Multiply with k_ff constant and set as current feed forward value
+    ctrl_par->feed_fwd = ctrl_par->startup.k_ff * (float)ctrl_par->startup.level;
+    // The motor is switched off for the measurement, continue in PID mode right away to keep it moving
+    ctrl_par->mode = PID_MODE;
+    ctrl_par->measurement_prev = ctrl_par->measurement;
+    controller_pid_mode(ctrl_par);
 }
 
 // Controller - PID control mode

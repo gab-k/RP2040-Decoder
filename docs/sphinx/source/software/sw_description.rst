@@ -112,13 +112,17 @@ The startup controller is used when the motor is stationary to find the minimum 
 The initial PWM level for the startup sequence is determined as follows:
 
 - If previous successful startup levels are saved in memory, the controller calculates their average, :math:`\bar{b}`, and sets the initial PWM level to :math:`\frac{2}{3} \cdot \bar{b}`.
-- If no previous levels are saved, the ramp-up starts from a PWM level of 0.
+- If no previous levels are saved, the initial PWM level is 0.
+
+The ramp-up begins one step above the initial level.
 
 From this starting point, the controller progressively ramps up the duty cycle until motor movement is detected. The ramp-up is not smooth but occurs in steps, with the step size determined by the maximum PWM level (which is a function of the PWM frequency).
 
 If the PWM level reaches its maximum without motor movement, the controller reduces the starting level by half and retries, preventing excessive power to a stalled motor.
 
-Once movement is detected (via back-EMF voltage), the current PWM `level` is saved as a new base value for future startups. This value is also multiplied by `K_FF` (from CV47) and used as the feed-forward term for the PID controller.
+Once movement is detected (via back-EMF voltage), the PWM `level` which got the motor moving is saved as a new base value for future startups. This value is also multiplied by `K_FF` (from CV47) and used as the feed-forward term for the PID controller. The PID controller takes over immediately, so that the motor stays powered.
+
+If the motor is still moving when the startup controller begins, no new base value is saved and the initial PWM level is used for the feed-forward term.
 
 
 
