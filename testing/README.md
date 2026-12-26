@@ -78,5 +78,5 @@ from the boot ROM after a failed erase.
 - If the GDB server stops answering, reboot the probe with
   `curl -X POST -d '{}' http://<probe>/api/v1/system/reboot`.
 
-The live check and deploy have been exercised on Legacy hardware. Powered
+The live check and deploy have been exercised on Legacy and USB hardware. Powered
 experiments and the other instruments are still planned.
