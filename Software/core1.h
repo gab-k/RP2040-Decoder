@@ -121,7 +121,7 @@ typedef struct controller_parameter_t{
  * discarding a specified number of the lowest and highest values.
  *
  * @param total_iterations The total number of ADC measurements to perform.
- * @param measurement_delay_us The delay in microseconds between the switch-off of the motor PWM and the measurement.
+ * @param measurement_delay_us The delay in microseconds between the end of the last motor PWM period and the measurement.
  * @param l_side_arr_cutoff The number of lowest ADC values to discard.
  * @param r_side_arr_cutoff The number of highest ADC values to discard.
  * @param direction The direction of the motor.

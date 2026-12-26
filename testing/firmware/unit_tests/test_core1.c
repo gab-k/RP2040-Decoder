@@ -118,6 +118,28 @@ static void emf_cutoffs(void) {
     CHECK_EQ(measure(1, 0, 0, 0, DIRECTION_FORWARD), 1234);
 }
 
+static uint64_t first_adc_read;
+
+static uint16_t adc_with_time(void) {
+    if (!first_adc_read) first_adc_read = stub_time_us;
+    return 0;
+}
+
+// The delay begins when the running PWM period has ended, so it doesn't depend on the PWM position.
+static void emf_delay_begins_after_pwm_period(void) {
+    setup();
+    stub_adc = adc_with_time;
+    for (int remaining = 0; remaining <= 40; remaining += 10) {
+        stub_pwm_remaining_us = remaining;
+        first_adc_read = 0;
+        stub_pwm_level[MOTOR_FWD_PIN] = 1000;
+        const uint64_t start = stub_time_us = 1000;
+        measure(100, 100, 15, 15, DIRECTION_FORWARD);
+        CHECK_EQ(first_adc_read - start, remaining + 100);
+        CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], 0);
+    }
+}
+
 static void setup_speed_table(int v_min, int v_mid, int v_max) {
     cvs[2 - 1] = v_min;
     cvs[6 - 1] = v_mid;
@@ -282,7 +304,8 @@ int main(int argc, char **argv) {
         {"full_history", full_history}, {"zero_entry_in_history", zero_entry_in_history},
         {"first_start_ramps_from_zero", first_start_ramps_from_zero},
         {"motor_starts_moving", motor_starts_moving}, {"motor_already_moving", motor_already_moving},
-        {"emf_cutoffs", emf_cutoffs}, {"speed_table", speed_table},
+        {"emf_cutoffs", emf_cutoffs}, {"emf_delay_begins_after_pwm_period", emf_delay_begins_after_pwm_period},
+        {"speed_table", speed_table},
         {"ramp_rates", ramp_rates}, {"ramp_disabled", ramp_disabled},
         {"ramp_rate_lowered", ramp_rate_lowered},
         {"direction_change_without_ramp", direction_change_without_ramp},

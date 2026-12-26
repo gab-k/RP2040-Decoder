@@ -23,6 +23,11 @@ float measure(uint8_t total_iterations,
     uint16_t key;
     pwm_set_gpio_level(MOTOR_FWD_PIN, 0);
     pwm_set_gpio_level(MOTOR_REV_PIN, 0);
+    // The motor is switched off when the running PWM period ends. Wait for that (the wrap sets the interrupt flag),
+    // otherwise the time between switch-off and measurement would vary by up to one period.
+    const uint slice = pwm_gpio_to_slice_num((direction == DIRECTION_FORWARD) ? MOTOR_FWD_PIN : MOTOR_REV_PIN);
+    pwm_clear_irq(slice);
+    while (!(pwm_hw->intr & (1u << slice))) {}
     if (direction == DIRECTION_FORWARD) {
         adc_select_input(FWD_V_EMF_ADC_CHANNEL);
     } else if(direction == DIRECTION_REVERSE) {

@@ -88,6 +88,18 @@ static inline uint pwm_gpio_to_channel(uint gpio) { return gpio & 1; }
 static inline void pwm_set_clkdiv_int_frac(uint slice, uint8_t integer, uint8_t fraction) {
     stub_pwm_divider[slice] = integer; (void)fraction;
 }
+// A new PWM level only takes effect when the running period ends, which sets the interrupt flag of the slice.
+typedef struct { uint32_t intr; } pwm_hw_t;
+static uint64_t stub_pwm_remaining_us;  // time until the running period ends
+static uint64_t stub_pwm_period_end;
+static inline void pwm_clear_irq(uint slice) { (void)slice; stub_pwm_period_end = stub_time_us + stub_pwm_remaining_us; }
+static inline pwm_hw_t *stub_pwm_hw(void) {
+    static pwm_hw_t hw;
+    hw.intr = (stub_time_us >= stub_pwm_period_end) ? 0xff : 0;
+    if (!hw.intr) stub_time_us++;
+    return &hw;
+}
+#define pwm_hw stub_pwm_hw()
 static inline void pwm_set_enabled(uint slice, bool enabled) { (void)slice; (void)enabled; }
 static inline void pwm_set_wrap(uint slice, uint16_t wrap) { stub_pwm_wrap[slice] = wrap; }
 
