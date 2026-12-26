@@ -221,11 +221,13 @@ The benefit of doing this is that the PID controller does not have to work in th
 <p>The initial PWM level for the startup sequence is determined as follows:</p>
 <ul class="simple">
 <li><p>If previous successful startup levels are saved in memory, the controller calculates their average, <span class="math notranslate nohighlight">\(\bar{b}\)</span>, and sets the initial PWM level to <span class="math notranslate nohighlight">\(\frac{2}{3} \cdot \bar{b}\)</span>.</p></li>
-<li><p>If no previous levels are saved, the ramp-up starts from a PWM level of 0.</p></li>
+<li><p>If no previous levels are saved, the initial PWM level is 0.</p></li>
 </ul>
+<p>The ramp-up begins one step above the initial level.</p>
 <p>From this starting point, the controller progressively ramps up the duty cycle until motor movement is detected. The ramp-up is not smooth but occurs in steps, with the step size determined by the maximum PWM level (which is a function of the PWM frequency).</p>
 <p>If the PWM level reaches its maximum without motor movement, the controller reduces the starting level by half and retries, preventing excessive power to a stalled motor.</p>
-<p>Once movement is detected (via back-EMF voltage), the current PWM <cite>level</cite> is saved as a new base value for future startups. This value is also multiplied by <cite>K_FF</cite> (from CV47) and used as the feed-forward term for the PID controller.</p>
+<p>Once movement is detected (via back-EMF voltage), the PWM <cite>level</cite> which got the motor moving is saved as a new base value for future startups. This value is also multiplied by <cite>K_FF</cite> (from CV47) and used as the feed-forward term for the PID controller. The PID controller takes over immediately, so that the motor stays powered.</p>
+<p>If the motor is still moving when the startup controller begins, no new base value is saved and the initial PWM level is used for the feed-forward term.</p>
 </section>
 <section id="pid-controller">
 <h3>PID Controller<a class="headerlink" href="#pid-controller" title="Link to this heading"></a></h3>
@@ -288,7 +290,7 @@ The base PWM level is set by the startup controller and is the PWM level at whic
 </section>
 <section id="back-emf-voltage-measurement">
 <h3>Back-EMF voltage measurement<a class="headerlink" href="#back-emf-voltage-measurement" title="Link to this heading"></a></h3>
-<p>To provide a feedback signal proportional to the motor speed, the ADC is used to measure the <a class="reference external" href="https://en.wikipedia.org/wiki/Counter-electromotive_force">Back-EMF voltage</a>. The measurement works by setting the PWM duty cycle to 0%, waiting for a certain delay time (CV_62), and then measuring x times (x = CV_61). The ADC input channel is selected based on the motor’s direction (forward or reverse). While measuring, the array with measurement values is sorted using insertion sort. Afterwards, y elements (y = CV_63) from the left (lowest values) and z elements (z = CV_64) from the right (highest values) will be dismissed to mitigate the impact of potential outliers in measurement. The average value of the remaining values will be computed and fed back into the control algorithm. Considering default settings (100us delay, 100 samples, ~2µs sampling time), the complete measurement run, including averaging, takes about 0.3ms to 0.35ms, which effectively reduces the maximum possible duty cycle to about 93% to 94%.</p>
+<p>To provide a feedback signal proportional to the motor speed, the ADC is used to measure the <a class="reference external" href="https://en.wikipedia.org/wiki/Counter-electromotive_force">Back-EMF voltage</a>. The measurement works by setting the PWM duty cycle to 0%, waiting for the running PWM period to end and then for a certain delay time (CV_62), and then measuring x times (x = CV_61). The ADC input channel is selected based on the motor’s direction (forward or reverse). While measuring, the array with measurement values is sorted using insertion sort. Afterwards, y elements (y = CV_63) from the left (lowest values) and z elements (z = CV_64) from the right (highest values) will be dismissed to mitigate the impact of potential outliers in measurement. The average value of the remaining values will be computed and fed back into the control algorithm. Considering default settings (100us delay, 100 samples, ~2µs sampling time), the complete measurement run, including averaging, takes about 0.3ms to 0.35ms, which effectively reduces the maximum possible duty cycle to about 93% to 94%.</p>
 </section>
 </section>
 <section id="dcc-signal-decoding">
