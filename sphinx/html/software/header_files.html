@@ -148,15 +148,17 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#core1-h">core1.h</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#c.BASE_PWM_ARR_LEN"><code class="docutils literal notranslate"><span class="pre">BASE_PWM_ARR_LEN</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.MAX_FAILED_STARTS"><code class="docutils literal notranslate"><span class="pre">MAX_FAILED_STARTS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv420startup_parameters_t"><code class="docutils literal notranslate"><span class="pre">startup_parameters_t</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv416pid_parameters_t"><code class="docutils literal notranslate"><span class="pre">pid_parameters_t</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">controller_parameter_t</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417controller_mode_t"><code class="docutils literal notranslate"><span class="pre">controller_mode_t</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4N17controller_mode_t12STARTUP_MODEE"><code class="docutils literal notranslate"><span class="pre">STARTUP_MODE</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4N17controller_mode_t8PID_MODEE"><code class="docutils literal notranslate"><span class="pre">PID_MODE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N17controller_mode_t12BLOCKED_MODEE"><code class="docutils literal notranslate"><span class="pre">BLOCKED_MODE</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv47measure7uint8_t7uint8_t7uint8_t7uint8_t11direction_t"><code class="docutils literal notranslate"><span class="pre">measure()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv47measure7uint8_t7uint8_t11direction_t"><code class="docutils literal notranslate"><span class="pre">measure()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv440get_speed_step_table_index_of_speed_step7uint8_t"><code class="docutils literal notranslate"><span class="pre">get_speed_step_table_index_of_speed_step()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412speed_helperP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">speed_helper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv416adjust_pwm_level8uint16_t11direction_t"><code class="docutils literal notranslate"><span class="pre">adjust_pwm_level()</span></code></a></li>
@@ -168,6 +170,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv418controller_generalP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">controller_general()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415init_controllerP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">init_controller()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N20startup_parameters_t5levelE"><code class="docutils literal notranslate"><span class="pre">level</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N20startup_parameters_t13failed_startsE"><code class="docutils literal notranslate"><span class="pre">failed_starts</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N20startup_parameters_t12base_pwm_arrE"><code class="docutils literal notranslate"><span class="pre">base_pwm_arr</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N20startup_parameters_t14base_pwm_arr_iE"><code class="docutils literal notranslate"><span class="pre">base_pwm_arr_i</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N20startup_parameters_t4k_ffE"><code class="docutils literal notranslate"><span class="pre">k_ff</span></code></a></li>
@@ -207,8 +210,6 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t10adc_offsetE"><code class="docutils literal notranslate"><span class="pre">adc_offset</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t15msr_delay_in_usE"><code class="docutils literal notranslate"><span class="pre">msr_delay_in_us</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t20msr_total_iterationsE"><code class="docutils literal notranslate"><span class="pre">msr_total_iterations</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t17l_side_arr_cutoffE"><code class="docutils literal notranslate"><span class="pre">l_side_arr_cutoff</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv4N22controller_parameter_t17r_side_arr_cutoffE"><code class="docutils literal notranslate"><span class="pre">r_side_arr_cutoff</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#shared-h">shared.h</a><ul>
@@ -520,8 +521,6 @@
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_418CV_PID_KP_X1_SHIFTE"><code class="docutils literal notranslate"><span class="pre">CV_PID_KP_X1_SHIFT</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_417CV_EMF_ITERATIONSE"><code class="docutils literal notranslate"><span class="pre">CV_EMF_ITERATIONS</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_412CV_EMF_DELAYE"><code class="docutils literal notranslate"><span class="pre">CV_EMF_DELAY</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_417CV_EMF_CUTOFF_LOWE"><code class="docutils literal notranslate"><span class="pre">CV_EMF_CUTOFF_LOW</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_418CV_EMF_CUTOFF_HIGHE"><code class="docutils literal notranslate"><span class="pre">CV_EMF_CUTOFF_HIGH</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_420CV_FACTORY_CONDITIONE"><code class="docutils literal notranslate"><span class="pre">CV_FACTORY_CONDITION</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_413CV_PWM_ENABLEE"><code class="docutils literal notranslate"><span class="pre">CV_PWM_ENABLE</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_411CV_PWM_WRAPE"><code class="docutils literal notranslate"><span class="pre">CV_PWM_WRAP</span></code></a></li>
@@ -1399,6 +1398,12 @@ CV.h for reference)
 <p>This macro defines the length of the base PWM ring buffer array. </p>
 </dd></dl>
 
+<dl class="cpp macro">
+<dt class="sig sig-object cpp" id="c.MAX_FAILED_STARTS">
+<span class="target" id="core1_8h_1a44fca83c9e4b08998afab799c6b32795"></span><span class="sig-name descname"><span class="n"><span class="pre">MAX_FAILED_STARTS</span></span></span><a class="headerlink" href="#c.MAX_FAILED_STARTS" title="Link to this definition"></a><br /></dt>
+<dd><p>The motor is switched off after this many start attempts without movement. </p>
+</dd></dl>
+
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
@@ -1444,28 +1449,32 @@ CV.h for reference)
 <dd><p>Controller pid mode state </p>
 </dd></dl>
 
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4N17controller_mode_t12BLOCKED_MODEE">
+<span id="_CPPv3N17controller_mode_t12BLOCKED_MODEE"></span><span id="_CPPv2N17controller_mode_t12BLOCKED_MODEE"></span><span class="target" id="core1_8h_1a8cd3c75f3685b80544413fd0a411633bad1b38f1109889724df48ba3f5eb77102"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BLOCKED_MODE</span></span></span><a class="headerlink" href="#_CPPv4N17controller_mode_t12BLOCKED_MODEE" title="Link to this definition"></a><br /></dt>
+<dd><p>Motor didn’t start moving, it stays off until a new speed command </p>
+</dd></dl>
+
 </dd></dl>
 
 </div>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv47measure7uint8_t7uint8_t7uint8_t7uint8_t11direction_t">
-<span id="_CPPv37measure7uint8_t7uint8_t7uint8_t7uint8_t11direction_t"></span><span id="_CPPv27measure7uint8_t7uint8_t7uint8_t7uint8_t11direction_t"></span><span id="measure__uint8_t.uint8_t.uint8_t.uint8_t.direction_t"></span><span class="target" id="core1_8h_1a9a1d46b2f5e9ade3ca3d32d91ef75f87"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">measure</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">total_iterations</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">measurement_delay_us</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">l_side_arr_cutoff</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">r_side_arr_cutoff</span></span>, <a class="reference internal" href="#_CPPv411direction_t" title="direction_t"><span class="n"><span class="pre">direction_t</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">direction</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv47measure7uint8_t7uint8_t7uint8_t7uint8_t11direction_t" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv47measure7uint8_t7uint8_t11direction_t">
+<span id="_CPPv37measure7uint8_t7uint8_t11direction_t"></span><span id="_CPPv27measure7uint8_t7uint8_t11direction_t"></span><span id="measure__uint8_t.uint8_t.direction_t"></span><span class="target" id="core1_8h_1a2ceacbf9f78465030ad380d3a18c440f"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">measure</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">total_iterations</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">measurement_delay_us</span></span>, <a class="reference internal" href="#_CPPv411direction_t" title="direction_t"><span class="n"><span class="pre">direction_t</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">direction</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv47measure7uint8_t7uint8_t11direction_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Measures Back-EMF voltage (proportional to the rotational speed of the motor) on GPIO 28 and GPIO 29 respectively (depending on direction). </p>
-<p>This function performs multiple ADC measurements, sorts the results using insertion sort, and calculates the average of the middle values, discarding a specified number of the lowest and highest values.</p>
+<p>This function performs multiple ADC measurements and calculates their average.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>total_iterations</strong> – The total number of ADC measurements to perform. </p></li>
 <li><p><strong>measurement_delay_us</strong> – The delay in microseconds between the end of the last motor PWM period and the measurement. </p></li>
-<li><p><strong>l_side_arr_cutoff</strong> – The number of lowest ADC values to discard. </p></li>
-<li><p><strong>r_side_arr_cutoff</strong> – The number of highest ADC values to discard. </p></li>
 <li><p><strong>direction</strong> – The direction of the motor. </p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The average of the middle ADC values after discarding the specified number of lowest and highest values. </p>
+<dd class="field-even"><p>The average of the ADC values. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1607,6 +1616,12 @@ CV.h for reference)
 <dt class="sig sig-object cpp" id="_CPPv4N20startup_parameters_t5levelE">
 <span id="_CPPv3N20startup_parameters_t5levelE"></span><span id="_CPPv2N20startup_parameters_t5levelE"></span><span id="startup_parameters_t::level__uint16_t"></span><span class="target" id="structstartup__parameters__t_1a1ac2053478d46e58029bb3800bb5c38c"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">level</span></span></span><a class="headerlink" href="#_CPPv4N20startup_parameters_t5levelE" title="Link to this definition"></a><br /></dt>
 <dd><p>Latest level </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N20startup_parameters_t13failed_startsE">
+<span id="_CPPv3N20startup_parameters_t13failed_startsE"></span><span id="_CPPv2N20startup_parameters_t13failed_startsE"></span><span id="startup_parameters_t::failed_starts__uint8_t"></span><span class="target" id="structstartup__parameters__t_1ac2e252acab2559bbcfceffb5234c87be"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">failed_starts</span></span></span><a class="headerlink" href="#_CPPv4N20startup_parameters_t13failed_startsE" title="Link to this definition"></a><br /></dt>
+<dd><p>Start attempts which reached the maximum level without movement </p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -1857,18 +1872,6 @@ CV.h for reference)
 <dt class="sig sig-object cpp" id="_CPPv4N22controller_parameter_t20msr_total_iterationsE">
 <span id="_CPPv3N22controller_parameter_t20msr_total_iterationsE"></span><span id="_CPPv2N22controller_parameter_t20msr_total_iterationsE"></span><span id="controller_parameter_t::msr_total_iterations__uint8_t"></span><span class="target" id="structcontroller__parameter__t_1aff7757c736665c0344bd5fe3517e989b"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">msr_total_iterations</span></span></span><a class="headerlink" href="#_CPPv4N22controller_parameter_t20msr_total_iterationsE" title="Link to this definition"></a><br /></dt>
 <dd><p>Amount of samples </p>
-</dd></dl>
-
-<dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N22controller_parameter_t17l_side_arr_cutoffE">
-<span id="_CPPv3N22controller_parameter_t17l_side_arr_cutoffE"></span><span id="_CPPv2N22controller_parameter_t17l_side_arr_cutoffE"></span><span id="controller_parameter_t::l_side_arr_cutoff__uint8_t"></span><span class="target" id="structcontroller__parameter__t_1a0aa2e48fa1fbdb2de2519d50c3dfe820"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">l_side_arr_cutoff</span></span></span><a class="headerlink" href="#_CPPv4N22controller_parameter_t17l_side_arr_cutoffE" title="Link to this definition"></a><br /></dt>
-<dd><p>Discarded outlier samples (left side) </p>
-</dd></dl>
-
-<dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N22controller_parameter_t17r_side_arr_cutoffE">
-<span id="_CPPv3N22controller_parameter_t17r_side_arr_cutoffE"></span><span id="_CPPv2N22controller_parameter_t17r_side_arr_cutoffE"></span><span id="controller_parameter_t::r_side_arr_cutoff__uint8_t"></span><span class="target" id="structcontroller__parameter__t_1a082cd031e88fe690cb0440899fa69d5d"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">r_side_arr_cutoff</span></span></span><a class="headerlink" href="#_CPPv4N22controller_parameter_t17r_side_arr_cutoffE" title="Link to this definition"></a><br /></dt>
-<dd><p>Discarded outlier samples (right side) </p>
 </dd></dl>
 
 </div>
@@ -3677,16 +3680,6 @@ CV.h for reference)
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv4NUt1_412CV_EMF_DELAYE">
 <span id="_CPPv3NUt1_412CV_EMF_DELAYE"></span><span class="target" id="shared_8h_1adc29c2ff13d900c2f185ee95427fb06ca2adb5a86e52cb63f412027478b16c380"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_EMF_DELAY</span></span></span><a class="headerlink" href="#_CPPv4NUt1_412CV_EMF_DELAYE" title="Link to this definition"></a><br /></dt>
-<dd></dd></dl>
-
-<dl class="cpp enumerator">
-<dt class="sig sig-object cpp" id="_CPPv4NUt1_417CV_EMF_CUTOFF_LOWE">
-<span id="_CPPv3NUt1_417CV_EMF_CUTOFF_LOWE"></span><span class="target" id="shared_8h_1adc29c2ff13d900c2f185ee95427fb06ca189a70115719d64878115ce3c29d7232"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_EMF_CUTOFF_LOW</span></span></span><a class="headerlink" href="#_CPPv4NUt1_417CV_EMF_CUTOFF_LOWE" title="Link to this definition"></a><br /></dt>
-<dd></dd></dl>
-
-<dl class="cpp enumerator">
-<dt class="sig sig-object cpp" id="_CPPv4NUt1_418CV_EMF_CUTOFF_HIGHE">
-<span id="_CPPv3NUt1_418CV_EMF_CUTOFF_HIGHE"></span><span class="target" id="shared_8h_1adc29c2ff13d900c2f185ee95427fb06cae3cccd85620c7079f858ba84c38b1833"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">CV_EMF_CUTOFF_HIGH</span></span></span><a class="headerlink" href="#_CPPv4NUt1_418CV_EMF_CUTOFF_HIGHE" title="Link to this definition"></a><br /></dt>
 <dd></dd></dl>
 
 <dl class="cpp enumerator">
