@@ -313,11 +313,30 @@ static void ramp_rate_lowered(void) {
     check_step(5, 1, 2);
 }
 
-static void direction_change_without_ramp(void) {
-    setup_ramp(1, 1);
-    check_step(1, 0, 1);
+// Reversing while driving switches the motor off and ramps up from zero in the new direction.
+static void reverse_while_driving_with_ramp(void) {
+    setup_ramp(5, 5);
+    for (int step = 0; step < 10; step++) check_step(5, step, step + 1);
     speed_step_target = SPEED_STEP_REVERSE_015;
-    check_step(1, 1, 15);
+    check_step(1, 10, 0);
+    CHECK_EQ(ctrl.direction, DIRECTION_REVERSE);
+    check_step(4, 0, 1);
+    for (int step = 1; step < 15; step++) check_step(5, step, step + 1);
+}
+
+// Direction and speed can change in the same command.
+static void start_in_other_direction_with_ramp(void) {
+    setup_ramp(5, 5);
+    speed_step_target = SPEED_STEP_FORWARD_STOP;
+    check_step(300, 0, 0);
+    speed_step_target = SPEED_STEP_REVERSE_015;
+    for (int step = 0; step < 15; step++) check_step(5, step, step + 1);
+    CHECK_EQ(ctrl.direction, DIRECTION_REVERSE);
+    speed_step_target = SPEED_STEP_REVERSE_STOP;
+    for (int step = 15; step > 0; step--) check_step(5, step, step - 1);
+    speed_step_target = SPEED_STEP_FORWARD_015;
+    for (int step = 0; step < 15; step++) check_step(5, step, step + 1);
+    CHECK_EQ(ctrl.direction, DIRECTION_FORWARD);
 }
 
 static void check_motor(int forward_level, int reverse_level) {
@@ -420,7 +439,8 @@ int main(int argc, char **argv) {
         {"speed_table", speed_table},
         {"ramp_rates", ramp_rates}, {"ramp_disabled", ramp_disabled},
         {"ramp_rate_lowered", ramp_rate_lowered},
-        {"direction_change_without_ramp", direction_change_without_ramp},
+        {"reverse_while_driving_with_ramp", reverse_while_driving_with_ramp},
+        {"start_in_other_direction_with_ramp", start_in_other_direction_with_ramp},
         {"direction_change_resets_once", direction_change_resets_once},
         {"emergency_stop_without_ramp", emergency_stop_without_ramp},
         {"core1_reports_controller", core1_reports_controller},

@@ -206,7 +206,7 @@ The :c:func:`speed_helper` function is responsible for implementing smooth accel
 
 Instead of instantly changing the motor's setpoint to the new target speed step, the :c:func:`speed_helper` function gradually increments or decrements the current setpoint based on the acceleration (CV3) and deceleration (CV4) rates. These CVs determine how many calls to :c:func:`speed_helper` are needed for a single speed step change. For example, if the acceleration rate is set to 5, the :c:func:`speed_helper` must be called 5 times before the setpoint is incremented to the next speed step. This creates a time-based acceleration/deceleration curve.
 
-The function also handles direction changes. If a direction change is detected, it will immediately jump to the new target speed without any delay, ensuring a responsive change in direction.
+The function also handles direction changes. If a direction change is detected, the motor is switched off and accelerates from zero in the new direction with the configured acceleration rate.
 
 
 Back-EMF voltage measurement

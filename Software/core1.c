@@ -74,16 +74,19 @@ void speed_helper(controller_parameter_t * ctrl_par) {
     previous_target = target;
 
     if (direction_changed) {
+        // Always ramp up from zero in the new direction
         ctrl_par->direction = target_direction;
         reset_controller(ctrl_par);
+        speed_table_index = 0;
+        calls_since_last_step = 0;
     }
     else if (new_speed && ctrl_par->mode == BLOCKED_MODE) {
         // Try to start the motor again
         reset_controller(ctrl_par);
     }
 
-    if (emergency_stop || direction_changed || speed_table_index == target_index) {
-        // Emergency stop and change of direction -> jump to the target without delay (index 0 for emergency stop)
+    if (emergency_stop || speed_table_index == target_index) {
+        // Emergency stop -> jump to index 0 without delay
         speed_table_index = target_index;
         calls_since_last_step = 0;
     }
