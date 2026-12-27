@@ -11,6 +11,7 @@ volatile speed_step_t speed_step_target = SPEED_STEP_REVERSE_STOP;
 volatile bool cv_setup_check_done = false;
 volatile bool flash_safe_execute_core_init_done = false;
 volatile bool motor_control_ran = false;
+volatile bool cvs_changed = false;
 error_t error_state = 0;
 
 // Functions in shared.c are accessed by both cores

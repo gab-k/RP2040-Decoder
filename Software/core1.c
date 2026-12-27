@@ -300,17 +300,38 @@ void init_controller(controller_parameter_t *const ctrl_par) {
     ctrl_par->startup.level = 0;
     ctrl_par->startup.failed_starts = 0;
     ctrl_par->startup.base_pwm_arr_i = 0;
-    ctrl_par->startup.k_ff = (float) CV_ARRAY_FLASH[CV_FEED_FORWARD]/255;
     for (int i = 0; i < BASE_PWM_ARR_LEN; ++i) {
         ctrl_par->startup.base_pwm_arr[i] = 0;
     }
 
-    // Measurement variables initialization
+    // PID controller variables
+    ctrl_par->pid.e_prev = 0.0f;
+    ctrl_par->pid.i_prev = 0.0f;
+    ctrl_par->pid.d_prev = 0.0f;
+    ctrl_par->pid.max_output = (float) MAX_LEVEL;
+    // Has to match the timer of the controller, which is only set up once
+    ctrl_par->pid.t = (float) CV_ARRAY_FLASH[CV_PID_SAMPLING_TIME] / 1000;
+
+    load_controller_cvs(ctrl_par);
+
+    LOG(1, "Motor controller initialization done!\n")
+}
+
+void load_controller_cvs(controller_parameter_t *const ctrl_par) {
+    // Motor PWM frequency
+    const uint16_t wrap_counter = get_motor_pwm_max_level() - 1;
+    pwm_set_wrap(pwm_gpio_to_slice_num(MOTOR_FWD_PIN), wrap_counter);
+    pwm_set_wrap(pwm_gpio_to_slice_num(MOTOR_REV_PIN), wrap_counter);
+
+    // Startup controller
+    ctrl_par->startup.k_ff = (float) CV_ARRAY_FLASH[CV_FEED_FORWARD]/255;
+
+    // Measurement variables
     ctrl_par->adc_offset = (float) CV_ARRAY_FLASH[CV_ADC_OFFSET];
     ctrl_par->msr_total_iterations = CV_ARRAY_FLASH[CV_EMF_ITERATIONS];
     ctrl_par->msr_delay_in_us = CV_ARRAY_FLASH[CV_EMF_DELAY];
 
-    // Speed table initialization
+    // Speed table
     // Calculate speed setpoint table according to V_min, V_max and V_mid CVs
     const double v_min = (double) CV_ARRAY_FLASH[CV_V_MIN];
     const double v_mid = (double) CV_ARRAY_FLASH[CV_V_MID] * 16;
@@ -327,20 +348,15 @@ void init_controller(controller_parameter_t *const ctrl_par) {
         ctrl_par->speed_table[i] = (uint16_t) lround(m_2 * (i - 63) + v_mid);
     }
 
-    // PID Controller initialization
+    // PID controller
     ctrl_par->pid.k_i = (float) CV_ARRAY_FLASH[CV_PID_I_FACTOR] / 10;
     ctrl_par->pid.k_d = (float) CV_ARRAY_FLASH[CV_PID_D_FACTOR] / 10000;
     ctrl_par->pid.tau = (float) CV_ARRAY_FLASH[CV_PID_TAU] / 1000;
-    ctrl_par->pid.t = (float) CV_ARRAY_FLASH[CV_PID_SAMPLING_TIME] / 1000;
     ctrl_par->pid.ci_0 = (ctrl_par->pid.k_i * ctrl_par->pid.t) / 2;
     ctrl_par->pid.cd_0 = -(2 * ctrl_par->pid.k_d) / (2 * ctrl_par->pid.tau + ctrl_par->pid.t);
     ctrl_par->pid.cd_1 = (2 * ctrl_par->pid.tau - ctrl_par->pid.t) / (2 * ctrl_par->pid.tau + ctrl_par->pid.t);
     ctrl_par->pid.int_lim_max = 10 * (float) CV_ARRAY_FLASH[CV_PID_INTEGRAL_LIMIT_POS];
     ctrl_par->pid.int_lim_min = -10 * (float) CV_ARRAY_FLASH[CV_PID_INTEGRAL_LIMIT_NEG];
-    ctrl_par->pid.max_output = (float) MAX_LEVEL;
-    ctrl_par->pid.e_prev = 0.0f;
-    ctrl_par->pid.i_prev = 0.0f;
-    ctrl_par->pid.d_prev = 0.0f;
     ctrl_par->pid.k_p_x_1_shift = (float) CV_ARRAY_FLASH[CV_PID_KP_X1_SHIFT] / 255.0f;
     ctrl_par->pid.k_p_x_1 = (float) ctrl_par->speed_table[126] * ctrl_par->pid.k_p_x_1_shift;
     ctrl_par->pid.k_p_x_2 = (float) ctrl_par->speed_table[126] * (1.0f - ctrl_par->pid.k_p_x_1_shift);
@@ -349,8 +365,6 @@ void init_controller(controller_parameter_t *const ctrl_par) {
     ctrl_par->pid.k_p_y_2 = (float) get_16bit_CV(CV_PID_KP_X2) / 100.0f;
     ctrl_par->pid.k_p_m_1 = (ctrl_par->pid.k_p_y_1 - ctrl_par->pid.k_p_y_0) / ctrl_par->pid.k_p_x_1;
     ctrl_par->pid.k_p_m_2 = (ctrl_par->pid.k_p_y_2 - ctrl_par->pid.k_p_y_1) / ctrl_par->pid.k_p_x_2;
-
-    LOG(1, "Motor controller initialization done!\n")
 }
 
 bool controller_timer_callback(__unused struct repeating_timer *t) {
@@ -397,6 +411,10 @@ void core1_entry() {
         // The flags are cleared first, so that a timer which expires during processing isn't missed
         if (controller_flag) {
             controller_flag = false;
+            if (cvs_changed) {
+                cvs_changed = false;
+                load_controller_cvs(ctrl_par);
+            }
             controller_general(ctrl_par);
             motor_control_ran = true;  // Core0 only updates the watchdog when this is set
         }

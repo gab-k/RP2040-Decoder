@@ -104,6 +104,7 @@ static bool save_cv_array(const uint8_t *const cv_array) {
         set_error(FLASH_SAFE_EXECUTE_ERASE_FAILURE);
         return false;
     }
+    cvs_changed = true;
     return true;
 }
 

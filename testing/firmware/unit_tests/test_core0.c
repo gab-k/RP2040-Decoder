@@ -513,8 +513,10 @@ static void pom_write(void) {
     POM_WRITE(3, 42);
     CHECK_EQ(CV(3), 0);
     check_pom(0);
+    CHECK_EQ(cvs_changed, false);
     TIMES(4) POM_WRITE(3, 42);
     CHECK_EQ(CV(3), 42);
+    CHECK_EQ(cvs_changed, true);  // tells core 1 to load the new values
     check_pom(1);  // repeated packets must not wear out the flash
     TIMES(5) POM_WRITE(300, 7);
     TIMES(5) POM_WRITE(1024, 9);

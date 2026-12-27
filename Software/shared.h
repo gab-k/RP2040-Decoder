@@ -430,6 +430,14 @@ extern volatile bool motor_control_ran;
 
 
 /**
+ * @brief Indicates that core 1 has to reload its CVs.
+ *
+ * Set to true by core 0 after each write to flash, set to false by core 1. See load_controller_cvs().
+ */
+extern volatile bool cvs_changed;
+
+
+/**
  * @brief Global variable to hold the current error state.
  *
  * This variable is used to track the error state.

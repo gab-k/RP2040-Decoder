@@ -236,7 +236,16 @@ void controller_pid_mode(controller_parameter_t *const ctrl_par);
 void controller_general(controller_parameter_t * ctrl_par);
 
 /**
- * @brief Initialize controller variables, measurement parameters, and speed table.
+ * @brief Load the motor PWM frequency, measurement parameters, speed table and PID parameters from the CVs.
+ *
+ * Called on startup and after CVs have changed. The state of the controller stays the same, so the motor may be running.
+ *
+ * @param ctrl_par Pointer to the controller parameter structure.
+ */
+void load_controller_cvs(controller_parameter_t * ctrl_par);
+
+/**
+ * @brief Initialize controller variables and load the CVs, see load_controller_cvs().
  *
  * @param ctrl_par Pointer to the controller parameter structure.
  */

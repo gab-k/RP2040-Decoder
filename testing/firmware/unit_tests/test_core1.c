@@ -425,6 +425,91 @@ static void core1_reports_controller(void) {
     CHECK_EQ(stub_watchdog_updates, 0);
 }
 
+// CVs can be changed while the motor is running. The new values must be used, but the controller must not start again.
+static void reload_keeps_motor_running(void) {
+    setup_defaults();
+    stub_adc_value = 30;
+    for (int i = 0; i < 20; i++) controller_general(&ctrl);
+    CHECK_EQ(ctrl.mode, PID_MODE);
+    const controller_parameter_t before = ctrl;
+    CHECK_EQ(before.pid.i_prev != 0, true);
+    const int level_before = stub_pwm_level[MOTOR_FWD_PIN];
+
+    load_controller_cvs(&ctrl);  // nothing has changed
+    CHECK_EQ(memcmp(&before, &ctrl, sizeof(ctrl)), 0);
+
+    cvs[5 - 1]++;       // speed at the highest speed step
+    cvs[9 - 1] = 250;   // 35 kHz
+    cvs[47 - 1]++;      // feed forward
+    cvs[49 - 1]++;      // sampling time, the timer isn't changed
+    cvs[50 - 1] += 10;  // integral factor
+    load_controller_cvs(&ctrl);
+    CHECK_EQ(ctrl.speed_table[126], cvs[5 - 1] * 16);
+    CHECK_EQ(ctrl.startup.k_ff > before.startup.k_ff, true);
+    CHECK_EQ(ctrl.pid.ci_0 != before.pid.ci_0, true);
+    CHECK_EQ(ctrl.pid.t == before.pid.t, true);
+    CHECK_EQ(ctrl.mode, PID_MODE);
+    CHECK_EQ(ctrl.base_level == before.base_level, true);
+    CHECK_EQ(ctrl.pid.i_prev == before.pid.i_prev, true);
+    CHECK_EQ(ctrl.setpoint, before.setpoint);
+    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], level_before);  // the motor stays on
+}
+
+// The PWM level must always match the frequency which is set in the hardware.
+static void check_full_power(int max_level) {
+    adjust_pwm_level(MAX_LEVEL, DIRECTION_FORWARD);
+    CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], max_level);
+    CHECK_EQ(stub_pwm_wrap[pwm_gpio_to_slice_num(MOTOR_FWD_PIN)], max_level - 1);
+    CHECK_EQ(stub_pwm_wrap[pwm_gpio_to_slice_num(MOTOR_REV_PIN)], max_level - 1);
+}
+
+static void reload_pwm_frequency(void) {
+    stub_clock_hz = 48000000;
+    setup_defaults();
+    check_full_power(1920);
+    cvs[9 - 1] = 250;
+    load_controller_cvs(&ctrl);
+    check_full_power(1371);
+    cvs[9 - 1] = 0;
+    load_controller_cvs(&ctrl);
+    check_full_power(4800);
+}
+
+// Core 1 loads the CVs once, before the next run of the controller.
+static void core1_idle_reload(void) {
+    const uint slice = pwm_gpio_to_slice_num(MOTOR_FWD_PIN);
+    static int step;
+    switch (step++) {
+        case 0:
+            cvs[9 - 1] = 250;
+            cvs_changed = true;
+            speed_helper_timer_callback(NULL);
+            break;
+        case 1:
+            CHECK_EQ(stub_pwm_wrap[slice], 1919);
+            controller_timer_callback(NULL);
+            break;
+        case 2:
+            CHECK_EQ(stub_pwm_wrap[slice], 1370);
+            CHECK_EQ(cvs_changed, false);
+            cvs[9 - 1] = 0;  // without the flag nothing is loaded
+            controller_timer_callback(NULL);
+            break;
+        default:
+            CHECK_EQ(stub_pwm_wrap[slice], 1370);
+            longjmp(core1_stopped, 1);
+    }
+}
+
+static void core1_reloads_cvs(void) {
+    stub_clock_hz = 48000000;
+    memcpy(cvs, CV_ARRAY_DEFAULT, sizeof(cvs));
+    setup();
+    cv_setup_check_done = true;
+    stub_idle = core1_idle_reload;
+    if (!setjmp(core1_stopped)) core1_entry();
+}
+
 // The controller timer expires again while the controller is still measuring.
 static int adc_reads;
 static uint16_t adc_with_timer(void) {
@@ -468,6 +553,8 @@ int main(int argc, char **argv) {
         {"direction_change_resets_once", direction_change_resets_once},
         {"emergency_stop_without_ramp", emergency_stop_without_ramp},
         {"core1_reports_controller", core1_reports_controller},
+        {"reload_keeps_motor_running", reload_keeps_motor_running},
+        {"reload_pwm_frequency", reload_pwm_frequency}, {"core1_reloads_cvs", core1_reloads_cvs},
         {"overlapping_timer_is_not_lost", overlapping_timer_is_not_lost},
         {"blocked_motor_is_switched_off", blocked_motor_is_switched_off},
         {"blocked_motor_direction_change", blocked_motor_direction_change}, {"blocked_motor_stop", blocked_motor_stop},
