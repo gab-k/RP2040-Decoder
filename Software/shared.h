@@ -12,6 +12,7 @@
 #include "pico/multicore.h"
 #include "pico/printf.h"
 #include "pico/flash.h"
+#include "hardware/clocks.h"
 #include "hardware/pwm.h"
 #include "hardware/adc.h"
 #include "hardware/flash.h"
@@ -34,12 +35,6 @@
         printf(__VA_ARGS__); \
     } \
 }
-
-/**
- * @def _125M
- * @brief Constant value representing 125 million (125 x 10^6).
- */
-#define _125M 125000000
 
 /**
  * @enum error_t
@@ -470,7 +465,9 @@ uint32_t get_32bit_CV (uint16_t CV_start_index);
 uint16_t get_16bit_CV (uint16_t CV_start_index);
 
 /**
- * @brief Motor PWM level for a duty cycle of 100%, calculated from the PWM frequency in CV_9.
+ * @brief Motor PWM level for a duty cycle of 100%, calculated from the system clock and the PWM frequency in CV_9.
+ *
+ * The motor controller uses levels from 0 to MAX_LEVEL instead, see adjust_pwm_level().
  *
  * @return PWM level, equal to the number of counter steps in one PWM cycle.
  */

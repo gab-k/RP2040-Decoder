@@ -34,7 +34,7 @@ uint16_t get_16bit_CV (uint16_t CV_start_index){
 
 uint16_t get_motor_pwm_max_level() {
     const uint32_t frequency = CV_ARRAY_FLASH[CV_MOTOR_PWM_FREQUENCY] * 100 + 10000;    // in Hz
-    return _125M / frequency;
+    return clock_get_hz(clk_sys) / frequency;
 }
 
 direction_t get_direction_of_speed_step(speed_step_t speed_step){

@@ -110,15 +110,16 @@ void speed_helper(controller_parameter_t * ctrl_par) {
 
 // Helper function to adjust pwm level/duty cycle.
 void adjust_pwm_level(const uint16_t level, const direction_t direction) {
+    const uint16_t pwm_level = (uint32_t) level * get_motor_pwm_max_level() / MAX_LEVEL;
     if (direction == DIRECTION_FORWARD) {
         // Forward
         pwm_set_gpio_level(MOTOR_REV_PIN, 0);
-        pwm_set_gpio_level(MOTOR_FWD_PIN, level);
+        pwm_set_gpio_level(MOTOR_FWD_PIN, pwm_level);
     }
     else if (direction == DIRECTION_REVERSE){
         // Reverse
         pwm_set_gpio_level(MOTOR_FWD_PIN, 0);
-        pwm_set_gpio_level(MOTOR_REV_PIN, level);
+        pwm_set_gpio_level(MOTOR_REV_PIN, pwm_level);
     }
 }
 
@@ -167,9 +168,8 @@ void controller_startup_mode(controller_parameter_t *const ctrl_par) {
     }
 
     if (!motor_is_moving) {
-        const uint16_t max_level = get_motor_pwm_max_level();
-        ctrl_par->startup.level += max_level / 250;
-        if (ctrl_par->startup.level > max_level) {
+        ctrl_par->startup.level += MAX_LEVEL / 250;
+        if (ctrl_par->startup.level > MAX_LEVEL) {
             ctrl_par->startup.failed_starts++;
             if (ctrl_par->startup.failed_starts >= MAX_FAILED_STARTS) {
                 // The motor is probably blocked, switch it off before it overheats
@@ -337,7 +337,7 @@ void init_controller(controller_parameter_t *const ctrl_par) {
     ctrl_par->pid.cd_1 = (2 * ctrl_par->pid.tau - ctrl_par->pid.t) / (2 * ctrl_par->pid.tau + ctrl_par->pid.t);
     ctrl_par->pid.int_lim_max = 10 * (float) CV_ARRAY_FLASH[CV_PID_INTEGRAL_LIMIT_POS];
     ctrl_par->pid.int_lim_min = -10 * (float) CV_ARRAY_FLASH[CV_PID_INTEGRAL_LIMIT_NEG];
-    ctrl_par->pid.max_output = (float) get_motor_pwm_max_level();
+    ctrl_par->pid.max_output = (float) MAX_LEVEL;
     ctrl_par->pid.e_prev = 0.0f;
     ctrl_par->pid.i_prev = 0.0f;
     ctrl_par->pid.d_prev = 0.0f;

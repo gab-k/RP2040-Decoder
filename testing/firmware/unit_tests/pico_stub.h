@@ -35,6 +35,7 @@ static uint16_t stub_pwm_wrap[8];
 static uint8_t stub_pwm_divider[8];
 static int stub_gpio_function[32];
 static uint16_t stub_adc_value;
+static uint32_t stub_clock_hz = 125000000;
 static unsigned stub_pwm_pulses[32];    // times a nonzero level was set
 static uint64_t stub_time_us;
 static uint8_t *stub_flash_sector;      // CV sector, flash writes panic when unset
@@ -51,6 +52,8 @@ static inline uint16_t adc_fifo_get_blocking(void) { return stub_adc ? stub_adc(
 static inline absolute_time_t get_absolute_time(void) { return stub_time_us; }
 static inline int64_t absolute_time_diff_us(absolute_time_t a, absolute_time_t b) { return (int64_t)(b - a); }
 static inline uint32_t to_ms_since_boot(absolute_time_t t) { return (uint32_t)(t / 1000); }
+enum { clk_sys = 5 };
+static inline uint32_t clock_get_hz(uint clock) { return clock == clk_sys ? stub_clock_hz : 0; }
 static inline uint get_core_num(void) { return 0; }
 static inline uint32_t save_and_disable_interrupts(void) { return 0; }
 static inline void restore_interrupts(uint32_t status) { (void)status; }

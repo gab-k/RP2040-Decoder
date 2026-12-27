@@ -290,6 +290,9 @@ static void motor_pwm_max_level(void) {
     CHECK_EQ(get_motor_pwm_max_level(), 12500);
     CV_ARRAY_DEFAULT[9 - 1] = 255;
     CHECK_EQ(get_motor_pwm_max_level(), 3521);
+    CV_ARRAY_DEFAULT[9 - 1] = 150;
+    stub_clock_hz = 24000000;
+    CHECK_EQ(get_motor_pwm_max_level(), 960);
 }
 
 static void function_long_address(void) {

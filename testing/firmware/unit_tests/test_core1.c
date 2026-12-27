@@ -8,7 +8,6 @@
 static uint8_t cvs[1024];
 const uint8_t *CV_ARRAY_FLASH = cvs;
 static controller_parameter_t ctrl;
-static const uint16_t MAX_LEVEL = 5000;  // 125 MHz / 25 kHz
 
 static void setup(void) {
     cvs[8] = 150;  // 25 kHz motor PWM
@@ -65,6 +64,26 @@ static void motor_starts_moving(void) {
     CHECK_EQ(ctrl.startup.base_pwm_arr[0], applied_level);
     CHECK_EQ((int) ctrl.base_level, applied_level * cvs[47 - 1] / 255);
     CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN] >= (int) (ctrl.base_level + get_feed_fwd(&ctrl)), true);
+}
+
+// The same measurements must lead to the same duty cycle, no matter what the clock and the PWM frequency are.
+static void independent_of_clock(void) {
+    static const struct { uint32_t clock_hz; uint8_t cv_9; int pwm_max_level; } configs[] = {
+        {125000000, 150, 5000}, {125000000, 0, 12500}, {48000000, 150, 1920}, {24000000, 150, 960}, {12000000, 150, 480}};
+    static int expected[150];
+    for (size_t c = 0; c < sizeof(configs) / sizeof(configs[0]); c++) {
+        setup_defaults();
+        cvs[9 - 1] = configs[c].cv_9;
+        stub_clock_hz = configs[c].clock_hz;
+        for (int i = 0; i < 150; i++) {
+            stub_adc_value = i < 100 ? 10 : 30 + i;  // standing still, then moving
+            controller_general(&ctrl);
+            if (c == 0) expected[i] = stub_pwm_level[MOTOR_FWD_PIN];
+            CHECK_EQ(stub_pwm_level[MOTOR_FWD_PIN], expected[i] * configs[c].pwm_max_level / 5000);
+        }
+        CHECK_EQ(ctrl.mode, PID_MODE);
+        CHECK_EQ(expected[99], 100 * 5000 / 250);
+    }
 }
 
 // The feed forward value follows the setpoint. Together with the base level it reaches the maximum at the highest speed step.
@@ -434,6 +453,7 @@ int main(int argc, char **argv) {
         {"full_history", full_history}, {"zero_entry_in_history", zero_entry_in_history},
         {"first_start_ramps_from_zero", first_start_ramps_from_zero},
         {"motor_starts_moving", motor_starts_moving}, {"motor_already_moving", motor_already_moving},
+        {"independent_of_clock", independent_of_clock},
         {"feed_forward_line", feed_forward_line}, {"feed_forward_is_applied", feed_forward_is_applied},
         {"emf_average", emf_average}, {"emf_delay_begins_after_pwm_period", emf_delay_begins_after_pwm_period},
         {"speed_table", speed_table},

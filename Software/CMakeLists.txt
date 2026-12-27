@@ -111,6 +111,7 @@ target_link_libraries(  RP2040-Decoder
                         pico_stdlib
                         pico_multicore
                         pico_flash
+                        hardware_clocks
                         hardware_pwm
                         hardware_adc
                         hardware_flash

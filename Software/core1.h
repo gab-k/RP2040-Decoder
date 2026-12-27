@@ -18,6 +18,14 @@
 #define BASE_PWM_ARR_LEN 16
 
 /**
+ * @def MAX_LEVEL
+ * @brief Level of the motor controller for a duty cycle of 100%
+ *
+ * It doesn't depend on the system clock or the PWM frequency, so that the controller settings don't either.
+ */
+#define MAX_LEVEL 5000
+
+/**
  * @def MAX_FAILED_STARTS
  * @brief The motor is switched off after this many start attempts without movement
  */
@@ -155,7 +163,9 @@ void speed_helper(controller_parameter_t * ctrl_par);
 /**
  * @brief Function to adjust the PWM level/duty cycle.
  *
- * @param level The new PWM level.
+ * Converts the level of the controller to the level of the PWM hardware.
+ *
+ * @param level The new level, 0 to MAX_LEVEL.
  * @param direction The direction of the motor.
  */
 void adjust_pwm_level(uint16_t level, direction_t direction);
