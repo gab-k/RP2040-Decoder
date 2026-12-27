@@ -114,11 +114,11 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv413save_cv_arrayPK7uint8_t"><code class="docutils literal notranslate"><span class="pre">save_cv_array()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv413verify_cv_bit8uint16_tb7uint8_t"><code class="docutils literal notranslate"><span class="pre">verify_cv_bit()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv414verify_cv_byte8uint16_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">verify_cv_byte()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv413write_cv_byte8uint16_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">write_cv_byte()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv412save_cv_byte8uint16_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">save_cv_byte()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412write_cv_bit8uint16_tb7uint8_t"><code class="docutils literal notranslate"><span class="pre">write_cv_bit()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv419write_short_address7uint8_t"><code class="docutils literal notranslate"><span class="pre">write_short_address()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv418save_short_address7uint8_t"><code class="docutils literal notranslate"><span class="pre">save_short_address()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv425reset_cv_array_to_defaultv"><code class="docutils literal notranslate"><span class="pre">reset_cv_array_to_default()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv416write_cv_handler8uint16_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">write_cv_handler()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv413write_cv_byte8uint16_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">write_cv_byte()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415update_watchdogv"><code class="docutils literal notranslate"><span class="pre">update_watchdog()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422execute_cv_instructionPK12dcc_packet_t6size_t"><code class="docutils literal notranslate"><span class="pre">execute_cv_instruction()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412program_modePK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">program_mode()</span></code></a></li>
@@ -968,12 +968,12 @@
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv413verify_cv_bit8uint16_tb7uint8_t">
-<span id="_CPPv313verify_cv_bit8uint16_tb7uint8_t"></span><span id="_CPPv213verify_cv_bit8uint16_tb7uint8_t"></span><span id="verify_cv_bit__uint16_t.b.uint8_t"></span><span class="target" id="core0_8h_1a668b88604d70e608d50bf010ca720775"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">verify_cv_bit</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_address</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bit_val</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bit_pos</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv413verify_cv_bit8uint16_tb7uint8_t" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv313verify_cv_bit8uint16_tb7uint8_t"></span><span id="_CPPv213verify_cv_bit8uint16_tb7uint8_t"></span><span id="verify_cv_bit__uint16_t.b.uint8_t"></span><span class="target" id="core0_8h_1a0c5014a6766b4e961596b4d1469328c9"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">verify_cv_bit</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_index</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bit_val</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bit_pos</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv413verify_cv_bit8uint16_tb7uint8_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Function for verifying a single bit of a CV. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>cv_address</strong> – CV Address </p></li>
+<li><p><strong>cv_index</strong> – Index of the CV, which is the CV number minus 1 </p></li>
 <li><p><strong>bit_val</strong> – Value of bit to be verified </p></li>
 <li><p><strong>bit_pos</strong> – Position of bit to be verified </p></li>
 </ul>
@@ -986,13 +986,13 @@
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv414verify_cv_byte8uint16_t7uint8_t">
-<span id="_CPPv314verify_cv_byte8uint16_t7uint8_t"></span><span id="_CPPv214verify_cv_byte8uint16_t7uint8_t"></span><span id="verify_cv_byte__uint16_t.uint8_t"></span><span class="target" id="core0_8h_1a7f1c1e5e90b3aa9c04233adbb0d6c5ea"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">verify_cv_byte</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_address</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv414verify_cv_byte8uint16_t7uint8_t" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv314verify_cv_byte8uint16_t7uint8_t"></span><span id="_CPPv214verify_cv_byte8uint16_t7uint8_t"></span><span id="verify_cv_byte__uint16_t.uint8_t"></span><span class="target" id="core0_8h_1a767d311a3b37808a8af73fd2b6d5adee"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">verify_cv_byte</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_index</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv414verify_cv_byte8uint16_t7uint8_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Function for verifying a CV byte. </p>
-<p>This function verifies the byte of a Configuration Variable (CV) at the specified address.</p>
+<p>This function verifies the byte of a Configuration Variable (CV).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>cv_address</strong> – The address of the CV to be verified. </p></li>
+<li><p><strong>cv_index</strong> – Index of the CV, which is the CV number minus 1 </p></li>
 <li><p><strong>cv_data</strong> – The byte value to be verified against the CV. </p></li>
 </ul>
 </dd>
@@ -1003,32 +1003,31 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv413write_cv_byte8uint16_t7uint8_t">
-<span id="_CPPv313write_cv_byte8uint16_t7uint8_t"></span><span id="_CPPv213write_cv_byte8uint16_t7uint8_t"></span><span id="write_cv_byte__uint16_t.uint8_t"></span><span class="target" id="core0_8h_1a53aaf70f9f8dfdff7692a31c2eb42525"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">write_cv_byte</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_address</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv413write_cv_byte8uint16_t7uint8_t" title="Link to this definition"></a><br /></dt>
-<dd><p>Writes a byte to a Configuration Variable (CV). </p>
-<p>This function writes a byte of data to a specified CV address.</p>
+<dt class="sig sig-object cpp" id="_CPPv412save_cv_byte8uint16_t7uint8_t">
+<span id="_CPPv312save_cv_byte8uint16_t7uint8_t"></span><span id="_CPPv212save_cv_byte8uint16_t7uint8_t"></span><span id="save_cv_byte__uint16_t.uint8_t"></span><span class="target" id="core0_8h_1aca935aa88221b00335b7c9fb762d6c95"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">save_cv_byte</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_index</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv412save_cv_byte8uint16_t7uint8_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Saves the value of a CV to flash without checking it, see <a class="reference internal" href="#core0_8h_1aa6130655b7c1186ceafd0b4d5baf187d"><span class="std std-ref">write_cv_byte()</span></a>. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>cv_address</strong> – The address of the CV to write to. </p></li>
-<li><p><strong>cv_data</strong> – The data byte to write to the CV. </p></li>
+<li><p><strong>cv_index</strong> – Index of the CV, which is the CV number minus 1 </p></li>
+<li><p><strong>cv_data</strong> – New value of the CV </p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>true when the CV was written </p>
+<dd class="field-even"><p>true when the CV was saved </p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv412write_cv_bit8uint16_tb7uint8_t">
-<span id="_CPPv312write_cv_bit8uint16_tb7uint8_t"></span><span id="_CPPv212write_cv_bit8uint16_tb7uint8_t"></span><span id="write_cv_bit__uint16_t.b.uint8_t"></span><span class="target" id="core0_8h_1a341683cfd28f753c03dcb43c941154a5"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">write_cv_bit</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_address</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bit_val</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bit_pos</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv412write_cv_bit8uint16_tb7uint8_t" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv312write_cv_bit8uint16_tb7uint8_t"></span><span id="_CPPv212write_cv_bit8uint16_tb7uint8_t"></span><span id="write_cv_bit__uint16_t.b.uint8_t"></span><span class="target" id="core0_8h_1ac42a72876e5dd05a2884d4da47910791"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">write_cv_bit</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_index</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bit_val</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bit_pos</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv412write_cv_bit8uint16_tb7uint8_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Writes a single bit of a CV, the other bits stay the same. </p>
-<p>The same rules as for writing the whole byte apply, see <a class="reference internal" href="#core0_8h_1aff4231dbbcf6b5ca42ff7eb6f8d03eed"><span class="std std-ref">write_cv_handler()</span></a>. CV_7 and CV_8 are ignored, because ADC offset adjustment and factory reset shall only be triggered by writing the whole byte.</p>
+<p>The same rules as for writing the whole byte apply, see <a class="reference internal" href="#core0_8h_1aa6130655b7c1186ceafd0b4d5baf187d"><span class="std std-ref">write_cv_byte()</span></a>. CV_7 and CV_8 are ignored, because ADC offset adjustment and factory reset shall only be triggered by writing the whole byte.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>cv_address</strong> – CV Address </p></li>
+<li><p><strong>cv_index</strong> – Index of the CV, which is the CV number minus 1 </p></li>
 <li><p><strong>bit_val</strong> – New value of the bit </p></li>
 <li><p><strong>bit_pos</strong> – Position of the bit </p></li>
 </ul>
@@ -1040,16 +1039,16 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv419write_short_address7uint8_t">
-<span id="_CPPv319write_short_address7uint8_t"></span><span id="_CPPv219write_short_address7uint8_t"></span><span id="write_short_address__uint8_t"></span><span class="target" id="core0_8h_1aab360fbbb8396de9fe9d757c1346a8a6"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">write_short_address</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">address</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv419write_short_address7uint8_t" title="Link to this definition"></a><br /></dt>
-<dd><p>Writes the short address (CV_1) and switches from the long to the short address. </p>
+<dt class="sig sig-object cpp" id="_CPPv418save_short_address7uint8_t">
+<span id="_CPPv318save_short_address7uint8_t"></span><span id="_CPPv218save_short_address7uint8_t"></span><span id="save_short_address__uint8_t"></span><span class="target" id="core0_8h_1a57a5aa5c7578ee6d98c9d47d6356a6b5"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">save_short_address</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">address</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv418save_short_address7uint8_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Saves the short address (CV_1) to flash without checking it and switches from the long to the short address. </p>
 <p>NMRA S-9.2.3 requires that writing CV_1 also clears bit 5 of CV_29 and the consist address (CV_19).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>address</strong> – New short address </p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>true when the CVs were written </p>
+<dd class="field-even"><p>true when the CVs were saved </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1061,8 +1060,8 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv416write_cv_handler8uint16_t7uint8_t">
-<span id="_CPPv316write_cv_handler8uint16_t7uint8_t"></span><span id="_CPPv216write_cv_handler8uint16_t7uint8_t"></span><span id="write_cv_handler__uint16_t.uint8_t"></span><span class="target" id="core0_8h_1aff4231dbbcf6b5ca42ff7eb6f8d03eed"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">write_cv_handler</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_index</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv416write_cv_handler8uint16_t7uint8_t" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv413write_cv_byte8uint16_t7uint8_t">
+<span id="_CPPv313write_cv_byte8uint16_t7uint8_t"></span><span id="_CPPv213write_cv_byte8uint16_t7uint8_t"></span><span id="write_cv_byte__uint16_t.uint8_t"></span><span class="target" id="core0_8h_1aa6130655b7c1186ceafd0b4d5baf187d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">write_cv_byte</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_index</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv413write_cv_byte8uint16_t7uint8_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Writes a CV if the value is allowed, and handles CVs with special functions. </p>
 <p>Invalid values and writes to read only CVs are ignored. CV_7 = 7 triggers the ADC offset adjustment and CV_8 = 8 resets all CVs to default.</p>
 <dl class="field-list simple">
@@ -1089,7 +1088,7 @@
 <dt class="sig sig-object cpp" id="_CPPv422execute_cv_instructionPK12dcc_packet_t6size_t">
 <span id="_CPPv322execute_cv_instructionPK12dcc_packet_t6size_t"></span><span id="_CPPv222execute_cv_instructionPK12dcc_packet_t6size_t"></span><span id="execute_cv_instruction__dcc_packet_tCP.s"></span><span class="target" id="core0_8h_1af3dc0c838b9d9d777d7886f56511cb8b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">execute_cv_instruction</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">instruction_start</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv422execute_cv_instructionPK12dcc_packet_t6size_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Executes a CV instruction: write byte, verify byte, write bit or verify bit. </p>
-<p>See <a class="reference internal" href="#core0_8h_1aff4231dbbcf6b5ca42ff7eb6f8d03eed"><span class="std std-ref">write_cv_handler()</span></a>, <a class="reference internal" href="#core0_8h_1a7f1c1e5e90b3aa9c04233adbb0d6c5ea"><span class="std std-ref">verify_cv_byte()</span></a>, <a class="reference internal" href="#core0_8h_1a341683cfd28f753c03dcb43c941154a5"><span class="std std-ref">write_cv_bit()</span></a> and <a class="reference internal" href="#core0_8h_1a668b88604d70e608d50bf010ca720775"><span class="std std-ref">verify_cv_bit()</span></a>.</p>
+<p>See <a class="reference internal" href="#core0_8h_1aa6130655b7c1186ceafd0b4d5baf187d"><span class="std std-ref">write_cv_byte()</span></a>, <a class="reference internal" href="#core0_8h_1a767d311a3b37808a8af73fd2b6d5adee"><span class="std std-ref">verify_cv_byte()</span></a>, <a class="reference internal" href="#core0_8h_1ac42a72876e5dd05a2884d4da47910791"><span class="std std-ref">write_cv_bit()</span></a> and <a class="reference internal" href="#core0_8h_1a0c5014a6766b4e961596b4d1469328c9"><span class="std std-ref">verify_cv_bit()</span></a>.</p>
 <p>The instruction is 3 bytes long: instruction type and CV address (bits 8-9), CV address (bits 0-7), data.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
