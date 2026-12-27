@@ -157,3 +157,6 @@ static inline void watchdog_update(void) {
 // Runs whenever a core has nothing to do, lets a test act as the other core or as an interrupt.
 static void (*stub_idle)(void);
 static inline void tight_loop_contents(void) { if (stub_idle) stub_idle(); }
+static inline void __wfe(void) { if (stub_idle) stub_idle(); }
+static int stub_wake_ups;
+static inline void __sev(void) { stub_wake_ups++; }

@@ -355,11 +355,13 @@ void init_controller(controller_parameter_t *const ctrl_par) {
 
 bool controller_timer_callback(__unused struct repeating_timer *t) {
     controller_flag = true;
+    __sev();    // The timer interrupt runs on core0, wake up core1
     return true;
 }
 
 bool speed_helper_timer_callback(__unused struct repeating_timer *t) {
     speed_helper_flag = true;
+    __sev();
     return true;
 }
 
@@ -403,7 +405,8 @@ void core1_entry() {
             speed_helper(ctrl_par);
         }
         else {
-            tight_loop_contents();
+            // Sleep until a timer sets one of the flags. If that happened since the checks above, this returns immediately.
+            __wfe();
         }
     }
 }

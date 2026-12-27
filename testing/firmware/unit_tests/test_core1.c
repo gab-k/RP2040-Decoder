@@ -400,11 +400,15 @@ static void core1_idle(void) {
     static int step;
     switch (step++) {
         case 0: CHECK_EQ(motor_control_ran, false); break;
-        case 1: speed_helper_timer_callback(NULL); break;
+        case 1:
+            speed_helper_timer_callback(NULL);
+            CHECK_EQ(stub_wake_ups, 1);  // otherwise core 1 would keep sleeping
+            break;
         case 2:
             CHECK_EQ(speed_helper_flag, false);
             CHECK_EQ(motor_control_ran, false);  // the speed helper alone doesn't control the motor
             controller_timer_callback(NULL);
+            CHECK_EQ(stub_wake_ups, 2);
             break;
         default:
             CHECK_EQ(controller_flag, false);

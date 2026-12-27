@@ -874,5 +874,7 @@ int main() {
         }
         check_packet_timeout();
         update_watchdog();
+        // Sleep until the next interrupt (DCC signal or timer). If one occurred during this loop, this returns immediately.
+        __wfe();
     }
 }
