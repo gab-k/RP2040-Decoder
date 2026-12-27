@@ -185,46 +185,41 @@ static void acknowledge() {
     pwm_set_gpio_level(MOTOR_REV_PIN, 0);
 }
 
-static void verify_cv_bit(uint16_t const cv_address, const bool bit_val, uint8_t const bit_pos) {
-    // Check for matching bit, when found call acknowledge()
+static bool verify_cv_bit(uint16_t const cv_address, const bool bit_val, uint8_t const bit_pos) {
     const uint8_t mask = 0b00000001;
-    const bool res = ((CV_ARRAY_FLASH[cv_address] >> bit_pos) & mask) == bit_val;
-    if (res) {
-        acknowledge();
-    }
+    return ((CV_ARRAY_FLASH[cv_address] >> bit_pos) & mask) == bit_val;
 }
 
-static void write_cv_bit(uint16_t const cv_address, const bool bit_val, uint8_t const bit_pos) {
+static bool write_cv_bit(uint16_t const cv_address, const bool bit_val, uint8_t const bit_pos) {
     // Writing CV_7 or CV_8 triggers special functions, this shall only be possible by writing the whole byte
-    if (cv_address == CV_VERSION || cv_address == CV_MANUFACTURER) return;
+    if (cv_address == CV_VERSION || cv_address == CV_MANUFACTURER) return false;
 
     uint8_t cv_data = CV_ARRAY_FLASH[cv_address];
     if (bit_val) cv_data |= 1 << bit_pos;
     else cv_data &= ~(1 << bit_pos);
-    write_cv_handler(cv_address, cv_data);
+    return write_cv_handler(cv_address, cv_data);
 }
 
-static void verify_cv_byte(uint16_t const cv_address, uint8_t const cv_data) {
-    // Check for matching byte, when found call acknowledge()
-    if (CV_ARRAY_FLASH[cv_address] == cv_data) acknowledge();
+static bool verify_cv_byte(uint16_t const cv_address, uint8_t const cv_data) {
+    return CV_ARRAY_FLASH[cv_address] == cv_data;
 }
 
-static void write_cv_byte(uint16_t cv_address, uint8_t cv_data) {
+static bool write_cv_byte(uint16_t cv_address, uint8_t cv_data) {
     // Write the specified CV byte to flash
     uint8_t CV_ARRAY_TEMP[CV_ARRAY_SIZE];
     memcpy(CV_ARRAY_TEMP, CV_ARRAY_FLASH, sizeof(CV_ARRAY_TEMP));
     CV_ARRAY_TEMP[cv_address] = cv_data;
-    if (save_cv_array(CV_ARRAY_TEMP)) acknowledge();
+    return save_cv_array(CV_ARRAY_TEMP);
 }
 
-static void write_short_address(uint8_t const address) {
+static bool write_short_address(uint8_t const address) {
     // All three CVs are changed in a single flash write
     uint8_t CV_ARRAY_TEMP[CV_ARRAY_SIZE];
     memcpy(CV_ARRAY_TEMP, CV_ARRAY_FLASH, sizeof(CV_ARRAY_TEMP));
     CV_ARRAY_TEMP[CV_PRIMARY_ADDRESS] = address;
     CV_ARRAY_TEMP[CV_CONFIGURATION] &= ~LONG_ADDRESS_ENABLED_MASK;
     CV_ARRAY_TEMP[CV_CONSIST_ADDRESS] = 0;
-    if (save_cv_array(CV_ARRAY_TEMP)) acknowledge();
+    return save_cv_array(CV_ARRAY_TEMP);
 }
 
 static void reset_cv_array_to_default(){
@@ -232,7 +227,7 @@ static void reset_cv_array_to_default(){
     save_cv_array(CV_ARRAY_DEFAULT);
 }
 
-static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
+static bool write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
     // There are some exceptions to writing CVs - e.g. writing to a read only CV is not valid - this gets handled here
     switch (cv_index) {
         case CV_PRIMARY_ADDRESS: //CV_1
@@ -240,10 +235,7 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
             if (cv_data == 0 || cv_data > SHORT_ADDRESS_MAX) {
                 break;
             }
-            else {
-                write_short_address(cv_data);
-            }
-            break;
+            return write_short_address(cv_data);
         case CV_VERSION: //CV_7
             // Read only (CV_7 - Version no.)
             // ADC offset Adjustment is triggered when setting CV_7 = 7
@@ -267,14 +259,12 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
                 (CV_ARRAY_FLASH[CV_LONG_ADDRESS_LOW] == 0 && cv_data == LONG_ADDRESS_FIRST_BYTE_MIN)) {
                 break;
             }
-            write_cv_byte(cv_index, cv_data);
-            break;
+            return write_cv_byte(cv_index, cv_data);
         case CV_LONG_ADDRESS_LOW: // CV_18
             if(CV_ARRAY_FLASH[CV_LONG_ADDRESS_HIGH] == LONG_ADDRESS_FIRST_BYTE_MIN && cv_data == 0){
                 break;
             }
-            write_cv_byte(cv_index, cv_data);
-            break;
+            return write_cv_byte(cv_index, cv_data);
         case CV_INDEX_HIGH: // CV_31 & CV_32 Index isn't implemented and shall not be set
             break;
         case CV_INDEX_LOW: // CV_31 & CV_32 Index isn't implemented and shall not be set
@@ -285,57 +275,51 @@ static void write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
         case CV_EMF_ITERATIONS: // CV_61
         case CV_SPEED_HELPER_DELAY: // CV_175
             // Value = 0 is not allowed, the motor controller can't work with it
-            if (cv_data != 0) write_cv_byte(cv_index, cv_data);
-            break;
+            if (cv_data == 0) break;
+            return write_cv_byte(cv_index, cv_data);
         case CV_PID_KP_X1_SHIFT: // CV_60
             // Value = 255 is not allowed, there would be no speed range left for the second part of the k_p curve
-            if (cv_data != 255) write_cv_byte(cv_index, cv_data);
-            break;
+            if (cv_data == 255) break;
+            return write_cv_byte(cv_index, cv_data);
         default: // Regular CV write is carried out
-            write_cv_byte(cv_index, cv_data);
+            return write_cv_byte(cv_index, cv_data);
+    }
+    return false;
+}
+
+static bool execute_cv_instruction(const dcc_packet_t *const packet, size_t const instruction_start) {
+    const uint8_t command_byte = packet->data[instruction_start];
+    const uint8_t instruction_type = command_byte & 0b00001100;
+    const uint16_t cv_address_ms_bits = command_byte & 0b00000011;
+    const uint16_t cv_address = packet->data[instruction_start + 1] + (cv_address_ms_bits << 8);
+    const uint8_t cv_data = packet->data[instruction_start + 2];
+    // Only used by the bit instructions, cv_data = 111F-DBBB (F: write or verify, D: bit value, BBB: bit position)
+    const bool bit_write = cv_data & 0b00010000;
+    const bool bit_val = cv_data & 0b00001000;
+    const uint8_t bit_pos = cv_data & 0b00000111;
+
+    switch (instruction_type) {
+        case CV_VERIFY_BYTE:
+            return verify_cv_byte(cv_address, cv_data);
+        case CV_WRITE_BYTE:
+            return write_cv_handler(cv_address, cv_data);
+        case CV_BIT_MANIPULATION:
+            if (bit_write) return write_cv_bit(cv_address, bit_val, bit_pos);
+            return verify_cv_bit(cv_address, bit_val, bit_pos);
+        default:
+            return false;
     }
 }
 
-static void program_mode(size_t const number_of_bytes, const uint8_t *const byte_array) {
+static void program_mode(const dcc_packet_t *const packet) {
     // Only direct mode is supported, its packets are always 4 bytes long. Address-only, register and paged mode
     // packets are 3 bytes long and have a different meaning.
-    if (number_of_bytes != DIRECT_MODE_PACKET_LENGTH) {
+    if (packet->length != DIRECT_MODE_PACKET_LENGTH) {
         return;
     }
-    //First check for valid programming command ("address" 112-127)
-    if (byte_array[0] >= SERVICE_MODE_ADDRESS_MIN && byte_array[0] <= SERVICE_MODE_ADDRESS_MAX) {
-        const uint8_t instruction_type_mask = 0b00001100;
-        const uint8_t instruction_type = instruction_type_mask & byte_array[0];
-        const uint8_t cv_address_ms_bits_mask = 0b00000011;
-        const uint16_t cv_address_ms_bits = cv_address_ms_bits_mask & byte_array[0];
-        const uint16_t cv_address = byte_array[1] + (cv_address_ms_bits << 8);
-        const uint8_t cv_data = byte_array[2];
-        // Only used by the bit instructions
-        const uint8_t bit_pos = cv_data & 0b00000111;
-        const bool bit_val = cv_data & 0b00001000;
-        const bool bit_write = cv_data & 0b00010000;
-
-        if (instruction_type == CV_BIT_MANIPULATION && !bit_write) {
-            // Verify CV bit instruction, cv_data = 1110-DBBB (D: bit value, BBB: bit position)
-            verify_cv_bit(cv_address, bit_val, bit_pos);
-        }
-
-        else if (instruction_type == CV_BIT_MANIPULATION && bit_write) {
-            // Write CV bit instruction, cv_data = 1111-DBBB (D: bit value, BBB: bit position)
-            write_cv_bit(cv_address, bit_val, bit_pos);
-        }
-
-        else if (instruction_type == CV_VERIFY_BYTE) {
-            // Verify CV byte instruction
-            verify_cv_byte(cv_address, cv_data);
-        }
-
-        else if (instruction_type == CV_WRITE_BYTE) {
-            // Write CV byte instruction
-            write_cv_handler(cv_address, cv_data);
-        }
-        busy_wait_ms(5);
-    }
+    // There is no address in service mode, the instruction starts with the first byte
+    if (execute_cv_instruction(packet, 0)) acknowledge();
+    busy_wait_ms(5);
 }
 
 static void set_outputs(uint32_t const functions_to_set_bitmask) {
@@ -617,7 +601,7 @@ static bool service_mode_evaluation(const dcc_packet_t *const packet) {
     else if (!executed) {
         // Execute once, as soon as two identical packets were received in a row
         executed = true;
-        program_mode(packet->length, packet->data);
+        program_mode(packet);
     }
     // Take the time after execution, no packets are received while writing to flash
     last_packet_time = get_absolute_time();

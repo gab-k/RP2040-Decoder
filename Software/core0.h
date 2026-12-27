@@ -272,8 +272,9 @@ static bool save_cv_array(const uint8_t *cv_array);
  * \param cv_address CV Address
  * \param bit_val Value of bit to be verified
  * \param bit_pos Position of bit to be verified
+ * \return true when the bit has this value
  */
-static void verify_cv_bit(uint16_t cv_address, bool bit_val, uint8_t bit_pos);
+static bool verify_cv_bit(uint16_t cv_address, bool bit_val, uint8_t bit_pos);
 
 /*!
  * \brief Function for verifying a CV byte
@@ -282,8 +283,9 @@ static void verify_cv_bit(uint16_t cv_address, bool bit_val, uint8_t bit_pos);
  * 
  * \param cv_address The address of the CV to be verified.
  * \param cv_data The byte value to be verified against the CV.
+ * \return true when the CV has this value
  */
-static void verify_cv_byte(uint16_t cv_address, uint8_t cv_data);
+static bool verify_cv_byte(uint16_t cv_address, uint8_t cv_data);
 
 /*!
  * \brief Writes a byte to a Configuration Variable (CV).
@@ -292,8 +294,9 @@ static void verify_cv_byte(uint16_t cv_address, uint8_t cv_data);
  *
  * \param cv_address The address of the CV to write to.
  * \param cv_data The data byte to write to the CV.
+ * \return true when the CV was written
  */
-static void write_cv_byte(uint16_t cv_address, uint8_t cv_data);
+static bool write_cv_byte(uint16_t cv_address, uint8_t cv_data);
 
 /*!
  * \brief Writes a single bit of a CV, the other bits stay the same.
@@ -304,8 +307,9 @@ static void write_cv_byte(uint16_t cv_address, uint8_t cv_data);
  * \param cv_address CV Address
  * \param bit_val New value of the bit
  * \param bit_pos Position of the bit
+ * \return true when the CV was written
  */
-static void write_cv_bit(uint16_t cv_address, bool bit_val, uint8_t bit_pos);
+static bool write_cv_bit(uint16_t cv_address, bool bit_val, uint8_t bit_pos);
 
 /*!
  * \brief Writes the short address (CV_1) and switches from the long to the short address.
@@ -313,8 +317,9 @@ static void write_cv_bit(uint16_t cv_address, bool bit_val, uint8_t bit_pos);
  * NMRA S-9.2.3 requires that writing CV_1 also clears bit 5 of CV_29 and the consist address (CV_19).
  *
  * \param address New short address
+ * \return true when the CVs were written
  */
-static void write_short_address(uint8_t address);
+static bool write_short_address(uint8_t address);
 
 /*!
  * \brief This function sets all the CV values stored in flash back to their default settings (CV_ARRAY_DEFAULT).
@@ -329,8 +334,9 @@ static void reset_cv_array_to_default();
  *
  * \param cv_index Index of the CV, which is the CV number minus 1
  * \param cv_data The data byte to write to the CV
+ * \return true when the CV was written, false for ADC offset adjustment and reset
  */
-static void write_cv_handler(uint16_t cv_index, uint8_t cv_data);
+static bool write_cv_handler(uint16_t cv_index, uint8_t cv_data);
 
 /*!
  * \brief Updates the watchdog if the motor controller on core1 has run since the last update.
@@ -340,20 +346,33 @@ static void write_cv_handler(uint16_t cv_index, uint8_t cv_data);
 static void update_watchdog();
 
 /*!
+ * \brief Executes a CV instruction: write byte, verify byte, write bit or verify bit.
+ *
+ * See write_cv_handler(), verify_cv_byte(), write_cv_bit() and verify_cv_bit().
+ *
+ * The instruction is 3 bytes long: instruction type and CV address (bits 8-9), CV address (bits 0-7), data.
+ *
+ * \param packet The packet which contains the instruction
+ * \param instruction_start Index of the first instruction byte in the packet
+ * \return true when the instruction shall be acknowledged
+ */
+static bool execute_cv_instruction(const dcc_packet_t *packet, size_t instruction_start);
+
+/*!
  * \brief CV Programming mode function
  * 
  * This function is used to enter programming mode in order to write CV values to persistent flash memory or verify/read bits/bytes from flash memory.
  * 
  * Procedure:
- * 1. Checks for a valid programming command.
- * 2. Evaluates the type of programming instruction (Write byte / Verify byte / Write bit / Verify bit) and runs the corresponding function. See write_cv_handler(), verify_cv_byte(), write_cv_bit() and verify_cv_bit().
+ * 1. Ignores packets which don't belong to direct mode.
+ * 2. Executes the instruction, see execute_cv_instruction().
+ * 3. Sends the acknowledgment pulse when the instruction was successful.
  *
- * @param number_of_bytes The number of bytes in the array.
- * @param byte_array A pointer to the byte array.
- * 
+ * @param packet A service mode packet, see service_mode_evaluation().
+ *
  * @note Refer to NMRA Standard 9.2.3 ("Service Mode Programming") or RCN-216 for more details.
  */
-static void program_mode(size_t number_of_bytes, const uint8_t *const byte_array);
+static void program_mode(const dcc_packet_t *packet);
 
 /*!
  * \brief Set outputs according to function mapping in CV257 to CV512
