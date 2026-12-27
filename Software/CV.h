@@ -1,7 +1,10 @@
 #pragma once
+#include <assert.h>
 #include "pico/stdlib.h"
+#include "hardware/flash.h"
 
 #define CV_ARRAY_SIZE 1024
+static_assert(CV_ARRAY_SIZE % FLASH_PAGE_SIZE == 0, "Flash can only be programmed in whole pages");
 // All CVs are 8-bit numbers or bytes ranging from (0 - 255)dec = (0b00000000 - 0b11111111)bin = (0x00 - 0xFF)hex
 // IMPORTANT NOTE : CV_1 @ array_index = 0; CV_2 @ array_index = 1; CV_3 @ array_index = 2; ...; 
 // This effectively means: array_index = cv_index - 1

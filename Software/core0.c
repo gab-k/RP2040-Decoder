@@ -78,36 +78,12 @@ static void trigger_hardfault(void) {
     __asm volatile("UDF #0"); // Undefined instruction
 }
 
-static void call_flash_range_erase(void *param) {
-    // This function will be called when it's safe to call flash_range_erase
-    // Always erases one sector, see FLASH_SECTOR_SIZE
+static void call_flash_replace_cv_array(void *cv_array) {
+    // This function will be called when it's safe to erase and program the flash
     // Flash can only be erased in sectors, which effectively sets all bits to 1
-    // Flash can than be programmed by setting bits to 0
-    // Extract the parameters
-    uint32_t offset = ((uintptr_t*)param)[0];
-    uint32_t byte_count = ((uintptr_t*)param)[1];
-    // Check for offset alignment (Must be aligned to a 4096-byte flash sector) 
-    // Check byte count (Must be a multiple of 4096 bytes (one sector))
-    if ((offset % FLASH_SECTOR_SIZE != 0) || (byte_count % FLASH_SECTOR_SIZE !=0)) {
-        set_error(FLASH_SAFE_EXECUTE_PROGRAM_FAILURE);
-        return;
-    }
-    flash_range_erase(offset, byte_count);
-}
-
-static void call_flash_range_program(void *param) {
-    // This function will be called when it's safe to call flash_range_program
-    // Extract the parameters
-    uint32_t offset = ((uintptr_t*)param)[0];
-    uint32_t byte_count = ((uintptr_t*)param)[1];
-    const uint8_t *data = (const uint8_t *)((uintptr_t*)param)[2];
-    // Check for offset alignment (Must be aligned to a 256-byte flash page)
-    // Check byte count (Must be a multiple of 256 bytes (one page))
-    if ((offset % FLASH_PAGE_SIZE != 0) || (byte_count % FLASH_PAGE_SIZE != 0)) {
-        set_error(FLASH_SAFE_EXECUTE_PROGRAM_FAILURE);
-        return;
-    }
-    flash_range_program(offset, data, byte_count);
+    // Flash can then be programmed by setting bits to 0
+    flash_range_erase(FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE);
+    flash_range_program(FLASH_TARGET_OFFSET, cv_array, CV_ARRAY_SIZE);
 }
 
 static void call_flash_do_cmd(void *param) {
@@ -122,17 +98,10 @@ static void call_flash_do_cmd(void *param) {
 }
 
 static bool save_cv_array(const uint8_t *const cv_array) {
-    // Flash has to be erased before it can be written
-    uintptr_t params_erase[] = {FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE};
-    int ret_val = flash_safe_execute(call_flash_range_erase, params_erase, FLASH_TIMEOUT_IN_MS);
+    // Erase and program in a single call, core1 must not run in between because all CVs would read as 255
+    const int ret_val = flash_safe_execute(call_flash_replace_cv_array, (void *) cv_array, FLASH_TIMEOUT_IN_MS);
     if (ret_val != PICO_OK){
         set_error(FLASH_SAFE_EXECUTE_ERASE_FAILURE);
-        return false;
-    }
-    uintptr_t params_program[] = {FLASH_TARGET_OFFSET, CV_ARRAY_SIZE, (uintptr_t)cv_array};
-    ret_val = flash_safe_execute(call_flash_range_program, params_program, FLASH_TIMEOUT_IN_MS);
-    if (ret_val != PICO_OK){
-        set_error(FLASH_SAFE_EXECUTE_PROGRAM_FAILURE);
         return false;
     }
     return true;

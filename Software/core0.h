@@ -200,27 +200,11 @@ static size_t next_ring_buffer_idx(size_t idx);
 static bool get_next_packet(dcc_packet_t *packet);
 
 /*!
- * \brief Function for erasing a sector of flash memory.
+ * \brief Erases the flash sector with the CVs and programs the new values, see save_cv_array().
  *
- * This function erases a specified range of flash memory sectors.
- *
- * \param param Pointer to parameters.
- *              - First parameter: Offset into flash, in bytes. Must be aligned to a 4096-byte flash sector.
- *              - Second parameter: Number of bytes to be erased. Must be a multiple of 4096 bytes (one sector).
+ * \param cv_array New values of all CVs (CV_ARRAY_SIZE bytes), a void pointer because flash_safe_execute() requires it
  */
-static void call_flash_range_erase(void *param);
-
-/*!
- * \brief Function for programming a range of flash memory
- *
- * This function programs a specified range of flash memory with the provided data.
- *
- * \param param Pointer to parameters
- *              - First parameter: The Flash address of the first byte to be programmed. Must be aligned to a 256-byte flash page.
- *              - Second parameter: The number of bytes to program. Must be a multiple of 256 bytes (one page).
- *              - Third parameter: Pointer to the data to program into flash.
- */
-static void call_flash_range_program(void *param);
+static void call_flash_replace_cv_array(void *cv_array);
 
 /*!
  * \brief Function for executing a flash command via QSPI

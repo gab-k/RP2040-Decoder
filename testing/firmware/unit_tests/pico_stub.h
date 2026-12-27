@@ -121,10 +121,12 @@ static inline void flash_do_cmd(const uint8_t *tx, uint8_t *rx, size_t count) {
     (void)tx; (void)rx; (void)count;
     panic("unexpected flash command");
 }
+static bool stub_flash_erased;             // erased, but not programmed yet
 static inline void flash_range_erase(uint32_t offset, size_t count) {
     if (!stub_flash_sector || offset != FLASH_TARGET_OFFSET || count != FLASH_SECTOR_SIZE)
         panic("unexpected flash erase");
     memset(stub_flash_sector, 0xFF, count);
+    stub_flash_erased = true;
     stub_time_us += 45000;
 }
 static inline void flash_range_program(uint32_t offset, const uint8_t *data, size_t count) {
@@ -132,10 +134,12 @@ static inline void flash_range_program(uint32_t offset, const uint8_t *data, siz
         panic("unexpected flash program");
     for (size_t i = 0; i < count; i++) stub_flash_sector[i] &= data[i];
     stub_flash_writes++;
+    stub_flash_erased = false;
 }
 static inline int flash_safe_execute(void (*function)(void *), void *data, uint32_t timeout) {
     (void)timeout;
     function(data);
+    if (stub_flash_erased) panic("core1 continues while the CVs are erased");
     return PICO_OK;
 }
 static inline bool flash_safe_execute_core_init(void) { return true; }
