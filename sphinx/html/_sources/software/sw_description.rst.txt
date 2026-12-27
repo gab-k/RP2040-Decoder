@@ -76,5 +76,6 @@ Only a few instructions are currently implemented; only 128 speed step instructi
 - ``0011-1111`` - (128 Speed Step Control) - 2 Byte length
 - ``10XX-XXXX`` - (Function Group Instruction) (F0 - F12)
 - ``110X-XXXX`` - Expansion Instruction  (F13 - F31)
+- ``1110-GGVV`` - CV Access Instruction, long form (writing bytes and bits), see :ref:`pom`
 
 All DCC instructions can be found in Section 9.2, 9.2.1, and 9.2.1.1 of the `NMRA Communications Standard <https://www.nmra.org/index-nmra-standards-and-recommended-practices>`_.

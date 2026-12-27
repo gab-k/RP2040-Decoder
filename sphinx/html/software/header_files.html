@@ -105,8 +105,7 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv420next_ring_buffer_idx6size_t"><code class="docutils literal notranslate"><span class="pre">next_ring_buffer_idx()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415get_next_packetP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">get_next_packet()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv422call_flash_range_erasePv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_erase()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv424call_flash_range_programPv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_program()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv427call_flash_replace_cv_arrayPv"><code class="docutils literal notranslate"><span class="pre">call_flash_replace_cv_array()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417call_flash_do_cmdPv"><code class="docutils literal notranslate"><span class="pre">call_flash_do_cmd()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419measure_adc_average4uint8uint32_t"><code class="docutils literal notranslate"><span class="pre">measure_adc_average()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv421adc_offset_adjustment8uint32_t"><code class="docutils literal notranslate"><span class="pre">adc_offset_adjustment()</span></code></a></li>
@@ -120,17 +119,20 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv425reset_cv_array_to_defaultv"><code class="docutils literal notranslate"><span class="pre">reset_cv_array_to_default()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv413write_cv_byte8uint16_t7uint8_t"><code class="docutils literal notranslate"><span class="pre">write_cv_byte()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415update_watchdogv"><code class="docutils literal notranslate"><span class="pre">update_watchdog()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv412get_cv_indexPK12dcc_packet_t6size_t"><code class="docutils literal notranslate"><span class="pre">get_cv_index()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422execute_cv_instructionPK12dcc_packet_t6size_t"><code class="docutils literal notranslate"><span class="pre">execute_cv_instruction()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv417identical_packetsPK12dcc_packet_tPK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">identical_packets()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv421program_on_main_trackPK12dcc_packet_t6size_t"><code class="docutils literal notranslate"><span class="pre">program_on_main_track()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv412program_modePK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">program_mode()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv411set_outputs8uint32_t"><code class="docutils literal notranslate"><span class="pre">set_outputs()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv423update_active_functions8uint32_t7uint8_tb"><code class="docutils literal notranslate"><span class="pre">update_active_functions()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv415error_detection6size_tPK7uint8_t"><code class="docutils literal notranslate"><span class="pre">error_detection()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv415is_long_addressA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">is_long_address()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv418address_evaluationA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">address_evaluation()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv422instruction_evaluation6size_tA_K7uint8_t"><code class="docutils literal notranslate"><span class="pre">instruction_evaluation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv415error_detectionPK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">error_detection()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv415is_long_addressPK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">is_long_address()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv418address_evaluationPK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">address_evaluation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv422instruction_evaluationPK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">instruction_evaluation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv414emergency_stopv"><code class="docutils literal notranslate"><span class="pre">emergency_stop()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv420check_packet_timeoutv"><code class="docutils literal notranslate"><span class="pre">check_packet_timeout()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv419reset_message_check6size_tPCK7uint8_t"><code class="docutils literal notranslate"><span class="pre">reset_message_check()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv419reset_message_checkPK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">reset_message_check()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv411receive_bitbP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">receive_bit()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv423service_mode_evaluationPK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">service_mode_evaluation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415evaluate_packetP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">evaluate_packet()</span></code></a></li>
@@ -727,7 +729,7 @@
 <dl class="cpp enum">
 <dt class="sig sig-object cpp" id="_CPPv4Ut1_1">
 <span id="_CPPv3Ut1_1"></span><span class="target" id="core0_8h_1adf764cbdea00d65edcd07bb9953ad2b7"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">[anonymous]</span></span></span><a class="headerlink" href="#_CPPv4Ut1_1" title="Link to this definition"></a><br /></dt>
-<dd><p>Direct mode instruction types, bits 2 and 3 of the first byte (NMRA S-9.2.3 Section E). </p>
+<dd><p>CV instruction types, bits 2 and 3 of the first byte. They are the same on the programming track (NMRA S-9.2.3 Section E) and on the main track (NMRA S-9.2.1 Section 2.3.7.3). </p>
 <p><em>Values:</em></p>
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv4NUt1_114CV_VERIFY_BYTEE">
@@ -872,34 +874,12 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv422call_flash_range_erasePv">
-<span id="_CPPv322call_flash_range_erasePv"></span><span id="_CPPv222call_flash_range_erasePv"></span><span id="call_flash_range_erase__voidP"></span><span class="target" id="core0_8h_1ae546abb093bc8f85168f0291614157ed"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">call_flash_range_erase</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">param</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv422call_flash_range_erasePv" title="Link to this definition"></a><br /></dt>
-<dd><p>Function for erasing a sector of flash memory. </p>
-<p>This function erases a specified range of flash memory sectors.</p>
+<dt class="sig sig-object cpp" id="_CPPv427call_flash_replace_cv_arrayPv">
+<span id="_CPPv327call_flash_replace_cv_arrayPv"></span><span id="_CPPv227call_flash_replace_cv_arrayPv"></span><span id="call_flash_replace_cv_array__voidP"></span><span class="target" id="core0_8h_1a08f04275fb840e5c14d3183e1e2c07fa"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">call_flash_replace_cv_array</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">cv_array</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv427call_flash_replace_cv_arrayPv" title="Link to this definition"></a><br /></dt>
+<dd><p>Erases the flash sector with the CVs and programs the new values, see <a class="reference internal" href="#core0_8h_1af06b15b08e61d41696651b3769a16a12"><span class="std std-ref">save_cv_array()</span></a>. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>param</strong> – Pointer to parameters.<ul class="simple">
-<li><p>First parameter: Offset into flash, in bytes. Must be aligned to a 4096-byte flash sector.</p></li>
-<li><p>Second parameter: Number of bytes to be erased. Must be a multiple of 4096 bytes (one sector). </p></li>
-</ul>
-</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv424call_flash_range_programPv">
-<span id="_CPPv324call_flash_range_programPv"></span><span id="_CPPv224call_flash_range_programPv"></span><span id="call_flash_range_program__voidP"></span><span class="target" id="core0_8h_1a44bb344972e0b325a2de58c9510aa44a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">call_flash_range_program</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">param</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv424call_flash_range_programPv" title="Link to this definition"></a><br /></dt>
-<dd><p>Function for programming a range of flash memory. </p>
-<p>This function programs a specified range of flash memory with the provided data.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>param</strong> – Pointer to parameters<ul class="simple">
-<li><p>First parameter: The Flash address of the first byte to be programmed. Must be aligned to a 256-byte flash page.</p></li>
-<li><p>Second parameter: The number of bytes to program. Must be a multiple of 256 bytes (one page).</p></li>
-<li><p>Third parameter: Pointer to the data to program into flash. </p></li>
-</ul>
-</p>
+<dd class="field-odd"><p><strong>cv_array</strong> – New values of all CVs (CV_ARRAY_SIZE bytes), a void pointer because flash_safe_execute() requires it </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1005,7 +985,7 @@
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv412save_cv_byte8uint16_t7uint8_t">
 <span id="_CPPv312save_cv_byte8uint16_t7uint8_t"></span><span id="_CPPv212save_cv_byte8uint16_t7uint8_t"></span><span id="save_cv_byte__uint16_t.uint8_t"></span><span class="target" id="core0_8h_1aca935aa88221b00335b7c9fb762d6c95"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">save_cv_byte</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_index</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">cv_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv412save_cv_byte8uint16_t7uint8_t" title="Link to this definition"></a><br /></dt>
-<dd><p>Saves the value of a CV to flash without checking it, see <a class="reference internal" href="#core0_8h_1aa6130655b7c1186ceafd0b4d5baf187d"><span class="std std-ref">write_cv_byte()</span></a>. </p>
+<dd><p>Saves the value of a CV to flash without checking it, see <a class="reference internal" href="#core0_8h_1aa6130655b7c1186ceafd0b4d5baf187d"><span class="std std-ref">write_cv_byte()</span></a>. Nothing is written when the CV already has this value. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1014,7 +994,7 @@
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>true when the CV was saved </p>
+<dd class="field-even"><p>true when the CV has the new value </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1085,6 +1065,20 @@
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv412get_cv_indexPK12dcc_packet_t6size_t">
+<span id="_CPPv312get_cv_indexPK12dcc_packet_t6size_t"></span><span id="_CPPv212get_cv_indexPK12dcc_packet_t6size_t"></span><span id="get_cv_index__dcc_packet_tCP.s"></span><span class="target" id="core0_8h_1a2b3beda16cbec899dd23a2ceb46a7688"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">get_cv_index</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">instruction_start</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv412get_cv_indexPK12dcc_packet_t6size_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Returns the CV index (CV number minus 1) of a CV instruction. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>packet</strong> – The packet which contains the instruction </p></li>
+<li><p><strong>instruction_start</strong> – Index of the first instruction byte in the packet </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv422execute_cv_instructionPK12dcc_packet_t6size_t">
 <span id="_CPPv322execute_cv_instructionPK12dcc_packet_t6size_t"></span><span id="_CPPv222execute_cv_instructionPK12dcc_packet_t6size_t"></span><span id="execute_cv_instruction__dcc_packet_tCP.s"></span><span class="target" id="core0_8h_1af3dc0c838b9d9d777d7886f56511cb8b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">execute_cv_instruction</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">instruction_start</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv422execute_cv_instructionPK12dcc_packet_t6size_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Executes a CV instruction: write byte, verify byte, write bit or verify bit. </p>
@@ -1099,6 +1093,32 @@
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>true when the instruction shall be acknowledged </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv417identical_packetsPK12dcc_packet_tPK12dcc_packet_t">
+<span id="_CPPv317identical_packetsPK12dcc_packet_tPK12dcc_packet_t"></span><span id="_CPPv217identical_packetsPK12dcc_packet_tPK12dcc_packet_t"></span><span id="identical_packets__dcc_packet_tCP.dcc_packet_tCP"></span><span class="target" id="core0_8h_1a65a2c04d000275edf56d3912596680f0"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">identical_packets</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">a</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">b</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv417identical_packetsPK12dcc_packet_tPK12dcc_packet_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Returns true when both packets have the same length and content. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv421program_on_main_trackPK12dcc_packet_t6size_t">
+<span id="_CPPv321program_on_main_trackPK12dcc_packet_t6size_t"></span><span id="_CPPv221program_on_main_trackPK12dcc_packet_t6size_t"></span><span id="program_on_main_track__dcc_packet_tCP.s"></span><span class="target" id="core0_8h_1ad816551f30afc5a53c2c2c80be187262"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">program_on_main_track</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">instruction_start</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv421program_on_main_trackPK12dcc_packet_t6size_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Writes CVs on the main track (POM), as soon as the same instruction was received twice. </p>
+<p>Other packets may arrive in between. According to the standard, packets for the same decoder cancel the instruction, but DCC-EX sends the speed between the identical packets.</p>
+<p>The CVs for the address, CV_7 (ADC offset adjustment) and CV_8 (reset) can only be written on the programming track.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Refer to NMRA S-9.2.1 Section 2.3.7.3 for more details.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>packet</strong> – A packet with a CV access instruction for this decoder </p></li>
+<li><p><strong>instruction_start</strong> – Index of the first instruction byte in the packet </p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
@@ -1154,16 +1174,13 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv415error_detection6size_tPK7uint8_t">
-<span id="_CPPv315error_detection6size_tPK7uint8_t"></span><span id="_CPPv215error_detection6size_tPK7uint8_t"></span><span id="error_detection__s.uint8_tCP"></span><span class="target" id="core0_8h_1a250fae9983d3f4917911cc1507dae2f2"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">error_detection</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">number_of_bytes</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">byte_array</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415error_detection6size_tPK7uint8_t" title="Link to this definition"></a><br /></dt>
-<dd><p>Detect errors in the byte array using exor of all bytes. </p>
+<dt class="sig sig-object cpp" id="_CPPv415error_detectionPK12dcc_packet_t">
+<span id="_CPPv315error_detectionPK12dcc_packet_t"></span><span id="_CPPv215error_detectionPK12dcc_packet_t"></span><span id="error_detection__dcc_packet_tCP"></span><span class="target" id="core0_8h_1a07a0d08a946c49dfcac177b8b53190d9"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">error_detection</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415error_detectionPK12dcc_packet_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Detect errors in the packet using exor of all bytes. </p>
 <p>Exor of all bytes is expected to be “0b00000000”.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>number_of_bytes</strong> – Number of bytes in the array. </p></li>
-<li><p><strong>byte_array</strong> – Pointer to the byte array. </p></li>
-</ul>
+<dd class="field-odd"><p><strong>packet</strong> – The received DCC packet. </p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>true if no error is detected, false otherwise. </p>
@@ -1172,12 +1189,12 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv415is_long_addressA_K7uint8_t">
-<span id="_CPPv315is_long_addressA_K7uint8_t"></span><span id="_CPPv215is_long_addressA_K7uint8_t"></span><span id="is_long_address__uint8_tCA"></span><span class="target" id="core0_8h_1a55fd89b0abc113982dd366941c75af2f"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">is_long_address</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">byte_array</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415is_long_addressA_K7uint8_t" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv415is_long_addressPK12dcc_packet_t">
+<span id="_CPPv315is_long_addressPK12dcc_packet_t"></span><span id="_CPPv215is_long_addressPK12dcc_packet_t"></span><span id="is_long_address__dcc_packet_tCP"></span><span class="target" id="core0_8h_1a4d1be965ecf5fad9999dcec7c80575f2"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">is_long_address</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415is_long_addressPK12dcc_packet_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Check if the address is a long address. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>byte_array</strong> – Pointer to the byte array. </p>
+<dd class="field-odd"><p><strong>packet</strong> – The received DCC packet. </p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>true if it is a long address, false otherwise. </p>
@@ -1186,12 +1203,12 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv418address_evaluationA_K7uint8_t">
-<span id="_CPPv318address_evaluationA_K7uint8_t"></span><span id="_CPPv218address_evaluationA_K7uint8_t"></span><span id="address_evaluation__uint8_tCA"></span><span class="target" id="core0_8h_1a4270cc5e4d5574f7deeb77ec62052c0d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">address_evaluation</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">byte_array</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv418address_evaluationA_K7uint8_t" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv418address_evaluationPK12dcc_packet_t">
+<span id="_CPPv318address_evaluationPK12dcc_packet_t"></span><span id="_CPPv218address_evaluationPK12dcc_packet_t"></span><span id="address_evaluation__dcc_packet_tCP"></span><span class="target" id="core0_8h_1a1fba25510351ac358d3413be2b55e1b7"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">address_evaluation</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv418address_evaluationPK12dcc_packet_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Evaluate the address of the message. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>byte_array</strong> – Pointer to the byte array. </p>
+<dd class="field-odd"><p><strong>packet</strong> – The received DCC packet. </p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>true if the address is correct, false otherwise. </p>
@@ -1200,15 +1217,12 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv422instruction_evaluation6size_tA_K7uint8_t">
-<span id="_CPPv322instruction_evaluation6size_tA_K7uint8_t"></span><span id="_CPPv222instruction_evaluation6size_tA_K7uint8_t"></span><span id="instruction_evaluation__s.uint8_tCA"></span><span class="target" id="core0_8h_1aff01248e58468c4b37b964dd496627dd"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">instruction_evaluation</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">number_of_bytes</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">byte_array</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv422instruction_evaluation6size_tA_K7uint8_t" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv422instruction_evaluationPK12dcc_packet_t">
+<span id="_CPPv322instruction_evaluationPK12dcc_packet_t"></span><span id="_CPPv222instruction_evaluationPK12dcc_packet_t"></span><span id="instruction_evaluation__dcc_packet_tCP"></span><span class="target" id="core0_8h_1a4e84e3c3c531b70fa7cad42b1f645e45"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">instruction_evaluation</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv422instruction_evaluationPK12dcc_packet_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Evaluate the instruction of the message. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>number_of_bytes</strong> – Number of bytes in the array. </p></li>
-<li><p><strong>byte_array</strong> – Pointer to the byte array. </p></li>
-</ul>
+<dd class="field-odd"><p><strong>packet</strong> – The received DCC packet. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1227,12 +1241,15 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv419reset_message_check6size_tPCK7uint8_t">
-<span id="_CPPv319reset_message_check6size_tPCK7uint8_t"></span><span id="_CPPv219reset_message_check6size_tPCK7uint8_t"></span><span id="reset_message_check__s.uint8_tCPC"></span><span class="target" id="core0_8h_1af84a01bea24547770f9d3cb583d476ec"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reset_message_check</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">number_of_bytes</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">byte_array</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv419reset_message_check6size_tPCK7uint8_t" title="Link to this definition"></a><br /></dt>
+<dt class="sig sig-object cpp" id="_CPPv419reset_message_checkPK12dcc_packet_t">
+<span id="_CPPv319reset_message_checkPK12dcc_packet_t"></span><span id="_CPPv219reset_message_checkPK12dcc_packet_t"></span><span id="reset_message_check__dcc_packet_tCP"></span><span class="target" id="core0_8h_1a45aa9bb2a526c4adffdedd7a148d7c14"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reset_message_check</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv419reset_message_checkPK12dcc_packet_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Check for reset message - When reset message is found, stop the motor and disable all functions. </p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>true if the packet is a reset message. </p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>packet</strong> – The received DCC packet. </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>true if the packet is a reset message. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1241,7 +1258,7 @@
 <dt class="sig sig-object cpp" id="_CPPv411receive_bitbP12dcc_packet_t">
 <span id="_CPPv311receive_bitbP12dcc_packet_t"></span><span id="_CPPv211receive_bitbP12dcc_packet_t"></span><span id="receive_bit__b.dcc_packet_tP"></span><span class="target" id="core0_8h_1a5f2011b7dcb28cb99810580f63132196"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">receive_bit</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bit</span></span>, <a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv411receive_bitbP12dcc_packet_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Puts a DCC packet together, gets called for every received bit. </p>
-<p>Waits for a preamble (at least DCC_PREAMBLE_MIN_BITS 1 bits followed by a 0 bit), then collects the bytes in transmission order until the packet end bit. The error detection byte isn’t checked here, see <a class="reference internal" href="#core0_8h_1a250fae9983d3f4917911cc1507dae2f2"><span class="std std-ref">error_detection()</span></a>.</p>
+<p>Waits for a preamble (at least DCC_PREAMBLE_MIN_BITS 1 bits followed by a 0 bit), then collects the bytes in transmission order until the packet end bit. The error detection byte isn’t checked here, see <a class="reference internal" href="#core0_8h_1a07a0d08a946c49dfcac177b8b53190d9"><span class="std std-ref">error_detection()</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

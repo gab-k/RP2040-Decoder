@@ -53,6 +53,7 @@
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Configuration Variables (CV)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#reset-all-cvs">Reset all CVs</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#invalid-values">Invalid values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#programming-on-the-main-track-pom">Programming on the main track (POM)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#speed-step-configuration">Speed step configuration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#cv-list">CV List</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#cv-1-basic-address"><span class="math notranslate nohighlight">\(CV_{1}\)</span> - Basic address</a></li>
@@ -127,6 +128,18 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">CV_5</span></code>, <code class="docutils literal notranslate"><span class="pre">CV_48</span></code>, <code class="docutils literal notranslate"><span class="pre">CV_49</span></code>, <code class="docutils literal notranslate"><span class="pre">CV_61</span></code> and <code class="docutils literal notranslate"><span class="pre">CV_175</span></code> must not be <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">CV_60</span></code> must not be <code class="docutils literal notranslate"><span class="pre">255</span></code>.</p></li>
 </ul>
+</section>
+<section id="programming-on-the-main-track-pom">
+<span id="pom"></span><h2>Programming on the main track (POM)<a class="headerlink" href="#programming-on-the-main-track-pom" title="Link to this heading"></a></h2>
+<p>CVs can also be written on the main track, even while the locomotive is running. Reading CVs isn’t possible and writing isn’t acknowledged. The following CVs can only be written on the programming track:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CV_1</span></code>, <code class="docutils literal notranslate"><span class="pre">CV_17</span></code>, <code class="docutils literal notranslate"><span class="pre">CV_18</span></code> and <code class="docutils literal notranslate"><span class="pre">CV_29</span></code>, because the locomotive could keep running without listening to its address anymore.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CV_7</span></code> (ADC offset adjustment) and <code class="docutils literal notranslate"><span class="pre">CV_8</span></code> (reset to default).</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Many CVs, for example the speed table and the motor controller settings, are only read when the decoder starts. They are saved right away, but take effect after power cycling the decoder. Acceleration (<code class="docutils literal notranslate"><span class="pre">CV_3</span></code>) and deceleration (<code class="docutils literal notranslate"><span class="pre">CV_4</span></code>) take effect immediately.</p>
+</div>
 </section>
 <section id="speed-step-configuration">
 <h2>Speed step configuration<a class="headerlink" href="#speed-step-configuration" title="Link to this heading"></a></h2>

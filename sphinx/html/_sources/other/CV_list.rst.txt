@@ -21,6 +21,20 @@ The decoder ignores and does not acknowledge a write if the motor controller can
 * ``CV_5``, ``CV_48``, ``CV_49``, ``CV_61`` and ``CV_175`` must not be ``0``.
 * ``CV_60`` must not be ``255``.
 
+.. _pom:
+
+Programming on the main track (POM)
+-----------------------------------
+
+CVs can also be written on the main track, even while the locomotive is running. Reading CVs isn't possible and writing isn't acknowledged. The following CVs can only be written on the programming track:
+
+* ``CV_1``, ``CV_17``, ``CV_18`` and ``CV_29``, because the locomotive could keep running without listening to its address anymore.
+* ``CV_7`` (ADC offset adjustment) and ``CV_8`` (reset to default).
+
+.. note::
+
+   Many CVs, for example the speed table and the motor controller settings, are only read when the decoder starts. They are saved right away, but take effect after power cycling the decoder. Acceleration (``CV_3``) and deceleration (``CV_4``) take effect immediately.
+
 Speed step configuration
 ------------------------
 
