@@ -10,41 +10,20 @@
 #include "CV.h"
 
 /**
- * @def MESSAGE_3_BYTES
- * @brief Comparison bitmask for detecting 3 byte long DCC messages/packets
+ * @def DCC_PREAMBLE_MIN_BITS
+ * @brief A packet starts after at least this many 1 bits (NMRA S-9.2).
  */
-#define MESSAGE_3_BYTES 0b11111111110000000000000000000000000001
+#define DCC_PREAMBLE_MIN_BITS 10
 /**
- * @def MESSAGE_MASK_3_BYTES
- * @brief Bitmask for detecting 3 byte long DCC messages/packets, input_bit_buffer is bitwise ANDed with the mask
+ * @def DCC_PACKET_MIN_BYTES
+ * @brief Length of the shortest DCC packet including the error detection byte, shorter ones are ignored.
  */
-#define MESSAGE_MASK_3_BYTES 0b11111111111000000001000000001000000001
+#define DCC_PACKET_MIN_BYTES 3
 /**
- * @def MESSAGE_4_BYTES
- * @brief Comparison bitmask for detecting 4 byte long DCC messages/packets
+ * @def DCC_PACKET_MAX_BYTES
+ * @brief Length of the longest DCC packet including the error detection byte (NMRA S-9.2.1), longer ones are ignored.
  */
-#define MESSAGE_4_BYTES 0b11111111110000000000000000000000000000000000001
-/**
- * @def MESSAGE_MASK_4_BYTES
- * @brief Bitmask for detecting 4 byte long DCC messages/packets, input_bit_buffer is bitwise ANDed with the mask
- */
-#define MESSAGE_MASK_4_BYTES 0b11111111111000000001000000001000000001000000001
-/**
- * @def MESSAGE_5_BYTES
- * @brief Comparison bitmask for detecting 5 byte long DCC messages/packets
- */
-#define MESSAGE_5_BYTES 0b11111111110000000000000000000000000000000000000000000001
-/**
- * @def MESSAGE_MASK_5_BYTES
- * @brief Bitmask for detecting 5 byte long DCC messages/packets, input_bit_buffer is bitwise ANDed with the mask
- */
-#define MESSAGE_MASK_5_BYTES 0b11111111111000000001000000001000000001000000001000000001
-
-/**
- * @def INVALID_PACKET
- * @brief Return value of detect_dcc_packet() when the packet is invalid, meaning no packet was detected
- */
-#define INVALID_PACKET 0
+#define DCC_PACKET_MAX_BYTES 6
 
 /**
  * @def RING_BUFFER_PACKETS
@@ -52,11 +31,6 @@
  *        When more packets arrive, the oldest ones are dropped.
  */
 #define RING_BUFFER_PACKETS 8
-/**
- * @def RING_BUFFER_BYTES
- * @brief Secoond dimension of dcc ring buffer array - meaning each packet can have a maximum size of RING_BUFFER_BYTES
- */
-#define RING_BUFFER_BYTES 5
 
 /**
  * @def FLASH_CMD_READ_JEDEC_ID
@@ -186,7 +160,7 @@ const uint32_t clr_bit_arr[7] = {
  */
 typedef struct dcc_packet_t {
         /*! Bytes in transmission order: data[0] is the (first) address byte, data[length - 1] is the error detection byte. */
-        uint8_t data[RING_BUFFER_BYTES];
+        uint8_t data[DCC_PACKET_MAX_BYTES];
         /*! The length of the DCC packet data. */
         size_t length;
 }dcc_packet_t;
@@ -458,22 +432,25 @@ static void check_packet_timeout();
 static bool reset_message_check(size_t number_of_bytes, const uint8_t *const byte_array);
 
 /**
- * @brief Checks whether input_bit_buffer contains a complete DCC packet, including the preamble.
- *
- * @return Length of the packet in bytes, INVALID_PACKET when there is none.
+ * @brief States of receive_bit(), in the order of a DCC packet.
  */
-static size_t detect_dcc_packet();
+typedef enum receiver_state_t {
+        WAIT_FOR_PREAMBLE,      // At least DCC_PREAMBLE_MIN_BITS 1 bits followed by a 0 bit
+        RECEIVE_BYTE,           // 8 data bits
+        RECEIVE_BYTE_END,       // The bit after each byte: 0 = another byte follows, 1 = end of the packet
+} receiver_state_t;
 
 /**
- * @brief Convert sequence of bits to byte array
+ * @brief Puts a DCC packet together, gets called for every received bit.
  *
- * For each byte in the byte array, save the lowest 8 bits and shift a copy of the input bit buffer by 9 bits.
- * Bytes are stored in transmission order:
- * Start of transmission -> data[0] (address byte) -> ... -> data[length - 1] (error detection byte) -> end of transmission
- * 
- * \param packet Pointer to dcc packet struct which contains data and length of packet.
+ * Waits for a preamble (at least DCC_PREAMBLE_MIN_BITS 1 bits followed by a 0 bit), then collects the bytes in
+ * transmission order until the packet end bit. The error detection byte isn't checked here, see error_detection().
+ *
+ * @param bit The received bit.
+ * @param packet The packet is written to this address, it is only valid when true is returned.
+ * @return true when the bit was the last one of a packet.
  */
-static void bits_to_dcc_packet_data(dcc_packet_t * packet);
+static bool receive_bit(bool bit, dcc_packet_t *packet);
 
 /**
  * @brief Handles reset packets and service mode packets.
@@ -516,8 +493,7 @@ static void track_signal_rise();
  * Saves timer counter value using get_absolute_time(), then calculates time difference between rising and falling edge.
  * When the time difference is greater than 87us, this bit is interpreted as a logical 0. Otherwise, it is interpreted as a logical 1.
  * Refers to NMRA S-9.1 and RCN-210 standards
- * Puts the latest bit value into 64 bit unsigned integer "buffer", then checks if the buffer contains a valid DCC packet.
- * When a valid packet is found, it is written into the ring buffer, and the write index gets incremented.
+ * Passes the bit to receive_bit(). When the packet is complete, the write index of the ring buffer gets incremented.
  *
  */
 static void track_signal_fall();

@@ -80,6 +80,51 @@ static void transmit_speed(uint8_t speed_step) {
     transmit(packet, sizeof(packet));
 }
 
+static void send_raw(int preamble, const uint8_t *bytes, int count) {
+    for (int i = 0; i < preamble; i++) send_bit(1);
+    for (int i = 0; i < count; i++) send_byte(bytes[i]);
+    send_bit(1);
+}
+
+// Only packets with at least 10 preamble bits and 3 to 6 bytes are received.
+static void preamble_and_length(void) {
+    static const uint8_t bytes[] = {0xFF, 0x00, 0xA5, 0xFF, 0x3C, 0xFF, 0x81};
+    setup();
+    for (int length = 1; length <= 7; length++) {
+        for (int preamble = 8; preamble <= 300; preamble++) {
+            dcc_packet_t packet;
+            TIMES(10) send_bit(0);
+            send_raw(preamble, bytes, length);
+            const bool received = get_next_packet(&packet);
+            CHECK_EQ(received, preamble >= 10 && length >= 3 && length <= 6);
+            if (received) CHECK_EQ(packet.length, length);
+            if (received) CHECK_EQ(memcmp(packet.data, bytes, length), 0);
+        }
+    }
+}
+
+// Wherever a packet is cut off, the next ones must be received. The packet end bit counts as a preamble bit.
+static void receive_after_broken_packet(void) {
+    static const uint8_t bytes[] = {0x03, 0x3F, 0x80, 0xBC};
+    dcc_packet_t packet;
+    setup();
+    for (int cut = 0; cut < 36; cut++) {
+        TIMES(10) send_bit(1);
+        for (int i = 0; i < cut; i++) send_bit(i % 9 == 0 ? 0 : (bytes[i / 9] >> (8 - i % 9)) & 1);
+        send_raw(10, bytes, 4);
+        send_raw(9, bytes, 4);
+        int received = 0;
+        while (get_next_packet(&packet)) {
+            // The broken packet can look complete because of the following 1 bits, but its checksum is wrong
+            if (!error_detection(packet.length, packet.data)) continue;
+            CHECK_EQ(packet.length, 4);
+            CHECK_EQ(memcmp(packet.data, bytes, 4), 0);
+            received++;
+        }
+        CHECK_EQ(received, 2);
+    }
+}
+
 // Core 0 is busy while packets arrive. If not all of them fit, the most recent ones must be kept.
 static void ring_buffer_overflow(void) {
     static const int received[] = {0, 1, 7, 8, 9, 12, 16, 17};
@@ -264,6 +309,18 @@ static void other_addresses(void) {
     SEND(0xC2, 0xE8, 0x3F, 0x85);
     SEND(3, 0x3F, 0x85);
     CHECK_EQ(speed_step_target, RUNNING);
+}
+
+// Writing CVs on the main track isn't supported, but must not have side effects. With a long address the packets are 6 bytes long.
+static void cv_access_on_main_track_ignored(void) {
+    setup();
+    TIMES(3) SEND(3, 0xEC, 2, 42);
+    CHECK_EQ(speed_step_target, RUNNING);
+    setup_long(1000);
+    TIMES(3) SEND(0xC3, 0xE8, 0xEC, 2, 42);
+    CHECK_EQ(speed_step_target, RUNNING);
+    CHECK_EQ(stub_flash_writes, 0);
+    CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], 0);
 }
 
 static void truncated_function(void) {
@@ -740,6 +797,8 @@ static void long_broadcast_is_no_reset(void) {
 int main(int argc, char **argv) {
     static const unit_test_t tests[] = {
         {"transmission_order", transmission_order},
+        {"preamble_and_length", preamble_and_length},
+        {"receive_after_broken_packet", receive_after_broken_packet},
         {"ring_buffer_overflow", ring_buffer_overflow},
         {"ring_buffer_packet_is_copied", ring_buffer_packet_is_copied},
         {"speed_short", speed_short}, {"speed_long", speed_long},
@@ -753,6 +812,7 @@ int main(int argc, char **argv) {
         {"function_output_depends_on_direction", function_output_depends_on_direction},
         {"motor_pwm_max_level", motor_pwm_max_level},
         {"function_long_address", function_long_address}, {"other_addresses", other_addresses},
+        {"cv_access_on_main_track_ignored", cv_access_on_main_track_ignored},
         {"truncated_function", truncated_function},
         {"function_one_byte", function_one_byte},
         {"watchdog_needs_controller", watchdog_needs_controller},

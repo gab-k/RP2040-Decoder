@@ -17,8 +17,6 @@ uint16_t level_table[sizeof(uint32_t)*8] = {0};
 // Volatile due to modification in gpio interrupt context 
 volatile absolute_time_t falling_edge_time, rising_edge_time;
 
-// Input bit buffer for DCC signal
-uint64_t input_bit_buffer = 0;
 dcc_ring_buffer_t dcc_r_buf = {0};
 absolute_time_t last_valid_packet_time;     // Used for the packet timeout, see check_packet_timeout()
 
@@ -534,25 +532,46 @@ static bool reset_message_check(size_t const number_of_bytes, const uint8_t *con
     return false;
 }
 
-static size_t detect_dcc_packet() {
-    size_t number_of_bytes = INVALID_PACKET;
-    const uint64_t masked_message_3_bytes = input_bit_buffer & MESSAGE_MASK_3_BYTES;
-    if (masked_message_3_bytes == MESSAGE_3_BYTES) number_of_bytes = 3;
-    const uint64_t masked_message_4_bytes = input_bit_buffer & MESSAGE_MASK_4_BYTES;
-    if (masked_message_4_bytes == MESSAGE_4_BYTES) number_of_bytes = 4;
-    const uint64_t masked_message_5_bytes = input_bit_buffer & MESSAGE_MASK_5_BYTES;
-    if (masked_message_5_bytes == MESSAGE_5_BYTES) number_of_bytes = 5;
-    return number_of_bytes;
-}
+static bool receive_bit(bool const bit, dcc_packet_t *const packet) {
+    static receiver_state_t state = WAIT_FOR_PREAMBLE;
+    static uint32_t ones_in_a_row;
+    static uint8_t byte;
+    static uint8_t bits_in_byte;
 
-static void bits_to_dcc_packet_data(dcc_packet_t * packet) {
-    // Writes data in input_bit_buffer to dcc_packet_t struct instance
-    // The last byte sent is at the bottom of the buffer, so the array is filled from back to front
-    uint64_t temp_bits = input_bit_buffer >> 1;     // Drop the packet end bit
-    for (size_t i = packet->length; i > 0; i--) {
-        packet->data[i - 1] = (uint8_t) temp_bits;  // Lowest 8 bits
-        temp_bits >>= 9;                            // Drop this byte and the 0 bit before it
+    // Always counted, so that the next preamble is also found after a broken packet
+    const bool preamble_end = !bit && ones_in_a_row >= DCC_PREAMBLE_MIN_BITS;
+    ones_in_a_row = bit ? ones_in_a_row + 1 : 0;
+
+    switch (state) {
+        case WAIT_FOR_PREAMBLE:
+            if (preamble_end) {
+                packet->length = 0;
+                state = RECEIVE_BYTE;
+            }
+            return false;
+
+        case RECEIVE_BYTE:
+            byte = byte << 1 | bit;
+            bits_in_byte++;
+            if (bits_in_byte == 8) {
+                packet->data[packet->length] = byte;
+                packet->length++;
+                bits_in_byte = 0;
+                state = RECEIVE_BYTE_END;
+            }
+            return false;
+
+        case RECEIVE_BYTE_END:
+            if (bit) {
+                // Packet end
+                state = WAIT_FOR_PREAMBLE;
+                return packet->length >= DCC_PACKET_MIN_BYTES;
+            }
+            // Another byte follows, ignore the packet when it is too long
+            state = packet->length < DCC_PACKET_MAX_BYTES ? RECEIVE_BYTE : WAIT_FOR_PREAMBLE;
+            return false;
     }
+    return false;
 }
 
 static bool service_mode_evaluation(const dcc_packet_t *const packet) {
@@ -651,13 +670,8 @@ static void track_signal_fall() {
     const int64_t time_logical_high = absolute_time_diff_us(rising_edge_time, falling_edge_time);
     // A short logical high is a 1 bit, a long one is a 0 bit
     const bool bit = time_logical_high <= DCC_ONE_BIT_MAX_US;
-    input_bit_buffer <<= 1;
-    input_bit_buffer |= bit;
-    // Check if input buffer contains a valid dcc packet
-    dcc_packet_t *const packet = &dcc_r_buf.packets[dcc_r_buf.wr_idx];
-    packet->length = detect_dcc_packet();
-    if (packet->length != INVALID_PACKET) {
-        bits_to_dcc_packet_data(packet);
+    // The packet is put together in the free slot of the ring buffer
+    if (receive_bit(bit, &dcc_r_buf.packets[dcc_r_buf.wr_idx])) {
         dcc_r_buf.wr_idx = next_ring_buffer_idx(dcc_r_buf.wr_idx);
         // Buffer is full -> drop the oldest packet
         if (dcc_r_buf.wr_idx == dcc_r_buf.rd_idx) dcc_r_buf.rd_idx = next_ring_buffer_idx(dcc_r_buf.rd_idx);

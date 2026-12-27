@@ -217,9 +217,9 @@ To provide a feedback signal proportional to the motor speed, the ADC is used to
 DCC signal decoding
 ------------------------------
 
-The detection of the DCC signal works by looking at every rising and falling edge and calculating the time between them. When the time between rising and falling edge is greater than 87μs, then this is equivalent to "0"; otherwise, "1". This value then gets shifted into a 64-Bit variable.
+The detection of the DCC signal works by looking at every rising and falling edge and calculating the time between them. When the time between rising and falling edge is greater than 87μs, then this is equivalent to "0"; otherwise, "1". After a preamble of at least 10 "1" bits, the following bits are collected byte by byte until the end of the packet. Complete packets are stored in a ring buffer.
 
-Decoding is done after every falling edge. It starts with an error detection, which, when not passed, dismisses the received command. Then the address will be decoded and compared to the address stored in the configuration. If the address matches, the command/instruction will be decoded.
+Decoding is done in the main loop as soon as a packet is complete. It starts with an error detection, which, when not passed, dismisses the received command. Then the address will be decoded and compared to the address stored in the configuration. If the address matches, the command/instruction will be decoded.
 
 Only a few instructions are currently implemented; only 128 speed step instructions are supported.
 
