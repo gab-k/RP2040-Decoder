@@ -54,6 +54,7 @@ static inline int64_t absolute_time_diff_us(absolute_time_t a, absolute_time_t b
 static inline uint32_t to_ms_since_boot(absolute_time_t t) { return (uint32_t)(t / 1000); }
 enum { clk_sys = 5 };
 static inline uint32_t clock_get_hz(uint clock) { return clock == clk_sys ? stub_clock_hz : 0; }
+static inline void set_sys_clock_48mhz(void) { stub_clock_hz = 48000000; }
 static inline uint get_core_num(void) { return 0; }
 static inline uint32_t save_and_disable_interrupts(void) { return 0; }
 static inline void restore_interrupts(uint32_t status) { (void)status; }

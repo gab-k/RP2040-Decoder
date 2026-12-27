@@ -605,7 +605,7 @@ static void first_boot(void) {
         CHECK_EQ(stub_gpio_function[gpio], motor ? GPIO_FUNC_PWM : 0);
     }
     const uint slice = pwm_gpio_to_slice_num(MOTOR_FWD_PIN);
-    CHECK_EQ(stub_pwm_wrap[slice], 5000 - 1);  // 25 kHz
+    CHECK_EQ(stub_pwm_wrap[slice], 1920 - 1);  // 25 kHz at 48 MHz
     CHECK_EQ(stub_pwm_divider[slice], CV_ARRAY_DEFAULT[174 - 1]);
 }
 
@@ -616,7 +616,7 @@ static void normal_boot(void) {
     start_main();
     CHECK_EQ(CV(172), 30);
     CHECK_EQ(stub_flash_writes, 0);
-    CHECK_EQ(stub_pwm_wrap[pwm_gpio_to_slice_num(MOTOR_FWD_PIN)], 12500 - 1);
+    CHECK_EQ(stub_pwm_wrap[pwm_gpio_to_slice_num(MOTOR_FWD_PIN)], 4800 - 1);
 }
 
 // Packet timeout, CV 11

@@ -193,7 +193,7 @@ Every slice controls two independent output channels, duty cycle from 0% to 100%
 
 To see which CVs correspond to which slice and channel, it is advisable to use ``CV.h`` as a reference.
 
-The PWM frequency is calculated as follows: :math:`f_{PWM} = \frac{125 \, \text{MHz}}{(CV_{\text{clk\_div}} + 1) \cdot (CV_{\text{wrap}} + 1)}`
+The PWM frequency is calculated as follows: :math:`f_{PWM} = \frac{48 \, \text{MHz}}{(CV_{\text{clk\_div}} + 1) \cdot (CV_{\text{wrap}} + 1)}`
 
 The duty-cycle can be calculated as follows: :math:`D = \frac{CV_{\text{Level}}}{CV_{\text{wrap}} + 1}`
 

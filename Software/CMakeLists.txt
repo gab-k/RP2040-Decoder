@@ -74,7 +74,8 @@ endif()
 # LOGLEVEL>0 enables logging messages via stdio, this can be done either via USB or alternatively,
 # directly with the UART TX/RX pins (see pin definition in RP2040-Decoder-board.h).
 #
-# In order to use stdio via USB please set STDIO_USB_ENABLED to 1 below
+# In order to use stdio via USB please set STDIO_USB_ENABLED to 1 below. At the system clock of 48 MHz USB is not
+# fully reliable (RP2040-E16), prefer UART or raise the clock when there are problems.
 # In order to use stdio via UART TX/RX pins please set STDIO_UART_ENABLED to 1 below
 #
 # Additional Notes:

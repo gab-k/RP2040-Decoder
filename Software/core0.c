@@ -783,6 +783,9 @@ static void wait_for_stdio_input() {
 int main() {
     exception_set_exclusive_handler(HARDFAULT_EXCEPTION, hardfault_handler);
 
+    // Run at 48 MHz instead of 125 MHz to reduce the current consumption, this also switches the system PLL off
+    set_sys_clock_48mhz();
+
     #ifdef RP2040_DECODER_DEFAULT_LED_PIN
         // Initialize LED GPIO pin
         gpio_init(RP2040_DECODER_DEFAULT_LED_PIN);
