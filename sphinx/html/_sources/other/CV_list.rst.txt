@@ -33,7 +33,9 @@ CVs can also be written on the main track, even while the locomotive is running.
 
 .. note::
 
-   Many CVs, for example the speed table and the motor controller settings, are only read when the decoder starts. They are saved right away, but take effect after power cycling the decoder. Acceleration (``CV_3``) and deceleration (``CV_4``) take effect immediately.
+   Most changes take effect immediately, including the speed table and the motor controller settings, so the controller can be tuned while driving. Only the timer intervals (``CV_49`` and ``CV_175``), the PWM clock divider of the motor (``CV_174``) and the PWM settings of the function outputs (``CV_112`` to ``CV_171``) take effect after power cycling the decoder. The base level factor (``CV_47``) is used the next time the motor starts.
+
+   The proportional factors consist of two CVs each (``CV_54`` to ``CV_59``). After writing the first one, a mixture of the old and the new value is used until the second one is written, which can make the motor jerk.
 
 Speed step configuration
 ------------------------
@@ -128,7 +130,7 @@ Not in use.
 
 :math:`CV_{47}` to :math:`CV_{62}` - Motor control
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-These CVs configure the motor controller. They are explained under :ref:`motor_control`, which also contains hints for :ref:`tuning <controller_tuning>`. Changes take effect after the decoder has been restarted.
+These CVs configure the motor controller. They are explained under :ref:`motor_control`, which also contains hints for :ref:`tuning <controller_tuning>`. Changes take effect immediately, except for :math:`CV_{47}` (the next time the motor starts) and :math:`CV_{49}` (after the decoder has been restarted).
 
 .. list-table::
    :header-rows: 1

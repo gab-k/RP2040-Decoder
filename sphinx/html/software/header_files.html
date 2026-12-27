@@ -174,6 +174,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv423controller_startup_modeP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">controller_startup_mode()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419controller_pid_modePC22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">controller_pid_mode()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv418controller_generalP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">controller_general()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv419load_controller_cvsP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">load_controller_cvs()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415init_controllerP22controller_parameter_t"><code class="docutils literal notranslate"><span class="pre">init_controller()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N20startup_parameters_t5levelE"><code class="docutils literal notranslate"><span class="pre">level</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv4N20startup_parameters_t13failed_startsE"><code class="docutils literal notranslate"><span class="pre">failed_starts</span></code></a></li>
@@ -552,6 +553,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419cv_setup_check_done"><code class="docutils literal notranslate"><span class="pre">cv_setup_check_done</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv433flash_safe_execute_core_init_done"><code class="docutils literal notranslate"><span class="pre">flash_safe_execute_core_init_done</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417motor_control_ran"><code class="docutils literal notranslate"><span class="pre">motor_control_ran</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv411cvs_changed"><code class="docutils literal notranslate"><span class="pre">cvs_changed</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv411error_state"><code class="docutils literal notranslate"><span class="pre">error_state</span></code></a></li>
 </ul>
 </li>
@@ -1666,9 +1668,21 @@ CV.h for reference)
 </dd></dl>
 
 <dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv419load_controller_cvsP22controller_parameter_t">
+<span id="_CPPv319load_controller_cvsP22controller_parameter_t"></span><span id="_CPPv219load_controller_cvsP22controller_parameter_t"></span><span id="load_controller_cvs__controller_parameter_tP"></span><span class="target" id="core1_8h_1a5f02dbcba648fc1bcef43d24adcadc27"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">load_controller_cvs</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv422controller_parameter_t" title="controller_parameter_t"><span class="n"><span class="pre">controller_parameter_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">ctrl_par</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv419load_controller_cvsP22controller_parameter_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Load the motor PWM frequency, measurement parameters, speed table and PID parameters from the CVs. </p>
+<p>Called on startup and after CVs have changed. The state of the controller stays the same, so the motor may be running.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ctrl_par</strong> – Pointer to the controller parameter structure. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv415init_controllerP22controller_parameter_t">
 <span id="_CPPv315init_controllerP22controller_parameter_t"></span><span id="_CPPv215init_controllerP22controller_parameter_t"></span><span id="init_controller__controller_parameter_tP"></span><span class="target" id="core1_8h_1adb04e81dde81def278aed72d25cbb105"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">init_controller</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv422controller_parameter_t" title="controller_parameter_t"><span class="n"><span class="pre">controller_parameter_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">ctrl_par</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv415init_controllerP22controller_parameter_t" title="Link to this definition"></a><br /></dt>
-<dd><p>Initialize controller variables, measurement parameters, and speed table. </p>
+<dd><p>Initialize controller variables and load the CVs, see <a class="reference internal" href="#core1_8h_1a5f02dbcba648fc1bcef43d24adcadc27"><span class="std std-ref">load_controller_cvs()</span></a>. </p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>ctrl_par</strong> – Pointer to the controller parameter structure. </p>
@@ -4037,6 +4051,13 @@ CV.h for reference)
 <span id="_CPPv317motor_control_ran"></span><span id="_CPPv217motor_control_ran"></span><span id="motor_control_ran__bV"></span><span class="target" id="shared_8h_1a18fba467f4c6e8f00983deba69159b8f"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">motor_control_ran</span></span></span><a class="headerlink" href="#_CPPv417motor_control_ran" title="Link to this definition"></a><br /></dt>
 <dd><p>Indicates whether the motor controller has run since the last watchdog update. </p>
 <p>Set to true by core 1 after each run of the motor controller, set to false by core 0. See <a class="reference internal" href="#core0_8h_1a5a58273ed55627ff13e7538af660948d"><span class="std std-ref">update_watchdog()</span></a>. </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv411cvs_changed">
+<span id="_CPPv311cvs_changed"></span><span id="_CPPv211cvs_changed"></span><span id="cvs_changed__bV"></span><span class="target" id="shared_8h_1ad57558432e22542c3468af5c840ecb78"></span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cvs_changed</span></span></span><a class="headerlink" href="#_CPPv411cvs_changed" title="Link to this definition"></a><br /></dt>
+<dd><p>Indicates that core 1 has to reload its CVs. </p>
+<p>Set to true by core 0 after each write to flash, set to false by core 1. See <a class="reference internal" href="#core1_8h_1a5f02dbcba648fc1bcef43d24adcadc27"><span class="std std-ref">load_controller_cvs()</span></a>. </p>
 </dd></dl>
 
 <dl class="cpp var">

@@ -58,7 +58,7 @@ From speed step to setpoint
 Speed table
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The speed table contains the setpoint for each of the 126 speed steps. Index 0 is standstill. It is calculated by :c:func:`init_controller` when the decoder starts, from three points which are connected by straight lines:
+The speed table contains the setpoint for each of the 126 speed steps. Index 0 is standstill. It is calculated by :c:func:`load_controller_cvs` when the decoder starts and after CVs have changed, from three points which are connected by straight lines:
 
 .. list-table::
    :header-rows: 1
@@ -228,7 +228,7 @@ The derivative part uses the measurement instead of the error. Otherwise every c
 
       \text{PID}(s) = \left(K_P + \frac{K_I}{s}\right) \cdot E(s) - \frac{K_D \cdot s}{\tau s + 1} \cdot Y(s)
 
-   The `bilinear transform <https://en.wikipedia.org/wiki/Bilinear_transform>`_ :math:`s = \frac{2 \cdot (z - 1)}{T_s \cdot (z + 1)}` turns this into the difference equations above. The constant factors ``ci_0``, ``cd_0`` and ``cd_1`` are calculated once in :c:func:`init_controller`.
+   The `bilinear transform <https://en.wikipedia.org/wiki/Bilinear_transform>`_ :math:`s = \frac{2 \cdot (z - 1)}{T_s \cdot (z + 1)}` turns this into the difference equations above. The constant factors ``ci_0``, ``cd_0`` and ``cd_1`` are calculated in :c:func:`load_controller_cvs`.
 
 
 Gain scheduling
@@ -265,7 +265,7 @@ At low speeds a higher proportional gain often gives better results, at high spe
 Tuning
 ------------------------------
 
-Try the default values first. If the motor doesn't run well, change one thing at a time and write down the old value. Apart from CV3 and CV4, changes to these CVs take effect after the decoder has been restarted.
+Try the default values first. If the motor doesn't run well, change one thing at a time and write down the old value. Changes take effect immediately, also while driving (see :ref:`pom`). CV47 is used the next time the motor starts, CV49 and CV175 only after the decoder has been restarted.
 
 A useful order is: speed range (CV2, CV5, CV6), then base level (CV47), then the PID gains. The following list contains starting points, the best values depend on the motor.
 

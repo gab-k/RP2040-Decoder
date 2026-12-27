@@ -138,7 +138,8 @@
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Many CVs, for example the speed table and the motor controller settings, are only read when the decoder starts. They are saved right away, but take effect after power cycling the decoder. Acceleration (<code class="docutils literal notranslate"><span class="pre">CV_3</span></code>) and deceleration (<code class="docutils literal notranslate"><span class="pre">CV_4</span></code>) take effect immediately.</p>
+<p>Most changes take effect immediately, including the speed table and the motor controller settings, so the controller can be tuned while driving. Only the timer intervals (<code class="docutils literal notranslate"><span class="pre">CV_49</span></code> and <code class="docutils literal notranslate"><span class="pre">CV_175</span></code>), the PWM clock divider of the motor (<code class="docutils literal notranslate"><span class="pre">CV_174</span></code>) and the PWM settings of the function outputs (<code class="docutils literal notranslate"><span class="pre">CV_112</span></code> to <code class="docutils literal notranslate"><span class="pre">CV_171</span></code>) take effect after power cycling the decoder. The base level factor (<code class="docutils literal notranslate"><span class="pre">CV_47</span></code>) is used the next time the motor starts.</p>
+<p>The proportional factors consist of two CVs each (<code class="docutils literal notranslate"><span class="pre">CV_54</span></code> to <code class="docutils literal notranslate"><span class="pre">CV_59</span></code>). After writing the first one, a mixture of the old and the new value is used until the second one is written, which can make the motor jerk.</p>
 </div>
 </section>
 <section id="speed-step-configuration">
@@ -230,7 +231,7 @@ The other 6 bits are currently not in use and therefore irrelevant.</p>
 </section>
 <section id="cv-47-to-cv-62-motor-control">
 <span id="motor-control-cvs"></span><h3><span class="math notranslate nohighlight">\(CV_{47}\)</span> to <span class="math notranslate nohighlight">\(CV_{62}\)</span> - Motor control<a class="headerlink" href="#cv-47-to-cv-62-motor-control" title="Link to this heading"></a></h3>
-<p>These CVs configure the motor controller. They are explained under <a class="reference internal" href="../software/motor_control.html#motor-control"><span class="std std-ref">Motor Control</span></a>, which also contains hints for <a class="reference internal" href="../software/motor_control.html#controller-tuning"><span class="std std-ref">tuning</span></a>. Changes take effect after the decoder has been restarted.</p>
+<p>These CVs configure the motor controller. They are explained under <a class="reference internal" href="../software/motor_control.html#motor-control"><span class="std std-ref">Motor Control</span></a>, which also contains hints for <a class="reference internal" href="../software/motor_control.html#controller-tuning"><span class="std std-ref">tuning</span></a>. Changes take effect immediately, except for <span class="math notranslate nohighlight">\(CV_{47}\)</span> (the next time the motor starts) and <span class="math notranslate nohighlight">\(CV_{49}\)</span> (after the decoder has been restarted).</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 10.0%" />

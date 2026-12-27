@@ -169,7 +169,7 @@
 <h2>From speed step to setpoint<a class="headerlink" href="#from-speed-step-to-setpoint" title="Link to this heading"></a></h2>
 <section id="speed-table">
 <h3>Speed table<a class="headerlink" href="#speed-table" title="Link to this heading"></a></h3>
-<p>The speed table contains the setpoint for each of the 126 speed steps. Index 0 is standstill. It is calculated by <code class="xref c c-func docutils literal notranslate"><span class="pre">init_controller()</span></code> when the decoder starts, from three points which are connected by straight lines:</p>
+<p>The speed table contains the setpoint for each of the 126 speed steps. Index 0 is standstill. It is calculated by <code class="xref c c-func docutils literal notranslate"><span class="pre">load_controller_cvs()</span></code> when the decoder starts and after CVs have changed, from three points which are connected by straight lines:</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 25.0%" />
@@ -306,7 +306,7 @@ d_n &amp;= \frac{\left(2 \tau - T_s\right) \cdot d_{n-1} - 2 K_D \cdot \left(y_n
 <p>In the s-domain the controller, with the derivative on measurement, is</p>
 <div class="math notranslate nohighlight">
 \[\text{PID}(s) = \left(K_P + \frac{K_I}{s}\right) \cdot E(s) - \frac{K_D \cdot s}{\tau s + 1} \cdot Y(s)\]</div>
-<p>The <a class="reference external" href="https://en.wikipedia.org/wiki/Bilinear_transform">bilinear transform</a> <span class="math notranslate nohighlight">\(s = \frac{2 \cdot (z - 1)}{T_s \cdot (z + 1)}\)</span> turns this into the difference equations above. The constant factors <code class="docutils literal notranslate"><span class="pre">ci_0</span></code>, <code class="docutils literal notranslate"><span class="pre">cd_0</span></code> and <code class="docutils literal notranslate"><span class="pre">cd_1</span></code> are calculated once in <code class="xref c c-func docutils literal notranslate"><span class="pre">init_controller()</span></code>.</p>
+<p>The <a class="reference external" href="https://en.wikipedia.org/wiki/Bilinear_transform">bilinear transform</a> <span class="math notranslate nohighlight">\(s = \frac{2 \cdot (z - 1)}{T_s \cdot (z + 1)}\)</span> turns this into the difference equations above. The constant factors <code class="docutils literal notranslate"><span class="pre">ci_0</span></code>, <code class="docutils literal notranslate"><span class="pre">cd_0</span></code> and <code class="docutils literal notranslate"><span class="pre">cd_1</span></code> are calculated in <code class="xref c c-func docutils literal notranslate"><span class="pre">load_controller_cvs()</span></code>.</p>
 </div>
 </section>
 <section id="gain-scheduling">
@@ -349,7 +349,7 @@ d_n &amp;= \frac{\left(2 \tau - T_s\right) \cdot d_{n-1} - 2 K_D \cdot \left(y_n
 </section>
 <section id="tuning">
 <span id="controller-tuning"></span><h2>Tuning<a class="headerlink" href="#tuning" title="Link to this heading"></a></h2>
-<p>Try the default values first. If the motor doesn’t run well, change one thing at a time and write down the old value. Apart from CV3 and CV4, changes to these CVs take effect after the decoder has been restarted.</p>
+<p>Try the default values first. If the motor doesn’t run well, change one thing at a time and write down the old value. Changes take effect immediately, also while driving (see <a class="reference internal" href="../other/CV_list.html#pom"><span class="std std-ref">Programming on the main track (POM)</span></a>). CV47 is used the next time the motor starts, CV49 and CV175 only after the decoder has been restarted.</p>
 <p>A useful order is: speed range (CV2, CV5, CV6), then base level (CV47), then the PID gains. The following list contains starting points, the best values depend on the motor.</p>
 <dl class="simple">
 <dt><strong>Highest speed step is too fast or too slow</strong></dt><dd><p>Change CV5. If the motor already runs at the maximum PWM level, a higher value doesn’t make it faster.</p>
