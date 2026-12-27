@@ -57,6 +57,10 @@ add_executable( RP2040-Decoder
 
 pico_set_program_name(RP2040-Decoder "RP2040-Decoder")
 
+# Copy the whole program to RAM at startup. Reading code from flash can delay the DCC interrupt so much that bits are
+# received incorrectly, especially at a low system clock.
+pico_set_binary_type(RP2040-Decoder copy_to_ram)
+
 # Build type
 message("CMAKE_BUILD_TYPE: ${CMAKE_BUILD_TYPE}")
 message("PICO_DEOPTIMIZED_DEBUG: ${PICO_DEOPTIMIZED_DEBUG}")
