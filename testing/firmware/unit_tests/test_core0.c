@@ -314,18 +314,6 @@ static void other_addresses(void) {
     CHECK_EQ(speed_step_target, RUNNING);
 }
 
-// Writing CVs on the main track isn't supported, but must not have side effects. With a long address the packets are 6 bytes long.
-static void cv_access_on_main_track_ignored(void) {
-    setup();
-    TIMES(3) SEND(3, 0xEC, 2, 42);
-    CHECK_EQ(speed_step_target, RUNNING);
-    setup_long(1000);
-    TIMES(3) SEND(0xC3, 0xE8, 0xEC, 2, 42);
-    CHECK_EQ(speed_step_target, RUNNING);
-    CHECK_EQ(stub_flash_writes, 0);
-    CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], 0);
-}
-
 static void truncated_function(void) {
     setup();
     map_function(13);
@@ -389,6 +377,10 @@ static void direct_write(void) {
     CHECK_EQ(CV(300), 7);
     CHECK_EQ(CV(3), 42);
     CHECK_EQ(stub_flash_writes, 2);
+    TIMES(3) RESET();
+    TIMES(5) WRITE_CV(300, 7);  // same value: acknowledged, but not written again
+    CHECK_EQ(stub_flash_writes, 2);
+    CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], 3);
 }
 
 static void direct_verify(void) {
@@ -500,6 +492,111 @@ static void short_address_invalid(void) {
     CHECK_EQ(CV(19), 5);
     CHECK_EQ(CV(29), 0x20);
     CHECK_EQ(stub_flash_writes, 0);
+}
+
+// CV access on the main track (POM) for the short address 3 and the long address 1000
+#define POM_WRITE(number, value) SEND(3, 0xEC | ((number) - 1) >> 8, ((number) - 1) & 0xFF, value)
+#define POM_WRITE_BIT(number, bit, value) \
+    SEND(3, 0xE8 | ((number) - 1) >> 8, ((number) - 1) & 0xFF, 0xF0 | (value) << 3 | (bit))
+#define POM_WRITE_LONG(number, value) SEND(0xC3, 0xE8, 0xEC | ((number) - 1) >> 8, ((number) - 1) & 0xFF, value)
+
+// The motor may be running, so there must be no acknowledgment and the speed must stay the same.
+static void check_pom(int writes) {
+    CHECK_EQ(stub_flash_writes, writes);
+    CHECK_EQ(stub_pwm_pulses[MOTOR_FWD_PIN], 0);
+    CHECK_EQ(stub_pwm_pulses[MOTOR_REV_PIN], 0);
+    CHECK_EQ(speed_step_target, RUNNING);
+}
+
+static void pom_write(void) {
+    setup_service();
+    POM_WRITE(3, 42);
+    CHECK_EQ(CV(3), 0);
+    check_pom(0);
+    TIMES(4) POM_WRITE(3, 42);
+    CHECK_EQ(CV(3), 42);
+    check_pom(1);  // repeated packets must not wear out the flash
+    TIMES(5) POM_WRITE(300, 7);
+    TIMES(5) POM_WRITE(1024, 9);
+    check_pom(3);
+    for (int number = 1; number <= CV_ARRAY_SIZE; number++) {
+        const int expected = number == 3 ? 42 : number == 300 ? 7 : number == 1024 ? 9 : CV_ARRAY_DEFAULT[number - 1];
+        CHECK_EQ(CV(number), expected);
+    }
+}
+
+static void pom_write_bit(void) {
+    setup_service();
+    CV(3) = 0b00001111;
+    TIMES(5) POM_WRITE_BIT(3, 7, 1);
+    CHECK_EQ(CV(3), 0b10001111);
+    TIMES(5) POM_WRITE_BIT(3, 0, 0);
+    CHECK_EQ(CV(3), 0b10001110);
+    check_pom(2);
+}
+
+static void pom_long_address(void) {
+    setup_long(1000);
+    setup_service();
+    TIMES(5) POM_WRITE(3, 42);               // the short address isn't active
+    TIMES(5) SEND(0xC3, 0xE9, 0xEC, 2, 42);  // address 1001
+    CHECK_EQ(CV(3), 0);
+    check_pom(0);
+    TIMES(5) POM_WRITE_LONG(3, 42);
+    TIMES(5) POM_WRITE_LONG(300, 7);
+    CHECK_EQ(CV(3), 42);
+    CHECK_EQ(CV(300), 7);
+    check_pom(2);
+}
+
+// Two identical packets are required. DCC-EX sends the speed of the same locomotive in between.
+static void pom_repetition(void) {
+    setup_service();
+    POM_WRITE(3, 42); POM_WRITE(3, 43); POM_WRITE(3, 42); POM_WRITE(4, 42);
+    check_pom(0);
+    SEND(3, 0x3F, RUNNING); SEND(3, 0x90); SEND(4, 0x3F, 0x85); SEND(4, 0xEC, 2, 50); IDLE();
+    POM_WRITE(4, 42);
+    CHECK_EQ(CV(4), 42);
+    CHECK_EQ(CV(3), 0);
+    check_pom(1);
+}
+
+static void pom_other_instructions(void) {
+    setup_service();
+    TIMES(5) SEND(4, 0xEC, 2, 42);     // other locomotive
+    TIMES(5) SEND(0, 0xEC, 2, 42);     // to all decoders
+    TIMES(5) SEND(3, 0xE4, 2, 42);     // verify byte
+    TIMES(5) SEND(3, 0xE4, 2, 0);
+    TIMES(5) SEND(3, 0xE8, 2, 0xE8);   // verify bit
+    TIMES(5) SEND(3, 0xE8, 2, 0xE0);
+    TIMES(5) SEND(3, 0xE0, 2, 42);     // reserved
+    TIMES(5) SEND(3, 0xEC, 2);         // too short
+    TIMES(5) SEND(3, 0xEC, 2, 42, 0);  // too long
+    CHECK_EQ(CV(3), 0);
+    check_pom(0);
+}
+
+// The locomotive must always stay reachable, and invalid values are rejected as on the programming track.
+static void pom_not_allowed(void) {
+    static const uint8_t writes[][2] = {{1, 5}, {7, 7}, {8, 8}, {17, 0xC5}, {18, 5}, {29, 0x20}, {5, 0}, {49, 0}, {60, 255}};
+    setup_service();
+    CV(3) = 42;  // a reset would change this
+    uint8_t before[CV_ARRAY_SIZE];
+    memcpy(before, cv_sector, sizeof(before));
+    for (size_t i = 0; i < sizeof(writes) / sizeof(writes[0]); i++) TIMES(5) POM_WRITE(writes[i][0], writes[i][1]);
+    TIMES(5) POM_WRITE_BIT(29, 5, 1);
+    TIMES(5) POM_WRITE_BIT(1, 2, 1);
+    CHECK_EQ(memcmp(before, cv_sector, sizeof(before)), 0);
+    check_pom(0);
+}
+
+// Short address 124: the packets look like service mode packets.
+static void pom_own_address_124(void) {
+    setup_service();
+    CV(1) = 124;
+    TIMES(5) SEND(124, 0xEC, 2, 42);
+    CHECK_EQ(CV(3), 42);
+    check_pom(1);
 }
 
 static void check_write(int number, uint8_t value, bool allowed) {
@@ -815,10 +912,16 @@ int main(int argc, char **argv) {
         {"function_output_depends_on_direction", function_output_depends_on_direction},
         {"motor_pwm_max_level", motor_pwm_max_level},
         {"function_long_address", function_long_address}, {"other_addresses", other_addresses},
-        {"cv_access_on_main_track_ignored", cv_access_on_main_track_ignored},
         {"truncated_function", truncated_function},
         {"function_one_byte", function_one_byte},
         {"watchdog_needs_controller", watchdog_needs_controller},
+        {"pom_write", pom_write},
+        {"pom_write_bit", pom_write_bit},
+        {"pom_long_address", pom_long_address},
+        {"pom_repetition", pom_repetition},
+        {"pom_other_instructions", pom_other_instructions},
+        {"pom_not_allowed", pom_not_allowed},
+        {"pom_own_address_124", pom_own_address_124},
         {"direct_write", direct_write}, {"direct_verify", direct_verify},
         {"bit_write", bit_write}, {"bit_write_invalid_value", bit_write_invalid_value},
         {"bit_write_read_only", bit_write_read_only},

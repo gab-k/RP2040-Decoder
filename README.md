@@ -18,6 +18,7 @@ The system uses each of the two ARM Cortex-M0+ cores for separate tasks:
     *   DCC edge detection and packet decoding.
     *   Configuration Variable (CV) management using persistent flash storage.
     *   Service Mode (Programming Track) logic and acknowledgment pulse generation.
+    *   Writing CVs on the main track (POM).
 *   **Core 1: Motion Control**
     *   **PID Controller**: A discrete-time PID motor controller implementation utilizing based on a bilinear transform formula.
     *   **Back-EMF Feedback**: ADC sampling during PWM-off cycles.

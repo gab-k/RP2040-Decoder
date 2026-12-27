@@ -205,7 +205,8 @@ static bool verify_cv_byte(uint16_t const cv_index, uint8_t const cv_data) {
 }
 
 static bool save_cv_byte(uint16_t cv_index, uint8_t cv_data) {
-    // Write the specified CV byte to flash
+    // Commands are repeated on the main track, don't write the same value to flash again
+    if (CV_ARRAY_FLASH[cv_index] == cv_data) return true;
     uint8_t CV_ARRAY_TEMP[CV_ARRAY_SIZE];
     memcpy(CV_ARRAY_TEMP, CV_ARRAY_FLASH, sizeof(CV_ARRAY_TEMP));
     CV_ARRAY_TEMP[cv_index] = cv_data;
@@ -287,11 +288,14 @@ static bool write_cv_byte(uint16_t const cv_index, uint8_t const cv_data) {
     return false;
 }
 
+static uint16_t get_cv_index(const dcc_packet_t *const packet, size_t const instruction_start) {
+    const uint16_t cv_index_ms_bits = packet->data[instruction_start] & 0b00000011;
+    return packet->data[instruction_start + 1] + (cv_index_ms_bits << 8);
+}
+
 static bool execute_cv_instruction(const dcc_packet_t *const packet, size_t const instruction_start) {
-    const uint8_t command_byte = packet->data[instruction_start];
-    const uint8_t instruction_type = command_byte & 0b00001100;
-    const uint16_t cv_index_ms_bits = command_byte & 0b00000011;
-    const uint16_t cv_index = packet->data[instruction_start + 1] + (cv_index_ms_bits << 8);
+    const uint8_t instruction_type = packet->data[instruction_start] & 0b00001100;
+    const uint16_t cv_index = get_cv_index(packet, instruction_start);
     const uint8_t cv_data = packet->data[instruction_start + 2];
     // Only used by the bit instructions, cv_data = 111F-DBBB (F: write or verify, D: bit value, BBB: bit position)
     const bool bit_write = cv_data & 0b00010000;
@@ -308,6 +312,32 @@ static bool execute_cv_instruction(const dcc_packet_t *const packet, size_t cons
             return verify_cv_bit(cv_index, bit_val, bit_pos);
         default:
             return false;
+    }
+}
+
+static bool identical_packets(const dcc_packet_t *const a, const dcc_packet_t *const b) {
+    return a->length == b->length && memcmp(a->data, b->data, a->length) == 0;
+}
+
+static void program_on_main_track(const dcc_packet_t *const packet, size_t const instruction_start) {
+    static dcc_packet_t previous;       // Previous CV instruction for this decoder
+    const bool received_twice = identical_packets(&previous, packet);
+    previous = *packet;
+    if (!received_twice) return;
+
+    switch (get_cv_index(packet, instruction_start)) {
+        // The locomotive could keep running without listening to its address anymore
+        case CV_PRIMARY_ADDRESS:
+        case CV_LONG_ADDRESS_HIGH:
+        case CV_LONG_ADDRESS_LOW:
+        case CV_CONFIGURATION:
+        // ADC offset adjustment and reset to default
+        case CV_VERSION:
+        case CV_MANUFACTURER:
+            return;
+        default:
+            // No acknowledgment, the pulse would disturb the running motor
+            execute_cv_instruction(packet, instruction_start);
     }
 }
 
@@ -491,6 +521,13 @@ static void instruction_evaluation(const dcc_packet_t *const packet) {
                 break;
         }
     }
+
+    else if (command_byte >> 4 == 0b1110) {
+        // CV Access Instruction 1110-GGVV VVVV-VVVV DDDD-DDDD - 3 Byte length
+        if (packet->length == address_length + 4) {
+            program_on_main_track(packet, address_length);
+        }
+    }
 }
 
 static void emergency_stop() {
@@ -592,9 +629,7 @@ static bool service_mode_evaluation(const dcc_packet_t *const packet) {
     }
 
     ignore_service_packets = true;
-    const bool identical = previous.length == packet->length &&
-                           memcmp(previous.data, packet->data, packet->length) == 0;
-    if (!identical) {
+    if (!identical_packets(&previous, packet)) {
         previous = *packet;
         executed = false;
     }

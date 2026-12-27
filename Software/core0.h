@@ -85,7 +85,8 @@ enum {
 };
 
 /**
- * @brief Direct mode instruction types, bits 2 and 3 of the first byte (NMRA S-9.2.3 Section E).
+ * @brief CV instruction types, bits 2 and 3 of the first byte. They are the same on the programming track
+ * (NMRA S-9.2.3 Section E) and on the main track (NMRA S-9.2.1 Section 2.3.7.3).
  */
 enum {
         CV_VERIFY_BYTE      = 0b00000100,
@@ -288,11 +289,12 @@ static bool verify_cv_bit(uint16_t cv_index, bool bit_val, uint8_t bit_pos);
 static bool verify_cv_byte(uint16_t cv_index, uint8_t cv_data);
 
 /*!
- * \brief Saves the value of a CV to flash without checking it, see write_cv_byte().
+ * \brief Saves the value of a CV to flash without checking it, see write_cv_byte(). Nothing is written when the CV
+ * already has this value.
  *
  * \param cv_index Index of the CV, which is the CV number minus 1
  * \param cv_data New value of the CV
- * \return true when the CV was saved
+ * \return true when the CV has the new value
  */
 static bool save_cv_byte(uint16_t cv_index, uint8_t cv_data);
 
@@ -344,6 +346,14 @@ static bool write_cv_byte(uint16_t cv_index, uint8_t cv_data);
 static void update_watchdog();
 
 /*!
+ * \brief Returns the CV index (CV number minus 1) of a CV instruction.
+ *
+ * \param packet The packet which contains the instruction
+ * \param instruction_start Index of the first instruction byte in the packet
+ */
+static uint16_t get_cv_index(const dcc_packet_t *packet, size_t instruction_start);
+
+/*!
  * \brief Executes a CV instruction: write byte, verify byte, write bit or verify bit.
  *
  * See write_cv_byte(), verify_cv_byte(), write_cv_bit() and verify_cv_bit().
@@ -355,6 +365,26 @@ static void update_watchdog();
  * \return true when the instruction shall be acknowledged
  */
 static bool execute_cv_instruction(const dcc_packet_t *packet, size_t instruction_start);
+
+/*!
+ * \brief Returns true when both packets have the same length and content.
+ */
+static bool identical_packets(const dcc_packet_t *a, const dcc_packet_t *b);
+
+/*!
+ * \brief Writes CVs on the main track (POM), as soon as the same instruction was received twice.
+ *
+ * Other packets may arrive in between. According to the standard, packets for the same decoder cancel the instruction,
+ * but DCC-EX sends the speed between the identical packets.
+ *
+ * The CVs for the address, CV_7 (ADC offset adjustment) and CV_8 (reset) can only be written on the programming track.
+ *
+ * \note Refer to NMRA S-9.2.1 Section 2.3.7.3 for more details.
+ *
+ * \param packet A packet with a CV access instruction for this decoder
+ * \param instruction_start Index of the first instruction byte in the packet
+ */
+static void program_on_main_track(const dcc_packet_t *packet, size_t instruction_start);
 
 /*!
  * \brief CV Programming mode function
