@@ -69,7 +69,11 @@
 <li class="toctree-l4"><a class="reference internal" href="#cv-17-cv-18-14-bit-extended-long-address"><span class="math notranslate nohighlight">\(CV_{17}\)</span> &amp; <span class="math notranslate nohighlight">\(CV_{18}\)</span> - 14-Bit extended/long address</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cv-29-decoder-configuration"><span class="math notranslate nohighlight">\(CV_{29}\)</span> - Decoder Configuration</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cv-31-cv-32-extended-cv-pointer-read-only"><span class="math notranslate nohighlight">\(CV_{31}\)</span> &amp; <span class="math notranslate nohighlight">\(CV_{32}\)</span> - Extended CV pointer (Read-Only)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cv-47-to-cv-62-motor-control"><span class="math notranslate nohighlight">\(CV_{47}\)</span> to <span class="math notranslate nohighlight">\(CV_{62}\)</span> - Motor control</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#cv-116-to-cv-171-pwm-slice-configuration"><span class="math notranslate nohighlight">\(CV_{116}\)</span> to <span class="math notranslate nohighlight">\(CV_{171}\)</span> - PWM Slice configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cv-172-adc-offset"><span class="math notranslate nohighlight">\(CV_{172}\)</span> - ADC offset</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cv-174-motor-pwm-clock-divider"><span class="math notranslate nohighlight">\(CV_{174}\)</span> - Motor PWM clock divider</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cv-175-speed-helper-interval"><span class="math notranslate nohighlight">\(CV_{175}\)</span> - Speed helper interval</a></li>
 </ul>
 </li>
 </ul>
@@ -137,7 +141,7 @@
 <li><p><span class="math notranslate nohighlight">\(v_{mid} = 16 \cdot CV_{6}\)</span></p></li>
 <li><p><span class="math notranslate nohighlight">\(v_{max} = 16 \cdot CV_{5}\)</span></p></li>
 </ul>
-<p>The figure above shows how the speed steps can be configured using the corresponding CVs. The red * represents <span class="math notranslate nohighlight">\(v_{min}\)</span> which is always at speed step 1, the green * shows <span class="math notranslate nohighlight">\(v_{mid}\)</span> at speed step 63, and the blue * shows <span class="math notranslate nohighlight">\(v_{max}\)</span> at speed step 126.</p>
+<p>The figure above shows the speed table with the default values. <span class="math notranslate nohighlight">\(v_{min}\)</span> is always at speed step 1, <span class="math notranslate nohighlight">\(v_{mid}\)</span> at speed step 63 and <span class="math notranslate nohighlight">\(v_{max}\)</span> at speed step 126. The setpoints in between are interpolated linearly.</p>
 </section>
 <section id="cv-list">
 <h2>CV List<a class="headerlink" href="#cv-list" title="Link to this heading"></a></h2>
@@ -211,6 +215,93 @@ The other 6 bits are currently not in use and therefore irrelevant.</p>
 <h3><span class="math notranslate nohighlight">\(CV_{31}\)</span> &amp; <span class="math notranslate nohighlight">\(CV_{32}\)</span> - Extended CV pointer (Read-Only)<a class="headerlink" href="#cv-31-cv-32-extended-cv-pointer-read-only" title="Link to this heading"></a></h3>
 <p>Not in use.</p>
 </section>
+<section id="cv-47-to-cv-62-motor-control">
+<span id="motor-control-cvs"></span><h3><span class="math notranslate nohighlight">\(CV_{47}\)</span> to <span class="math notranslate nohighlight">\(CV_{62}\)</span> - Motor control<a class="headerlink" href="#cv-47-to-cv-62-motor-control" title="Link to this heading"></a></h3>
+<p>These CVs configure the motor controller. They are explained under <a class="reference internal" href="../software/motor_control.html#motor-control"><span class="std std-ref">Motor Control</span></a>, which also contains hints for <a class="reference internal" href="../software/motor_control.html#controller-tuning"><span class="std std-ref">tuning</span></a>. Changes take effect after the decoder has been restarted.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 10.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+<col style="width: 20.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>CV</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>47</p></td>
+<td><p>Base level factor <span class="math notranslate nohighlight">\(K_{FF}\)</span></p></td>
+<td><p>CV47 / 255</p></td>
+<td><p>166 (0.651)</p></td>
+</tr>
+<tr class="row-odd"><td><p>48</p></td>
+<td><p>Low-pass time constant <span class="math notranslate nohighlight">\(\tau\)</span></p></td>
+<td><p>CV48 ms</p></td>
+<td><p>10 (10 ms)</p></td>
+</tr>
+<tr class="row-even"><td><p>49</p></td>
+<td><p>Sampling time <span class="math notranslate nohighlight">\(T_s\)</span></p></td>
+<td><p>CV49 ms</p></td>
+<td><p>5 (5 ms)</p></td>
+</tr>
+<tr class="row-odd"><td><p>50</p></td>
+<td><p>Integral gain <span class="math notranslate nohighlight">\(K_I\)</span></p></td>
+<td><p>CV50 / 10</p></td>
+<td><p>25 (2.5)</p></td>
+</tr>
+<tr class="row-even"><td><p>51</p></td>
+<td><p>Derivative gain <span class="math notranslate nohighlight">\(K_D\)</span></p></td>
+<td><p>CV51 / 10000</p></td>
+<td><p>50 (0.005)</p></td>
+</tr>
+<tr class="row-odd"><td><p>52</p></td>
+<td><p>Upper limit of the integral part</p></td>
+<td><p>10 · CV52</p></td>
+<td><p>100 (1000)</p></td>
+</tr>
+<tr class="row-even"><td><p>53</p></td>
+<td><p>Lower limit of the integral part</p></td>
+<td><p>-10 · CV53</p></td>
+<td><p>100 (-1000)</p></td>
+</tr>
+<tr class="row-odd"><td><p>54, 55</p></td>
+<td><p>Gain <span class="math notranslate nohighlight">\(K_P\)</span> at <span class="math notranslate nohighlight">\(x_0\)</span></p></td>
+<td><p>16 bit / 100</p></td>
+<td><p>7, 208 (20)</p></td>
+</tr>
+<tr class="row-even"><td><p>56, 57</p></td>
+<td><p>Gain <span class="math notranslate nohighlight">\(K_P\)</span> at <span class="math notranslate nohighlight">\(x_1\)</span></p></td>
+<td><p>16 bit / 100</p></td>
+<td><p>0, 250 (2.5)</p></td>
+</tr>
+<tr class="row-odd"><td><p>58, 59</p></td>
+<td><p>Gain <span class="math notranslate nohighlight">\(K_P\)</span> at <span class="math notranslate nohighlight">\(x_2\)</span></p></td>
+<td><p>16 bit / 100</p></td>
+<td><p>0, 150 (1.5)</p></td>
+</tr>
+<tr class="row-even"><td><p>60</p></td>
+<td><p>Position of <span class="math notranslate nohighlight">\(x_1\)</span></p></td>
+<td><p>CV60 / 255</p></td>
+<td><p>13 (5.1%)</p></td>
+</tr>
+<tr class="row-odd"><td><p>61</p></td>
+<td><p>Back-EMF samples</p></td>
+<td><p>CV61</p></td>
+<td><p>50</p></td>
+</tr>
+<tr class="row-even"><td><p>62</p></td>
+<td><p>Back-EMF delay</p></td>
+<td><p>CV62 µs</p></td>
+<td><p>200 (200 µs)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The proportional gains are 16-bit values, the first CV contains the high byte: <span class="math notranslate nohighlight">\(K_P(x_0) = (256 \cdot CV_{54} + CV_{55}) / 100\)</span></p>
+</section>
 <section id="cv-116-to-cv-171-pwm-slice-configuration">
 <h3><span class="math notranslate nohighlight">\(CV_{116}\)</span> to <span class="math notranslate nohighlight">\(CV_{171}\)</span> - PWM Slice configuration<a class="headerlink" href="#cv-116-to-cv-171-pwm-slice-configuration" title="Link to this heading"></a></h3>
 <img alt="GPIO Slices" class="align-center" src="../_images/GPIO_slices.svg" />
@@ -221,9 +312,21 @@ The other 6 bits are currently not in use and therefore irrelevant.</p>
 <li><p>Level Channel A / Level Channel B (16Bit each): Determining how many of the x cycles the signal is at a high level - effectively determining the duty cycle</p></li>
 </ul>
 <p>To see which CVs correspond to which slice and channel, it is advisable to use <code class="docutils literal notranslate"><span class="pre">CV.h</span></code> as a reference.</p>
-<p>The PWM frequency is calculated as follows: <span class="math notranslate nohighlight">\(f_{PWM} = \frac{125 \, \text{MHz}}{(CV_{\text{clk_div}} + 1) \cdot (CV_{\text{wrap}} + 1)}\)</span></p>
+<p>The PWM frequency is calculated as follows: <span class="math notranslate nohighlight">\(f_{PWM} = \frac{125 \, \text{MHz}}{(CV_{\text{clk\_div}} + 1) \cdot (CV_{\text{wrap}} + 1)}\)</span></p>
 <p>The duty-cycle can be calculated as follows: <span class="math notranslate nohighlight">\(D = \frac{CV_{\text{Level}}}{CV_{\text{wrap}} + 1}\)</span></p>
 <p>A more detailed explanation regarding PWM can be found in the <a class="reference external" href="https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf">RP2040-Datasheet - Chapter 4.5</a>.</p>
+</section>
+<section id="cv-172-adc-offset">
+<h3><span class="math notranslate nohighlight">\(CV_{172}\)</span> - ADC offset<a class="headerlink" href="#cv-172-adc-offset" title="Link to this heading"></a></h3>
+<p>ADC value at standstill, it is subtracted from every back-EMF measurement. A value of <code class="docutils literal notranslate"><span class="pre">255</span></code> (default) triggers a new measurement when the decoder starts, which then replaces the value. The measurement can also be started by writing <code class="docutils literal notranslate"><span class="pre">7</span></code> to <span class="math notranslate nohighlight">\(CV_{7}\)</span>.</p>
+</section>
+<section id="cv-174-motor-pwm-clock-divider">
+<h3><span class="math notranslate nohighlight">\(CV_{174}\)</span> - Motor PWM clock divider<a class="headerlink" href="#cv-174-motor-pwm-clock-divider" title="Link to this heading"></a></h3>
+<p>Additional clock divider for the motor PWM. The default of <code class="docutils literal notranslate"><span class="pre">1</span></code> results in the frequency set by <span class="math notranslate nohighlight">\(CV_{9}\)</span>, higher values divide it further.</p>
+</section>
+<section id="cv-175-speed-helper-interval">
+<h3><span class="math notranslate nohighlight">\(CV_{175}\)</span> - Speed helper interval<a class="headerlink" href="#cv-175-speed-helper-interval" title="Link to this heading"></a></h3>
+<p>Interval in ms at which the speed is adjusted during acceleration and deceleration, see <a class="reference internal" href="../software/motor_control.html#speed-helper"><span class="std std-ref">Acceleration and deceleration</span></a>. The default is 7 ms. Changes take effect after the decoder has been restarted.</p>
 </section>
 </section>
 </section>

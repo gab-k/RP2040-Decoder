@@ -6,4 +6,5 @@ Software
    :caption: Contents:
 
    sw_description
+   motor_control
    header_files

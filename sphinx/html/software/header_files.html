@@ -20,7 +20,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Other" href="../other/index.html" />
-    <link rel="prev" title="Software Description" href="sw_description.html" /> 
+    <link rel="prev" title="Motor Control" href="motor_control.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -48,16 +48,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../hardware/index.html">Hardware</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Software</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="sw_description.html">Software Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="motor_control.html">Motor Control</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">core0.h</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#c.MESSAGE_3_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_3_BYTES</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#c.MESSAGE_MASK_3_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_MASK_3_BYTES</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#c.MESSAGE_4_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_4_BYTES</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#c.MESSAGE_MASK_4_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_MASK_4_BYTES</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#c.MESSAGE_5_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_5_BYTES</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#c.MESSAGE_MASK_5_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_MASK_5_BYTES</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#c.INVALID_PACKET"><code class="docutils literal notranslate"><span class="pre">INVALID_PACKET</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.DCC_PREAMBLE_MIN_BITS"><code class="docutils literal notranslate"><span class="pre">DCC_PREAMBLE_MIN_BITS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.DCC_PACKET_MIN_BYTES"><code class="docutils literal notranslate"><span class="pre">DCC_PACKET_MIN_BYTES</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.DCC_PACKET_MAX_BYTES"><code class="docutils literal notranslate"><span class="pre">DCC_PACKET_MAX_BYTES</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.RING_BUFFER_PACKETS"><code class="docutils literal notranslate"><span class="pre">RING_BUFFER_PACKETS</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#c.RING_BUFFER_BYTES"><code class="docutils literal notranslate"><span class="pre">RING_BUFFER_BYTES</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.FLASH_CMD_READ_JEDEC_ID"><code class="docutils literal notranslate"><span class="pre">FLASH_CMD_READ_JEDEC_ID</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.FLASH_TIMEOUT_IN_MS"><code class="docutils literal notranslate"><span class="pre">FLASH_TIMEOUT_IN_MS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.ADC_CALIBRATION_ITERATIONS"><code class="docutils literal notranslate"><span class="pre">ADC_CALIBRATION_ITERATIONS</span></code></a></li>
@@ -101,6 +97,12 @@
 <li class="toctree-l4"><a class="reference internal" href="#_CPPv4NUt1_318FUNCTION_GROUP_ALLE"><code class="docutils literal notranslate"><span class="pre">FUNCTION_GROUP_ALL</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv416receiver_state_t"><code class="docutils literal notranslate"><span class="pre">receiver_state_t</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N16receiver_state_t17WAIT_FOR_PREAMBLEE"><code class="docutils literal notranslate"><span class="pre">WAIT_FOR_PREAMBLE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N16receiver_state_t12RECEIVE_BYTEE"><code class="docutils literal notranslate"><span class="pre">RECEIVE_BYTE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#_CPPv4N16receiver_state_t16RECEIVE_BYTE_ENDE"><code class="docutils literal notranslate"><span class="pre">RECEIVE_BYTE_END</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv420next_ring_buffer_idx6size_t"><code class="docutils literal notranslate"><span class="pre">next_ring_buffer_idx()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415get_next_packetP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">get_next_packet()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv422call_flash_range_erasePv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_erase()</span></code></a></li>
@@ -128,8 +130,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv414emergency_stopv"><code class="docutils literal notranslate"><span class="pre">emergency_stop()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv420check_packet_timeoutv"><code class="docutils literal notranslate"><span class="pre">check_packet_timeout()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv419reset_message_check6size_tPCK7uint8_t"><code class="docutils literal notranslate"><span class="pre">reset_message_check()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv417detect_dcc_packetv"><code class="docutils literal notranslate"><span class="pre">detect_dcc_packet()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#_CPPv423bits_to_dcc_packet_dataP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">bits_to_dcc_packet_data()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv411receive_bitbP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">receive_bit()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv423service_mode_evaluationPK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">service_mode_evaluation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv415evaluate_packetP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">evaluate_packet()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv417track_signal_risev"><code class="docutils literal notranslate"><span class="pre">track_signal_rise()</span></code></a></li>
@@ -148,6 +149,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#core1-h">core1.h</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#c.BASE_PWM_ARR_LEN"><code class="docutils literal notranslate"><span class="pre">BASE_PWM_ARR_LEN</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c.MAX_LEVEL"><code class="docutils literal notranslate"><span class="pre">MAX_LEVEL</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.MAX_FAILED_STARTS"><code class="docutils literal notranslate"><span class="pre">MAX_FAILED_STARTS</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv420startup_parameters_t"><code class="docutils literal notranslate"><span class="pre">startup_parameters_t</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv416pid_parameters_t"><code class="docutils literal notranslate"><span class="pre">pid_parameters_t</span></code></a></li>
@@ -215,7 +217,6 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#shared-h">shared.h</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#c.LOG"><code class="docutils literal notranslate"><span class="pre">LOG</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#c._125M"><code class="docutils literal notranslate"><span class="pre">_125M</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.CVS_PER_PWM_SLICE"><code class="docutils literal notranslate"><span class="pre">CVS_PER_PWM_SLICE</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#c.CVS_PER_FUNCTION"><code class="docutils literal notranslate"><span class="pre">CVS_PER_FUNCTION</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#_CPPv47error_t"><code class="docutils literal notranslate"><span class="pre">error_t</span></code></a><ul>
@@ -592,57 +593,27 @@
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.MESSAGE_3_BYTES">
-<span class="target" id="core0_8h_1a8a9a8f8772123235b03debb48fa8a973"></span><span class="sig-name descname"><span class="n"><span class="pre">MESSAGE_3_BYTES</span></span></span><a class="headerlink" href="#c.MESSAGE_3_BYTES" title="Link to this definition"></a><br /></dt>
-<dd><p>Comparison bitmask for detecting 3 byte long DCC messages/packets. </p>
+<dt class="sig sig-object cpp" id="c.DCC_PREAMBLE_MIN_BITS">
+<span class="target" id="core0_8h_1a39efb9a42f64a70d45a2d6081876c4e9"></span><span class="sig-name descname"><span class="n"><span class="pre">DCC_PREAMBLE_MIN_BITS</span></span></span><a class="headerlink" href="#c.DCC_PREAMBLE_MIN_BITS" title="Link to this definition"></a><br /></dt>
+<dd><p>A packet starts after at least this many 1 bits (NMRA S-9.2). </p>
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.MESSAGE_MASK_3_BYTES">
-<span class="target" id="core0_8h_1acf2f95404177396e3c93496d3b1d709d"></span><span class="sig-name descname"><span class="n"><span class="pre">MESSAGE_MASK_3_BYTES</span></span></span><a class="headerlink" href="#c.MESSAGE_MASK_3_BYTES" title="Link to this definition"></a><br /></dt>
-<dd><p>Bitmask for detecting 3 byte long DCC messages/packets, input_bit_buffer is bitwise ANDed with the mask. </p>
+<dt class="sig sig-object cpp" id="c.DCC_PACKET_MIN_BYTES">
+<span class="target" id="core0_8h_1a9976a2c7760530a33725236863bfa787"></span><span class="sig-name descname"><span class="n"><span class="pre">DCC_PACKET_MIN_BYTES</span></span></span><a class="headerlink" href="#c.DCC_PACKET_MIN_BYTES" title="Link to this definition"></a><br /></dt>
+<dd><p>Length of the shortest DCC packet including the error detection byte, shorter ones are ignored. </p>
 </dd></dl>
 
 <dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.MESSAGE_4_BYTES">
-<span class="target" id="core0_8h_1a884ecc75183e104a60d283a494d163b6"></span><span class="sig-name descname"><span class="n"><span class="pre">MESSAGE_4_BYTES</span></span></span><a class="headerlink" href="#c.MESSAGE_4_BYTES" title="Link to this definition"></a><br /></dt>
-<dd><p>Comparison bitmask for detecting 4 byte long DCC messages/packets. </p>
-</dd></dl>
-
-<dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.MESSAGE_MASK_4_BYTES">
-<span class="target" id="core0_8h_1adf19b4efd2b349355d55755444620350"></span><span class="sig-name descname"><span class="n"><span class="pre">MESSAGE_MASK_4_BYTES</span></span></span><a class="headerlink" href="#c.MESSAGE_MASK_4_BYTES" title="Link to this definition"></a><br /></dt>
-<dd><p>Bitmask for detecting 4 byte long DCC messages/packets, input_bit_buffer is bitwise ANDed with the mask. </p>
-</dd></dl>
-
-<dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.MESSAGE_5_BYTES">
-<span class="target" id="core0_8h_1a1ea7db2e0ad13e6cd1cf221d72d86bb1"></span><span class="sig-name descname"><span class="n"><span class="pre">MESSAGE_5_BYTES</span></span></span><a class="headerlink" href="#c.MESSAGE_5_BYTES" title="Link to this definition"></a><br /></dt>
-<dd><p>Comparison bitmask for detecting 5 byte long DCC messages/packets. </p>
-</dd></dl>
-
-<dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.MESSAGE_MASK_5_BYTES">
-<span class="target" id="core0_8h_1acdd45d7e2d818186f88953c361831b55"></span><span class="sig-name descname"><span class="n"><span class="pre">MESSAGE_MASK_5_BYTES</span></span></span><a class="headerlink" href="#c.MESSAGE_MASK_5_BYTES" title="Link to this definition"></a><br /></dt>
-<dd><p>Bitmask for detecting 5 byte long DCC messages/packets, input_bit_buffer is bitwise ANDed with the mask. </p>
-</dd></dl>
-
-<dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.INVALID_PACKET">
-<span class="target" id="core0_8h_1ac3bee55047af40b236d425d24834b5ee"></span><span class="sig-name descname"><span class="n"><span class="pre">INVALID_PACKET</span></span></span><a class="headerlink" href="#c.INVALID_PACKET" title="Link to this definition"></a><br /></dt>
-<dd><p>Return value of <a class="reference internal" href="#core0_8h_1ab1bf8cf01407d60cdc1651fc28eaa811"><span class="std std-ref">detect_dcc_packet()</span></a> when the packet is invalid, meaning no packet was detected. </p>
+<dt class="sig sig-object cpp" id="c.DCC_PACKET_MAX_BYTES">
+<span class="target" id="core0_8h_1a4dbba2bbe2fc61781a09adfec1318043"></span><span class="sig-name descname"><span class="n"><span class="pre">DCC_PACKET_MAX_BYTES</span></span></span><a class="headerlink" href="#c.DCC_PACKET_MAX_BYTES" title="Link to this definition"></a><br /></dt>
+<dd><p>Length of the longest DCC packet including the error detection byte (NMRA S-9.2.1), longer ones are ignored. </p>
 </dd></dl>
 
 <dl class="cpp macro">
 <dt class="sig sig-object cpp" id="c.RING_BUFFER_PACKETS">
 <span class="target" id="core0_8h_1a9fd4f02954121919a3768cdc6c3b6df7"></span><span class="sig-name descname"><span class="n"><span class="pre">RING_BUFFER_PACKETS</span></span></span><a class="headerlink" href="#c.RING_BUFFER_PACKETS" title="Link to this definition"></a><br /></dt>
 <dd><p>Number of slots in the DCC ring buffer. One slot always stays free, so RING_BUFFER_PACKETS - 1 packets can wait. When more packets arrive, the oldest ones are dropped. </p>
-</dd></dl>
-
-<dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c.RING_BUFFER_BYTES">
-<span class="target" id="core0_8h_1a4e6bac4e02dcd83de938f0f0b5faa1fe"></span><span class="sig-name descname"><span class="n"><span class="pre">RING_BUFFER_BYTES</span></span></span><a class="headerlink" href="#c.RING_BUFFER_BYTES" title="Link to this definition"></a><br /></dt>
-<dd><p>Secoond dimension of dcc ring buffer array - meaning each packet can have a maximum size of RING_BUFFER_BYTES. </p>
 </dd></dl>
 
 <dl class="cpp macro">
@@ -714,6 +685,12 @@
 <span id="_CPPv317dcc_ring_buffer_t"></span><span id="_CPPv217dcc_ring_buffer_t"></span><span id="dcc_ring_buffer_t"></span><span class="target" id="core0_8h_1a4ddb9d7c0163fa57ff8d65c6fef6caaa"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv417dcc_ring_buffer_t" title="dcc_ring_buffer_t"><span class="n"><span class="pre">dcc_ring_buffer_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">dcc_ring_buffer_t</span></span></span><a class="headerlink" href="#_CPPv417dcc_ring_buffer_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Structure representing a ring buffer for DCC packets. </p>
 <p>This structure is used to manage a ring buffer that stores DCC packets. It contains an array of packets and indices for writing and reading. </p>
+</dd></dl>
+
+<dl class="cpp type">
+<dt class="sig sig-object cpp">
+<span class="target" id="core0_8h_1af4d724f3bac2602f910c54e1a7a68fab"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv416receiver_state_t" title="receiver_state_t"><span class="n"><span class="pre">receiver_state_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">receiver_state_t</span></span></span><br /></dt>
+<dd><p>States of <a class="reference internal" href="#core0_8h_1a5f2011b7dcb28cb99810580f63132196"><span class="std std-ref">receive_bit()</span></a>, in the order of a DCC packet. </p>
 </dd></dl>
 
 </div>
@@ -844,6 +821,28 @@
 <dl class="cpp enumerator">
 <dt class="sig sig-object cpp" id="_CPPv4NUt1_318FUNCTION_GROUP_ALLE">
 <span id="_CPPv3NUt1_318FUNCTION_GROUP_ALLE"></span><span class="target" id="core0_8h_1abc6126af1d45847bc59afa0aa3216b04adf9fb15003d3a5dc14a620d718188aef"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">FUNCTION_GROUP_ALL</span></span></span><a class="headerlink" href="#_CPPv4NUt1_318FUNCTION_GROUP_ALLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="cpp enum">
+<dt class="sig sig-object cpp" id="_CPPv416receiver_state_t">
+<span id="_CPPv316receiver_state_t"></span><span id="_CPPv216receiver_state_t"></span><span class="target" id="core0_8h_1a7ddd244bbb17ad8aaf40cd2f0bbf71c0"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">receiver_state_t</span></span></span><a class="headerlink" href="#_CPPv416receiver_state_t" title="Link to this definition"></a><br /></dt>
+<dd><p>States of <a class="reference internal" href="#core0_8h_1a5f2011b7dcb28cb99810580f63132196"><span class="std std-ref">receive_bit()</span></a>, in the order of a DCC packet. </p>
+<p><em>Values:</em></p>
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4N16receiver_state_t17WAIT_FOR_PREAMBLEE">
+<span id="_CPPv3N16receiver_state_t17WAIT_FOR_PREAMBLEE"></span><span id="_CPPv2N16receiver_state_t17WAIT_FOR_PREAMBLEE"></span><span class="target" id="core0_8h_1a7ddd244bbb17ad8aaf40cd2f0bbf71c0a91cb520e04acafa1da4e113b38ffc305"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">WAIT_FOR_PREAMBLE</span></span></span><a class="headerlink" href="#_CPPv4N16receiver_state_t17WAIT_FOR_PREAMBLEE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4N16receiver_state_t12RECEIVE_BYTEE">
+<span id="_CPPv3N16receiver_state_t12RECEIVE_BYTEE"></span><span id="_CPPv2N16receiver_state_t12RECEIVE_BYTEE"></span><span class="target" id="core0_8h_1a7ddd244bbb17ad8aaf40cd2f0bbf71c0a5f775fe66ac3e30d58da72bb52406de4"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">RECEIVE_BYTE</span></span></span><a class="headerlink" href="#_CPPv4N16receiver_state_t12RECEIVE_BYTEE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp enumerator">
+<dt class="sig sig-object cpp" id="_CPPv4N16receiver_state_t16RECEIVE_BYTE_ENDE">
+<span id="_CPPv3N16receiver_state_t16RECEIVE_BYTE_ENDE"></span><span id="_CPPv2N16receiver_state_t16RECEIVE_BYTE_ENDE"></span><span class="target" id="core0_8h_1a7ddd244bbb17ad8aaf40cd2f0bbf71c0a045b8bee3130842b51caa65d8b21b575"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">RECEIVE_BYTE_END</span></span></span><a class="headerlink" href="#_CPPv4N16receiver_state_t16RECEIVE_BYTE_ENDE" title="Link to this definition"></a><br /></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -1204,24 +1203,19 @@
 </dd></dl>
 
 <dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv417detect_dcc_packetv">
-<span id="_CPPv317detect_dcc_packetv"></span><span id="_CPPv217detect_dcc_packetv"></span><span id="detect_dcc_packet"></span><span class="target" id="core0_8h_1ab1bf8cf01407d60cdc1651fc28eaa811"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">detect_dcc_packet</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv417detect_dcc_packetv" title="Link to this definition"></a><br /></dt>
-<dd><p>Checks whether input_bit_buffer contains a complete DCC packet, including the preamble. </p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Length of the packet in bytes, INVALID_PACKET when there is none. </p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv423bits_to_dcc_packet_dataP12dcc_packet_t">
-<span id="_CPPv323bits_to_dcc_packet_dataP12dcc_packet_t"></span><span id="_CPPv223bits_to_dcc_packet_dataP12dcc_packet_t"></span><span id="bits_to_dcc_packet_data__dcc_packet_tP"></span><span class="target" id="core0_8h_1ae96e458cf9871923aadf167299302663"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bits_to_dcc_packet_data</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv423bits_to_dcc_packet_dataP12dcc_packet_t" title="Link to this definition"></a><br /></dt>
-<dd><p>Convert sequence of bits to byte array. </p>
-<p>For each byte in the byte array, save the lowest 8 bits and shift a copy of the input bit buffer by 9 bits. Bytes are stored in transmission order: Start of transmission -&gt; data[0] (address byte) -&gt; … -&gt; data[length - 1] (error detection byte) -&gt; end of transmission</p>
+<dt class="sig sig-object cpp" id="_CPPv411receive_bitbP12dcc_packet_t">
+<span id="_CPPv311receive_bitbP12dcc_packet_t"></span><span id="_CPPv211receive_bitbP12dcc_packet_t"></span><span id="receive_bit__b.dcc_packet_tP"></span><span class="target" id="core0_8h_1a5f2011b7dcb28cb99810580f63132196"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">receive_bit</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">bit</span></span>, <a class="reference internal" href="#_CPPv412dcc_packet_t" title="dcc_packet_t"><span class="n"><span class="pre">dcc_packet_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">packet</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv411receive_bitbP12dcc_packet_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Puts a DCC packet together, gets called for every received bit. </p>
+<p>Waits for a preamble (at least DCC_PREAMBLE_MIN_BITS 1 bits followed by a 0 bit), then collects the bytes in transmission order until the packet end bit. The error detection byte isn’t checked here, see <a class="reference internal" href="#core0_8h_1a250fae9983d3f4917911cc1507dae2f2"><span class="std std-ref">error_detection()</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>packet</strong> – Pointer to dcc packet struct which contains data and length of packet. </p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bit</strong> – The received bit. </p></li>
+<li><p><strong>packet</strong> – The packet is written to this address, it is only valid when true is returned. </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>true when the bit was the last one of a packet. </p>
 </dd>
 </dl>
 </dd></dl>
@@ -1274,7 +1268,7 @@
 <dt class="sig sig-object cpp" id="_CPPv417track_signal_fallv">
 <span id="_CPPv317track_signal_fallv"></span><span id="_CPPv217track_signal_fallv"></span><span id="track_signal_fall"></span><span class="target" id="core0_8h_1a5a34812757a08b8a03871cad9bbc2ae2"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">track_signal_fall</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv417track_signal_fallv" title="Link to this definition"></a><br /></dt>
 <dd><p>Track signal falling edge interrupt callback function. </p>
-<p>Saves timer counter value using get_absolute_time(), then calculates time difference between rising and falling edge. When the time difference is greater than 87us, this bit is interpreted as a logical 0. Otherwise, it is interpreted as a logical 1. Refers to NMRA S-9.1 and RCN-210 standards Puts the latest bit value into 64 bit unsigned integer “buffer”, then checks if the buffer contains a valid DCC packet. When a valid packet is found, it is written into the ring buffer, and the write index gets incremented. </p>
+<p>Saves timer counter value using get_absolute_time(), then calculates time difference between rising and falling edge. When the time difference is greater than 87us, this bit is interpreted as a logical 0. Otherwise, it is interpreted as a logical 1. Refers to NMRA S-9.1 and RCN-210 standards Passes the bit to <a class="reference internal" href="#core0_8h_1a5f2011b7dcb28cb99810580f63132196"><span class="std std-ref">receive_bit()</span></a>. When the packet is complete, the write index of the ring buffer gets incremented. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -1347,7 +1341,7 @@ CV.h for reference)
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
 <dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N12dcc_packet_t4dataE">
-<span id="_CPPv3N12dcc_packet_t4dataE"></span><span id="_CPPv2N12dcc_packet_t4dataE"></span><span id="dcc_packet_t::data__uint8_tA"></span><span class="target" id="structdcc__packet__t_1a5d3ac754693b210ee03ca4e975f65486"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">data</span></span></span><span class="p"><span class="pre">[</span></span><span class="n"><span class="pre">RING_BUFFER_BYTES</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#_CPPv4N12dcc_packet_t4dataE" title="Link to this definition"></a><br /></dt>
+<span id="_CPPv3N12dcc_packet_t4dataE"></span><span id="_CPPv2N12dcc_packet_t4dataE"></span><span id="dcc_packet_t::data__uint8_tA"></span><span class="target" id="structdcc__packet__t_1a2e8132a5cb095328c3ddf42481291354"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">data</span></span></span><span class="p"><span class="pre">[</span></span><span class="n"><span class="pre">DCC_PACKET_MAX_BYTES</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#_CPPv4N12dcc_packet_t4dataE" title="Link to this definition"></a><br /></dt>
 <dd><p>Bytes in transmission order: data[0] is the (first) address byte, data[length - 1] is the error detection byte. </p>
 </dd></dl>
 
@@ -1397,6 +1391,13 @@ CV.h for reference)
 <span class="target" id="core1_8h_1aba55513f2c3a6926e69e09292f8bb949"></span><span class="sig-name descname"><span class="n"><span class="pre">BASE_PWM_ARR_LEN</span></span></span><a class="headerlink" href="#c.BASE_PWM_ARR_LEN" title="Link to this definition"></a><br /></dt>
 <dd><p>The length of the base PWM array. </p>
 <p>This macro defines the length of the base PWM ring buffer array. </p>
+</dd></dl>
+
+<dl class="cpp macro">
+<dt class="sig sig-object cpp" id="c.MAX_LEVEL">
+<span class="target" id="core1_8h_1a5bb4257ca9fa4bfcf9391b7895b97761"></span><span class="sig-name descname"><span class="n"><span class="pre">MAX_LEVEL</span></span></span><a class="headerlink" href="#c.MAX_LEVEL" title="Link to this definition"></a><br /></dt>
+<dd><p>Level of the motor controller for a duty cycle of 100%. </p>
+<p>It doesn’t depend on the system clock or the PWM frequency, so that the controller settings don’t either. </p>
 </dd></dl>
 
 <dl class="cpp macro">
@@ -1510,10 +1511,11 @@ CV.h for reference)
 <dt class="sig sig-object cpp" id="_CPPv416adjust_pwm_level8uint16_t11direction_t">
 <span id="_CPPv316adjust_pwm_level8uint16_t11direction_t"></span><span id="_CPPv216adjust_pwm_level8uint16_t11direction_t"></span><span id="adjust_pwm_level__uint16_t.direction_t"></span><span class="target" id="core1_8h_1a7e66dc5dc748fed78b20558ae1204e07"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">adjust_pwm_level</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">level</span></span>, <a class="reference internal" href="#_CPPv411direction_t" title="direction_t"><span class="n"><span class="pre">direction_t</span></span></a><span class="w"> </span><span class="n sig-param"><span class="pre">direction</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv416adjust_pwm_level8uint16_t11direction_t" title="Link to this definition"></a><br /></dt>
 <dd><p>Function to adjust the PWM level/duty cycle. </p>
+<p>Converts the level of the controller to the level of the PWM hardware.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>level</strong> – The new PWM level. </p></li>
+<li><p><strong>level</strong> – The new level, 0 to MAX_LEVEL. </p></li>
 <li><p><strong>direction</strong> – The direction of the motor. </p></li>
 </ul>
 </dd>
@@ -1912,12 +1914,6 @@ CV.h for reference)
 </ul>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="cpp macro">
-<dt class="sig sig-object cpp" id="c._125M">
-<span class="target" id="shared_8h_1a11ae1c54493c00fc571ead5bca55d269"></span><span class="sig-name descname"><span class="n"><span class="pre">_125M</span></span></span><a class="headerlink" href="#c._125M" title="Link to this definition"></a><br /></dt>
-<dd><p>Constant value representing 125 million (125 x 10^6). </p>
 </dd></dl>
 
 <dl class="cpp macro">
@@ -3793,7 +3789,8 @@ CV.h for reference)
 <dl class="cpp function">
 <dt class="sig sig-object cpp" id="_CPPv423get_motor_pwm_max_levelv">
 <span id="_CPPv323get_motor_pwm_max_levelv"></span><span id="_CPPv223get_motor_pwm_max_levelv"></span><span id="get_motor_pwm_max_level"></span><span class="target" id="shared_8h_1a215136498e7ed900566d9b2a2052c10f"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">get_motor_pwm_max_level</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv423get_motor_pwm_max_levelv" title="Link to this definition"></a><br /></dt>
-<dd><p>Motor PWM level for a duty cycle of 100%, calculated from the PWM frequency in CV_9. </p>
+<dd><p>Motor PWM level for a duty cycle of 100%, calculated from the system clock and the PWM frequency in CV_9. </p>
+<p>The motor controller uses levels from 0 to MAX_LEVEL instead, see <a class="reference internal" href="#core1_8h_1a7e66dc5dc748fed78b20558ae1204e07"><span class="std std-ref">adjust_pwm_level()</span></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>PWM level, equal to the number of counter steps in one PWM cycle. </p>
@@ -4023,7 +4020,7 @@ CV.h for reference)
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="sw_description.html" class="btn btn-neutral float-left" title="Software Description" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="motor_control.html" class="btn btn-neutral float-left" title="Motor Control" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="../other/index.html" class="btn btn-neutral float-right" title="Other" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

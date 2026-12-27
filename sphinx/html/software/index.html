@@ -48,6 +48,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../hardware/index.html">Hardware</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Software</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="sw_description.html">Software Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="motor_control.html">Motor Control</a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html">core0.h</a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#core1-h">core1.h</a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#shared-h">shared.h</a></li>
@@ -88,26 +89,41 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="sw_description.html">Software Description</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="sw_description.html#overview">Overview</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sw_description.html#control-loop-digital-controller">Control Loop &amp; Digital Controller</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="sw_description.html#speed-table-initialization">Speed Table Initialization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="sw_description.html#startup-controller">Startup Controller</a></li>
-<li class="toctree-l3"><a class="reference internal" href="sw_description.html#pid-controller">PID Controller</a></li>
-<li class="toctree-l3"><a class="reference internal" href="sw_description.html#back-emf-voltage-measurement">Back-EMF voltage measurement</a></li>
-</ul>
-</li>
+<li class="toctree-l2"><a class="reference internal" href="sw_description.html#motor-control">Motor control</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sw_description.html#dcc-signal-decoding">DCC signal decoding</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="motor_control.html">Motor Control</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="motor_control.html#overview">Overview</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="motor_control.html#units">Units</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="motor_control.html#from-speed-step-to-setpoint">From speed step to setpoint</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="motor_control.html#speed-table">Speed table</a></li>
+<li class="toctree-l3"><a class="reference internal" href="motor_control.html#acceleration-and-deceleration">Acceleration and deceleration</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="motor_control.html#back-emf-measurement">Back-EMF measurement</a></li>
+<li class="toctree-l2"><a class="reference internal" href="motor_control.html#operating-modes">Operating modes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="motor_control.html#startup-mode">Startup mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="motor_control.html#blocked-mode">Blocked mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="motor_control.html#pid-mode">PID mode</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="motor_control.html#speed-control-in-pid-mode">Speed control in PID mode</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="motor_control.html#base-level-and-feed-forward">Base level and feed-forward</a></li>
+<li class="toctree-l3"><a class="reference internal" href="motor_control.html#pid-controller">PID controller</a></li>
+<li class="toctree-l3"><a class="reference internal" href="motor_control.html#gain-scheduling">Gain scheduling</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="motor_control.html#tuning">Tuning</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="header_files.html">core0.h</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.MESSAGE_3_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_3_BYTES</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.MESSAGE_MASK_3_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_MASK_3_BYTES</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.MESSAGE_4_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_4_BYTES</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.MESSAGE_MASK_4_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_MASK_4_BYTES</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.MESSAGE_5_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_5_BYTES</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.MESSAGE_MASK_5_BYTES"><code class="docutils literal notranslate"><span class="pre">MESSAGE_MASK_5_BYTES</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.INVALID_PACKET"><code class="docutils literal notranslate"><span class="pre">INVALID_PACKET</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.DCC_PREAMBLE_MIN_BITS"><code class="docutils literal notranslate"><span class="pre">DCC_PREAMBLE_MIN_BITS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.DCC_PACKET_MIN_BYTES"><code class="docutils literal notranslate"><span class="pre">DCC_PACKET_MIN_BYTES</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.DCC_PACKET_MAX_BYTES"><code class="docutils literal notranslate"><span class="pre">DCC_PACKET_MAX_BYTES</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#c.RING_BUFFER_PACKETS"><code class="docutils literal notranslate"><span class="pre">RING_BUFFER_PACKETS</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.RING_BUFFER_BYTES"><code class="docutils literal notranslate"><span class="pre">RING_BUFFER_BYTES</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#c.FLASH_CMD_READ_JEDEC_ID"><code class="docutils literal notranslate"><span class="pre">FLASH_CMD_READ_JEDEC_ID</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#c.FLASH_TIMEOUT_IN_MS"><code class="docutils literal notranslate"><span class="pre">FLASH_TIMEOUT_IN_MS</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#c.ADC_CALIBRATION_ITERATIONS"><code class="docutils literal notranslate"><span class="pre">ADC_CALIBRATION_ITERATIONS</span></code></a></li>
@@ -151,6 +167,12 @@
 <li class="toctree-l3"><a class="reference internal" href="header_files.html#_CPPv4NUt1_318FUNCTION_GROUP_ALLE"><code class="docutils literal notranslate"><span class="pre">FUNCTION_GROUP_ALL</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv416receiver_state_t"><code class="docutils literal notranslate"><span class="pre">receiver_state_t</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="header_files.html#_CPPv4N16receiver_state_t17WAIT_FOR_PREAMBLEE"><code class="docutils literal notranslate"><span class="pre">WAIT_FOR_PREAMBLE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="header_files.html#_CPPv4N16receiver_state_t12RECEIVE_BYTEE"><code class="docutils literal notranslate"><span class="pre">RECEIVE_BYTE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="header_files.html#_CPPv4N16receiver_state_t16RECEIVE_BYTE_ENDE"><code class="docutils literal notranslate"><span class="pre">RECEIVE_BYTE_END</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv420next_ring_buffer_idx6size_t"><code class="docutils literal notranslate"><span class="pre">next_ring_buffer_idx()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv415get_next_packetP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">get_next_packet()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv422call_flash_range_erasePv"><code class="docutils literal notranslate"><span class="pre">call_flash_range_erase()</span></code></a></li>
@@ -178,8 +200,7 @@
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv414emergency_stopv"><code class="docutils literal notranslate"><span class="pre">emergency_stop()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv420check_packet_timeoutv"><code class="docutils literal notranslate"><span class="pre">check_packet_timeout()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv419reset_message_check6size_tPCK7uint8_t"><code class="docutils literal notranslate"><span class="pre">reset_message_check()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv417detect_dcc_packetv"><code class="docutils literal notranslate"><span class="pre">detect_dcc_packet()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv423bits_to_dcc_packet_dataP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">bits_to_dcc_packet_data()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv411receive_bitbP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">receive_bit()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv423service_mode_evaluationPK12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">service_mode_evaluation()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv415evaluate_packetP12dcc_packet_t"><code class="docutils literal notranslate"><span class="pre">evaluate_packet()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv417track_signal_risev"><code class="docutils literal notranslate"><span class="pre">track_signal_rise()</span></code></a></li>
@@ -198,6 +219,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="header_files.html#core1-h">core1.h</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#c.BASE_PWM_ARR_LEN"><code class="docutils literal notranslate"><span class="pre">BASE_PWM_ARR_LEN</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="header_files.html#c.MAX_LEVEL"><code class="docutils literal notranslate"><span class="pre">MAX_LEVEL</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#c.MAX_FAILED_STARTS"><code class="docutils literal notranslate"><span class="pre">MAX_FAILED_STARTS</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv420startup_parameters_t"><code class="docutils literal notranslate"><span class="pre">startup_parameters_t</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv416pid_parameters_t"><code class="docutils literal notranslate"><span class="pre">pid_parameters_t</span></code></a></li>
@@ -265,7 +287,6 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="header_files.html#shared-h">shared.h</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#c.LOG"><code class="docutils literal notranslate"><span class="pre">LOG</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="header_files.html#c._125M"><code class="docutils literal notranslate"><span class="pre">_125M</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#c.CVS_PER_PWM_SLICE"><code class="docutils literal notranslate"><span class="pre">CVS_PER_PWM_SLICE</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#c.CVS_PER_FUNCTION"><code class="docutils literal notranslate"><span class="pre">CVS_PER_FUNCTION</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="header_files.html#_CPPv47error_t"><code class="docutils literal notranslate"><span class="pre">error_t</span></code></a><ul>

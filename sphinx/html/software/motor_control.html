@@ -1,0 +1,409 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motor Control &mdash; RP2040-Decoder unknown documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=3f1b9271"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="core0.h" href="header_files.html" />
+    <link rel="prev" title="Software Description" href="sw_description.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            RP2040-Decoder
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../gs/getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hardware/index.html">Hardware</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Software</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="sw_description.html">Software Description</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Motor Control</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#overview">Overview</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#units">Units</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#from-speed-step-to-setpoint">From speed step to setpoint</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#speed-table">Speed table</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#acceleration-and-deceleration">Acceleration and deceleration</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#back-emf-measurement">Back-EMF measurement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#operating-modes">Operating modes</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#startup-mode">Startup mode</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#blocked-mode">Blocked mode</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pid-mode">PID mode</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#speed-control-in-pid-mode">Speed control in PID mode</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#base-level-and-feed-forward">Base level and feed-forward</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pid-controller">PID controller</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#gain-scheduling">Gain scheduling</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#tuning">Tuning</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="header_files.html">core0.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="header_files.html#core1-h">core1.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="header_files.html#shared-h">shared.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="header_files.html#cv-h">CV.h</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../other/index.html">Other</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">RP2040-Decoder</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Software</a></li>
+      <li class="breadcrumb-item active">Motor Control</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/software/motor_control.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="motor-control">
+<span id="id1"></span><h1>Motor Control<a class="headerlink" href="#motor-control" title="Link to this heading"></a></h1>
+<p>The decoder measures the speed of the motor and adjusts the motor voltage until the speed matches the speed step sent by the command station. A locomotive therefore keeps its speed uphill, downhill and with a heavy train.</p>
+<p>All of this runs on core 1 and is implemented in <code class="docutils literal notranslate"><span class="pre">core1.c</span></code>. This page follows the signal from the received speed step to the motor. The formulas and default values of the controller CVs are listed under <a class="reference internal" href="../other/CV_list.html#motor-control-cvs"><span class="std std-ref">CV47 to CV62</span></a>.</p>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<figure class="align-center" id="id4">
+<img alt="Block Diagram - Control Loop" src="../_images/Block_Diagram_Control_Loop.svg" />
+<figcaption>
+<p><span class="caption-text">Control loop (simplified)</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<ol class="arabic simple">
+<li><p>The <a class="reference internal" href="#speed-helper"><span class="std std-ref">speed helper</span></a> moves the <em>setpoint</em> towards the target speed step, at the configured acceleration or deceleration rate.</p></li>
+<li><p>The <a class="reference internal" href="#back-emf"><span class="std std-ref">back-EMF voltage</span></a> of the motor is measured. It is proportional to the motor speed and is the <em>measurement</em>.</p></li>
+<li><p>The motor controller calculates a new <em>PWM level</em> from the setpoint and the <em>error</em>, which is the difference between setpoint and measurement.</p></li>
+</ol>
+<p>Two repeating timers trigger these tasks:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 20.0%" />
+<col style="width: 20.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Function</p></th>
+<th class="head"><p>Interval</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Task</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="xref c c-func docutils literal notranslate"><span class="pre">controller_general()</span></code></p></td>
+<td><p>CV49</p></td>
+<td><p>5 ms</p></td>
+<td><p>Steps 2 and 3</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref c c-func docutils literal notranslate"><span class="pre">speed_helper()</span></code></p></td>
+<td><p>CV175</p></td>
+<td><p>7 ms</p></td>
+<td><p>Step 1</p></td>
+</tr>
+</tbody>
+</table>
+<p>The timers only set a flag, the work is done in the main loop of core 1. The controller goes first if both are due. Core 0 only updates the watchdog when the controller has run, so the decoder restarts if motor control hangs for 5 seconds.</p>
+<section id="units">
+<h3>Units<a class="headerlink" href="#units" title="Link to this heading"></a></h3>
+<p>The controller calculates with raw values instead of volts or revolutions per minute:</p>
+<ul class="simple">
+<li><p><strong>Setpoint, measurement and error</strong> are in ADC counts. The ADC has 12 bits, so the range is 0 to 4095.</p></li>
+<li><p><strong>PWM level</strong> is the duty cycle on a scale from 0 (0%) to <span class="math notranslate nohighlight">\(\text{PWM}_{max} = 5000\)</span> (100%), which is defined as <code class="docutils literal notranslate"><span class="pre">MAX_LEVEL</span></code>.</p></li>
+</ul>
+<p><code class="xref c c-func docutils literal notranslate"><span class="pre">adjust_pwm_level()</span></code> converts the PWM level to the number of clock cycles needed by the PWM hardware, which depends on the system clock and the PWM frequency (CV9). The controller itself always uses the same scale, so the PID gains and the integral limits don’t have to be adjusted when the PWM frequency is changed.</p>
+</section>
+</section>
+<section id="from-speed-step-to-setpoint">
+<h2>From speed step to setpoint<a class="headerlink" href="#from-speed-step-to-setpoint" title="Link to this heading"></a></h2>
+<section id="speed-table">
+<h3>Speed table<a class="headerlink" href="#speed-table" title="Link to this heading"></a></h3>
+<p>The speed table contains the setpoint for each of the 126 speed steps. Index 0 is standstill. It is calculated by <code class="xref c c-func docutils literal notranslate"><span class="pre">init_controller()</span></code> when the decoder starts, from three points which are connected by straight lines:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Speed step</p></th>
+<th class="head"><p>Setpoint</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>CV2</p></td>
+<td><p>8</p></td>
+</tr>
+<tr class="row-odd"><td><p>63</p></td>
+<td><p>16 · CV6</p></td>
+<td><p>16 · 63 = 1008</p></td>
+</tr>
+<tr class="row-even"><td><p>126</p></td>
+<td><p>16 · CV5</p></td>
+<td><p>16 · 100 = 1600</p></td>
+</tr>
+</tbody>
+</table>
+<figure class="align-center" id="id5">
+<img alt="Speed Table" src="../_images/speed_table.svg" />
+<figcaption>
+<p><span class="caption-text">Speed table with default values</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>A lower CV6 gives finer control at low speeds. Note that CV2 isn’t multiplied by 16.</p>
+</section>
+<section id="acceleration-and-deceleration">
+<span id="speed-helper"></span><h3>Acceleration and deceleration<a class="headerlink" href="#acceleration-and-deceleration" title="Link to this heading"></a></h3>
+<p>The setpoint doesn’t jump to the target. Instead <code class="xref c c-func docutils literal notranslate"><span class="pre">speed_helper()</span></code> moves it through the speed table one step at a time, and CV3 (acceleration) and CV4 (deceleration) set how many calls it takes per step:</p>
+<div class="math notranslate nohighlight">
+\[t_{step} = CV_{3} \cdot CV_{175} \, \text{ms} \qquad \text{or} \qquad t_{step} = CV_{4} \cdot CV_{175} \, \text{ms}\]</div>
+<p>With CV3 = 5 and the default CV175 = 7 one step takes 35 ms, and accelerating from standstill to speed step 126 takes about 4.4 seconds. With a value of 0, the default for CV3 and CV4, the setpoint jumps to the target right away.</p>
+<p>Two cases don’t follow the normal ramp:</p>
+<ul class="simple">
+<li><p><strong>Emergency stop:</strong> The setpoint jumps to 0, whatever CV4 is set to. This also happens when no DCC packets are received for the time configured in CV11.</p></li>
+<li><p><strong>Direction change:</strong> The motor is switched off without a deceleration ramp. It then accelerates from zero in the new direction, using CV3.</p></li>
+</ul>
+</section>
+</section>
+<section id="back-emf-measurement">
+<span id="back-emf"></span><h2>Back-EMF measurement<a class="headerlink" href="#back-emf-measurement" title="Link to this heading"></a></h2>
+<p>A turning motor generates a voltage which is proportional to its speed, the <a class="reference external" href="https://en.wikipedia.org/wiki/Counter-electromotive_force">back-EMF voltage</a>. It can only be measured while the motor isn’t powered, so every controller run begins with a short break. <code class="xref c c-func docutils literal notranslate"><span class="pre">measure()</span></code> does the following:</p>
+<ol class="arabic simple">
+<li><p>Set the PWM level to 0 and wait for the end of the running PWM period (up to 40 µs at 25 kHz).</p></li>
+<li><p>Wait for the delay set in CV62 (default 200 µs), so that the voltage caused by switching off the motor can decay.</p></li>
+<li><p>Take the number of samples set in CV61 (default 50, about 2 µs each) and return their average. The direction determines which side of the motor is measured.</p></li>
+</ol>
+<p><code class="xref c c-func docutils literal notranslate"><span class="pre">controller_general()</span></code> then subtracts the ADC offset (CV172), the value which is measured at standstill.</p>
+<p>The motor is unpowered for 0.3 ms to 0.35 ms per measurement. With a measurement every 5 ms this limits the effective duty cycle to about 93% to 94%. A longer delay, more samples or a shorter sampling time (CV49) reduce it further.</p>
+</section>
+<section id="operating-modes">
+<h2>Operating modes<a class="headerlink" href="#operating-modes" title="Link to this heading"></a></h2>
+<figure class="align-center" id="id6">
+<img alt="State diagram of the controller modes" src="../_images/Controller_Modes.svg" />
+<figcaption>
+<p><span class="caption-text">Controller modes</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>A motor needs a higher PWM level to start than to keep moving, because static friction is higher than sliding friction. The controller therefore uses separate modes for starting and for driving. Whenever the setpoint is 0, the motor is off and the controller is reset, so every start begins in startup mode.</p>
+<section id="startup-mode">
+<h3>Startup mode<a class="headerlink" href="#startup-mode" title="Link to this heading"></a></h3>
+<p><code class="xref c c-func docutils literal notranslate"><span class="pre">controller_startup_mode()</span></code> increases the PWM level until the motor moves:</p>
+<ol class="arabic simple">
+<li><p><strong>Initial level:</strong> The levels of the last 16 successful starts are kept in RAM, and the ramp begins at 2/3 of their average. After a power cycle there are none and the ramp begins at 0.</p></li>
+<li><p><strong>Ramp:</strong> The level rises by 1/250 of the maximum level with every controller run. From 0 to 100% this takes 1.25 seconds with default settings.</p></li>
+<li><p><strong>Movement:</strong> The motor is considered to be moving when the measurement is at least 7.5 ADC counts above the offset. The level which got it moving is stored for future starts and determines the <a class="reference internal" href="#feed-forward"><span class="std std-ref">base level</span></a>. PID mode takes over in the same controller run, so that the motor stays powered.</p></li>
+</ol>
+<p>If the motor is still turning when startup mode begins, for example when it is started again while coasting, PID mode takes over immediately. The base level is then calculated from the initial level and nothing is stored.</p>
+</section>
+<section id="blocked-mode">
+<h3>Blocked mode<a class="headerlink" href="#blocked-mode" title="Link to this heading"></a></h3>
+<p>If the ramp reaches the maximum level without movement, the start has failed. The next attempt begins at half of the initial level. After three failed starts (up to about 4 seconds with default settings) the motor is probably blocked and is switched off, so that it doesn’t overheat.</p>
+<p>The motor stays off until the decoder receives a different speed step or direction. Command stations repeat the current speed step all the time, these repeated packets don’t start the motor again.</p>
+</section>
+<section id="pid-mode">
+<h3>PID mode<a class="headerlink" href="#pid-mode" title="Link to this heading"></a></h3>
+<p><code class="xref c c-func docutils literal notranslate"><span class="pre">controller_pid_mode()</span></code> controls the speed of the moving motor, see the next section.</p>
+</section>
+</section>
+<section id="speed-control-in-pid-mode">
+<h2>Speed control in PID mode<a class="headerlink" href="#speed-control-in-pid-mode" title="Link to this heading"></a></h2>
+<figure class="align-center" id="id7">
+<img alt="Block diagram of the output calculation in PID mode" src="../_images/Block_Diagram_PID.svg" />
+<figcaption>
+<p><span class="caption-text">Calculation of the PWM level in PID mode</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The PWM level is the sum of five parts, limited to the range from 0 to the maximum level:</p>
+<div class="math notranslate nohighlight">
+\[\text{output}_n = \underbrace{b + \text{ff}_n}_{\text{estimate}} + \underbrace{p_n + i_n + d_n}_{\text{correction}}\]</div>
+<p>Base level and feed-forward estimate the level needed for the setpoint. The PID controller corrects the rest, which depends on the load, the track voltage and the motor.</p>
+<section id="base-level-and-feed-forward">
+<span id="feed-forward"></span><h3>Base level and feed-forward<a class="headerlink" href="#base-level-and-feed-forward" title="Link to this heading"></a></h3>
+<figure class="align-center" id="id8">
+<img alt="Base level and feed-forward over the setpoint" src="../_images/feed_forward.svg" />
+<figcaption>
+<p><span class="caption-text">Base level and feed-forward with default values, for a motor which started moving at a level of 1200</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The base level <span class="math notranslate nohighlight">\(b\)</span> covers friction. It is calculated from the level at which the motor started moving. Since less is needed to keep it moving, that level is multiplied by <span class="math notranslate nohighlight">\(K_{FF} = CV_{47} / 255\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[b = K_{FF} \cdot \text{level}_{start}\]</div>
+<p>The <a class="reference external" href="https://en.wikipedia.org/wiki/Feed_forward_(control)">feed-forward</a> value <span class="math notranslate nohighlight">\(\text{ff}\)</span> covers the speed. It rises linearly with the setpoint <span class="math notranslate nohighlight">\(r\)</span>, so that both together reach the maximum level at the setpoint of the highest speed step <span class="math notranslate nohighlight">\(r_{126}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\text{ff}_n = \left(\text{PWM}_{max} - b\right) \cdot \frac{r_n}{r_{126}}\]</div>
+<p>The base level stays the same until the next start, the feed-forward value follows the setpoint.</p>
+</section>
+<section id="pid-controller">
+<h3>PID controller<a class="headerlink" href="#pid-controller" title="Link to this heading"></a></h3>
+<p>Each part of the PID controller reacts to a deviation in a different way:</p>
+<ul class="simple">
+<li><p><strong>Proportional (P)</strong> reacts to the current error.</p></li>
+<li><p><strong>Integral (I)</strong> adds up the error over time and removes the deviation which remains otherwise. It is limited by CV52 and CV53, so that it can’t grow without bounds while the motor is unable to reach the setpoint.</p></li>
+<li><p><strong>Derivative (D)</strong> counteracts fast speed changes. A low-pass filter with the time constant <span class="math notranslate nohighlight">\(\tau\)</span> (CV48) reduces measurement noise.</p></li>
+</ul>
+<p>The controller calculates them as follows, with the error <span class="math notranslate nohighlight">\(e_n\)</span>, the measurement <span class="math notranslate nohighlight">\(y_n\)</span> and the sampling time <span class="math notranslate nohighlight">\(T_s\)</span> (CV49):</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}e_n &amp;= r_n - (y_n - \text{offset}) \\
+p_n &amp;= K_P(r_n) \cdot e_n \\
+i_n &amp;= i_{n-1} + \frac{K_I \cdot T_s}{2} \cdot \left(e_n + e_{n-1}\right) \\
+d_n &amp;= \frac{\left(2 \tau - T_s\right) \cdot d_{n-1} - 2 K_D \cdot \left(y_n - y_{n-1}\right)}{2 \tau + T_s}\end{split}\]</div>
+<p>The derivative part uses the measurement instead of the error. Otherwise every change of the setpoint would cause a jump in the output.</p>
+<div class="admonition-where-the-equations-come-from admonition">
+<p class="admonition-title">Where the equations come from</p>
+<p>In the s-domain the controller, with the derivative on measurement, is</p>
+<div class="math notranslate nohighlight">
+\[\text{PID}(s) = \left(K_P + \frac{K_I}{s}\right) \cdot E(s) - \frac{K_D \cdot s}{\tau s + 1} \cdot Y(s)\]</div>
+<p>The <a class="reference external" href="https://en.wikipedia.org/wiki/Bilinear_transform">bilinear transform</a> <span class="math notranslate nohighlight">\(s = \frac{2 \cdot (z - 1)}{T_s \cdot (z + 1)}\)</span> turns this into the difference equations above. The constant factors <code class="docutils literal notranslate"><span class="pre">ci_0</span></code>, <code class="docutils literal notranslate"><span class="pre">cd_0</span></code> and <code class="docutils literal notranslate"><span class="pre">cd_1</span></code> are calculated once in <code class="xref c c-func docutils literal notranslate"><span class="pre">init_controller()</span></code>.</p>
+</div>
+</section>
+<section id="gain-scheduling">
+<h3>Gain scheduling<a class="headerlink" href="#gain-scheduling" title="Link to this heading"></a></h3>
+<figure class="align-center" id="id9">
+<img alt="Proportional gain over the setpoint" src="../_images/adaptive_kp.svg" />
+<figcaption>
+<p><span class="caption-text">Proportional gain with default values</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>At low speeds a higher proportional gain often gives better results, at high speeds the same gain would be too much. <span class="math notranslate nohighlight">\(K_P\)</span> therefore depends on the setpoint (<a class="reference external" href="https://en.wikipedia.org/wiki/Gain_scheduling">gain scheduling</a>). <code class="xref c c-func docutils literal notranslate"><span class="pre">get_kp()</span></code> interpolates linearly between three points:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 15.0%" />
+<col style="width: 50.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Point</p></th>
+<th class="head"><p>Setpoint</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(K_P\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(x_0\)</span></p></td>
+<td><p>0</p></td>
+<td><p>CV54 / CV55</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(x_1\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(r_{126} \cdot CV_{60} / 255\)</span></p></td>
+<td><p>CV56 / CV57</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(x_2\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(r_{126}\)</span></p></td>
+<td><p>CV58 / CV59</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="tuning">
+<span id="controller-tuning"></span><h2>Tuning<a class="headerlink" href="#tuning" title="Link to this heading"></a></h2>
+<p>Try the default values first. If the motor doesn’t run well, change one thing at a time and write down the old value. Apart from CV3 and CV4, changes to these CVs take effect after the decoder has been restarted.</p>
+<p>A useful order is: speed range (CV2, CV5, CV6), then base level (CV47), then the PID gains. The following list contains starting points, the best values depend on the motor.</p>
+<dl class="simple">
+<dt><strong>Highest speed step is too fast or too slow</strong></dt><dd><p>Change CV5. If the motor already runs at the maximum PWM level, a higher value doesn’t make it faster.</p>
+</dd>
+<dt><strong>Jumps forward when starting, then slows down</strong></dt><dd><p>Lower CV47, the base level is too high.</p>
+</dd>
+<dt><strong>Stops again right after starting</strong></dt><dd><p>Raise CV47, the base level is too low. Raise CV2 if this only happens at the lowest speed steps.</p>
+</dd>
+<dt><strong>Jerks or oscillates at low speed</strong></dt><dd><p>Lower <span class="math notranslate nohighlight">\(K_P\)</span> at <span class="math notranslate nohighlight">\(x_0\)</span> (CV54/55) and <span class="math notranslate nohighlight">\(x_1\)</span> (CV56/57).</p>
+</dd>
+<dt><strong>Oscillates at high speed</strong></dt><dd><p>Lower <span class="math notranslate nohighlight">\(K_P\)</span> at <span class="math notranslate nohighlight">\(x_2\)</span> (CV58/59).</p>
+</dd>
+<dt><strong>Speed swings slowly around the target</strong></dt><dd><p>Lower <span class="math notranslate nohighlight">\(K_I\)</span> (CV50).</p>
+</dd>
+<dt><strong>Slows down under load and recovers slowly</strong></dt><dd><p>Raise <span class="math notranslate nohighlight">\(K_I\)</span> (CV50) or <span class="math notranslate nohighlight">\(K_P\)</span>.</p>
+</dd>
+<dt><strong>Slows down under load and doesn’t recover</strong></dt><dd><p>Raise the positive integral limit (CV52). This doesn’t help if the PWM level is already at its maximum.</p>
+</dd>
+<dt><strong>Startup mode ends although the motor doesn’t move</strong></dt><dd><p>Repeat the ADC offset measurement by writing <code class="docutils literal notranslate"><span class="pre">7</span></code> to CV7, with the motor standing still.</p>
+</dd>
+</dl>
+<p>With logging enabled, the decoder regularly prints the current error and PWM level in PID mode, see <a class="reference internal" href="../other/debug_logging.html#logging"><span class="std std-ref">Logging</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="sw_description.html" class="btn btn-neutral float-left" title="Software Description" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="header_files.html" class="btn btn-neutral float-right" title="core0.h" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Gabriel Koppenstein.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
