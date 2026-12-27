@@ -154,7 +154,7 @@
 </tr>
 </tbody>
 </table>
-<p>The timers only set a flag, the work is done in the main loop of core 1. The controller goes first if both are due. Core 0 only updates the watchdog when the controller has run, so the decoder restarts if motor control hangs for 5 seconds.</p>
+<p>The timers only set a flag and wake up core 1, the work is done in its main loop. Core 1 sleeps the rest of the time. The controller goes first if both are due. Core 0 only updates the watchdog when the controller has run, so the decoder restarts if motor control hangs for 5 seconds.</p>
 <section id="units">
 <h3>Units<a class="headerlink" href="#units" title="Link to this heading"></a></h3>
 <p>The controller calculates with raw values instead of volts or revolutions per minute:</p>

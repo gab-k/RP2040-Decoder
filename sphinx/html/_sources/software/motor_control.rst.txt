@@ -39,7 +39,7 @@ Two repeating timers trigger these tasks:
      - 7 ms
      - Step 1
 
-The timers only set a flag, the work is done in the main loop of core 1. The controller goes first if both are due. Core 0 only updates the watchdog when the controller has run, so the decoder restarts if motor control hangs for 5 seconds.
+The timers only set a flag and wake up core 1, the work is done in its main loop. Core 1 sleeps the rest of the time. The controller goes first if both are due. Core 0 only updates the watchdog when the controller has run, so the decoder restarts if motor control hangs for 5 seconds.
 
 Units
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
