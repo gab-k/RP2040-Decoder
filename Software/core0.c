@@ -185,34 +185,34 @@ static void acknowledge() {
     pwm_set_gpio_level(MOTOR_REV_PIN, 0);
 }
 
-static bool verify_cv_bit(uint16_t const cv_address, const bool bit_val, uint8_t const bit_pos) {
+static bool verify_cv_bit(uint16_t const cv_index, const bool bit_val, uint8_t const bit_pos) {
     const uint8_t mask = 0b00000001;
-    return ((CV_ARRAY_FLASH[cv_address] >> bit_pos) & mask) == bit_val;
+    return ((CV_ARRAY_FLASH[cv_index] >> bit_pos) & mask) == bit_val;
 }
 
-static bool write_cv_bit(uint16_t const cv_address, const bool bit_val, uint8_t const bit_pos) {
+static bool write_cv_bit(uint16_t const cv_index, const bool bit_val, uint8_t const bit_pos) {
     // Writing CV_7 or CV_8 triggers special functions, this shall only be possible by writing the whole byte
-    if (cv_address == CV_VERSION || cv_address == CV_MANUFACTURER) return false;
+    if (cv_index == CV_VERSION || cv_index == CV_MANUFACTURER) return false;
 
-    uint8_t cv_data = CV_ARRAY_FLASH[cv_address];
+    uint8_t cv_data = CV_ARRAY_FLASH[cv_index];
     if (bit_val) cv_data |= 1 << bit_pos;
     else cv_data &= ~(1 << bit_pos);
-    return write_cv_handler(cv_address, cv_data);
+    return write_cv_byte(cv_index, cv_data);
 }
 
-static bool verify_cv_byte(uint16_t const cv_address, uint8_t const cv_data) {
-    return CV_ARRAY_FLASH[cv_address] == cv_data;
+static bool verify_cv_byte(uint16_t const cv_index, uint8_t const cv_data) {
+    return CV_ARRAY_FLASH[cv_index] == cv_data;
 }
 
-static bool write_cv_byte(uint16_t cv_address, uint8_t cv_data) {
+static bool save_cv_byte(uint16_t cv_index, uint8_t cv_data) {
     // Write the specified CV byte to flash
     uint8_t CV_ARRAY_TEMP[CV_ARRAY_SIZE];
     memcpy(CV_ARRAY_TEMP, CV_ARRAY_FLASH, sizeof(CV_ARRAY_TEMP));
-    CV_ARRAY_TEMP[cv_address] = cv_data;
+    CV_ARRAY_TEMP[cv_index] = cv_data;
     return save_cv_array(CV_ARRAY_TEMP);
 }
 
-static bool write_short_address(uint8_t const address) {
+static bool save_short_address(uint8_t const address) {
     // All three CVs are changed in a single flash write
     uint8_t CV_ARRAY_TEMP[CV_ARRAY_SIZE];
     memcpy(CV_ARRAY_TEMP, CV_ARRAY_FLASH, sizeof(CV_ARRAY_TEMP));
@@ -227,7 +227,7 @@ static void reset_cv_array_to_default(){
     save_cv_array(CV_ARRAY_DEFAULT);
 }
 
-static bool write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
+static bool write_cv_byte(uint16_t const cv_index, uint8_t const cv_data) {
     // There are some exceptions to writing CVs - e.g. writing to a read only CV is not valid - this gets handled here
     switch (cv_index) {
         case CV_PRIMARY_ADDRESS: //CV_1
@@ -235,7 +235,7 @@ static bool write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
             if (cv_data == 0 || cv_data > SHORT_ADDRESS_MAX) {
                 break;
             }
-            return write_short_address(cv_data);
+            return save_short_address(cv_data);
         case CV_VERSION: //CV_7
             // Read only (CV_7 - Version no.)
             // ADC offset Adjustment is triggered when setting CV_7 = 7
@@ -259,12 +259,12 @@ static bool write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
                 (CV_ARRAY_FLASH[CV_LONG_ADDRESS_LOW] == 0 && cv_data == LONG_ADDRESS_FIRST_BYTE_MIN)) {
                 break;
             }
-            return write_cv_byte(cv_index, cv_data);
+            return save_cv_byte(cv_index, cv_data);
         case CV_LONG_ADDRESS_LOW: // CV_18
             if(CV_ARRAY_FLASH[CV_LONG_ADDRESS_HIGH] == LONG_ADDRESS_FIRST_BYTE_MIN && cv_data == 0){
                 break;
             }
-            return write_cv_byte(cv_index, cv_data);
+            return save_cv_byte(cv_index, cv_data);
         case CV_INDEX_HIGH: // CV_31 & CV_32 Index isn't implemented and shall not be set
             break;
         case CV_INDEX_LOW: // CV_31 & CV_32 Index isn't implemented and shall not be set
@@ -276,13 +276,13 @@ static bool write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
         case CV_SPEED_HELPER_DELAY: // CV_175
             // Value = 0 is not allowed, the motor controller can't work with it
             if (cv_data == 0) break;
-            return write_cv_byte(cv_index, cv_data);
+            return save_cv_byte(cv_index, cv_data);
         case CV_PID_KP_X1_SHIFT: // CV_60
             // Value = 255 is not allowed, there would be no speed range left for the second part of the k_p curve
             if (cv_data == 255) break;
-            return write_cv_byte(cv_index, cv_data);
+            return save_cv_byte(cv_index, cv_data);
         default: // Regular CV write is carried out
-            return write_cv_byte(cv_index, cv_data);
+            return save_cv_byte(cv_index, cv_data);
     }
     return false;
 }
@@ -290,8 +290,8 @@ static bool write_cv_handler(uint16_t const cv_index, uint8_t const cv_data) {
 static bool execute_cv_instruction(const dcc_packet_t *const packet, size_t const instruction_start) {
     const uint8_t command_byte = packet->data[instruction_start];
     const uint8_t instruction_type = command_byte & 0b00001100;
-    const uint16_t cv_address_ms_bits = command_byte & 0b00000011;
-    const uint16_t cv_address = packet->data[instruction_start + 1] + (cv_address_ms_bits << 8);
+    const uint16_t cv_index_ms_bits = command_byte & 0b00000011;
+    const uint16_t cv_index = packet->data[instruction_start + 1] + (cv_index_ms_bits << 8);
     const uint8_t cv_data = packet->data[instruction_start + 2];
     // Only used by the bit instructions, cv_data = 111F-DBBB (F: write or verify, D: bit value, BBB: bit position)
     const bool bit_write = cv_data & 0b00010000;
@@ -300,12 +300,12 @@ static bool execute_cv_instruction(const dcc_packet_t *const packet, size_t cons
 
     switch (instruction_type) {
         case CV_VERIFY_BYTE:
-            return verify_cv_byte(cv_address, cv_data);
+            return verify_cv_byte(cv_index, cv_data);
         case CV_WRITE_BYTE:
-            return write_cv_handler(cv_address, cv_data);
+            return write_cv_byte(cv_index, cv_data);
         case CV_BIT_MANIPULATION:
-            if (bit_write) return write_cv_bit(cv_address, bit_val, bit_pos);
-            return verify_cv_bit(cv_address, bit_val, bit_pos);
+            if (bit_write) return write_cv_bit(cv_index, bit_val, bit_pos);
+            return verify_cv_bit(cv_index, bit_val, bit_pos);
         default:
             return false;
     }

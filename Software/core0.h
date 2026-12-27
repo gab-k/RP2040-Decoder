@@ -269,57 +269,55 @@ static bool save_cv_array(const uint8_t *cv_array);
 
 /*!
  * \brief Function for verifying a single bit of a CV
- * \param cv_address CV Address
+ * \param cv_index Index of the CV, which is the CV number minus 1
  * \param bit_val Value of bit to be verified
  * \param bit_pos Position of bit to be verified
  * \return true when the bit has this value
  */
-static bool verify_cv_bit(uint16_t cv_address, bool bit_val, uint8_t bit_pos);
+static bool verify_cv_bit(uint16_t cv_index, bool bit_val, uint8_t bit_pos);
 
 /*!
  * \brief Function for verifying a CV byte
  * 
- * This function verifies the byte of a Configuration Variable (CV) at the specified address.
+ * This function verifies the byte of a Configuration Variable (CV).
  * 
- * \param cv_address The address of the CV to be verified.
+ * \param cv_index Index of the CV, which is the CV number minus 1
  * \param cv_data The byte value to be verified against the CV.
  * \return true when the CV has this value
  */
-static bool verify_cv_byte(uint16_t cv_address, uint8_t cv_data);
+static bool verify_cv_byte(uint16_t cv_index, uint8_t cv_data);
 
 /*!
- * \brief Writes a byte to a Configuration Variable (CV).
+ * \brief Saves the value of a CV to flash without checking it, see write_cv_byte().
  *
- * This function writes a byte of data to a specified CV address.
- *
- * \param cv_address The address of the CV to write to.
- * \param cv_data The data byte to write to the CV.
- * \return true when the CV was written
+ * \param cv_index Index of the CV, which is the CV number minus 1
+ * \param cv_data New value of the CV
+ * \return true when the CV was saved
  */
-static bool write_cv_byte(uint16_t cv_address, uint8_t cv_data);
+static bool save_cv_byte(uint16_t cv_index, uint8_t cv_data);
 
 /*!
  * \brief Writes a single bit of a CV, the other bits stay the same.
  *
- * The same rules as for writing the whole byte apply, see write_cv_handler(). CV_7 and CV_8 are ignored, because
+ * The same rules as for writing the whole byte apply, see write_cv_byte(). CV_7 and CV_8 are ignored, because
  * ADC offset adjustment and factory reset shall only be triggered by writing the whole byte.
  *
- * \param cv_address CV Address
+ * \param cv_index Index of the CV, which is the CV number minus 1
  * \param bit_val New value of the bit
  * \param bit_pos Position of the bit
  * \return true when the CV was written
  */
-static bool write_cv_bit(uint16_t cv_address, bool bit_val, uint8_t bit_pos);
+static bool write_cv_bit(uint16_t cv_index, bool bit_val, uint8_t bit_pos);
 
 /*!
- * \brief Writes the short address (CV_1) and switches from the long to the short address.
+ * \brief Saves the short address (CV_1) to flash without checking it and switches from the long to the short address.
  *
  * NMRA S-9.2.3 requires that writing CV_1 also clears bit 5 of CV_29 and the consist address (CV_19).
  *
  * \param address New short address
- * \return true when the CVs were written
+ * \return true when the CVs were saved
  */
-static bool write_short_address(uint8_t address);
+static bool save_short_address(uint8_t address);
 
 /*!
  * \brief This function sets all the CV values stored in flash back to their default settings (CV_ARRAY_DEFAULT).
@@ -336,7 +334,7 @@ static void reset_cv_array_to_default();
  * \param cv_data The data byte to write to the CV
  * \return true when the CV was written, false for ADC offset adjustment and reset
  */
-static bool write_cv_handler(uint16_t cv_index, uint8_t cv_data);
+static bool write_cv_byte(uint16_t cv_index, uint8_t cv_data);
 
 /*!
  * \brief Updates the watchdog if the motor controller on core1 has run since the last update.
@@ -348,7 +346,7 @@ static void update_watchdog();
 /*!
  * \brief Executes a CV instruction: write byte, verify byte, write bit or verify bit.
  *
- * See write_cv_handler(), verify_cv_byte(), write_cv_bit() and verify_cv_bit().
+ * See write_cv_byte(), verify_cv_byte(), write_cv_bit() and verify_cv_bit().
  *
  * The instruction is 3 bytes long: instruction type and CV address (bits 8-9), CV address (bits 0-7), data.
  *
