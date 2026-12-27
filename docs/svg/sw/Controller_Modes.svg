@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="400" viewBox="0 0 940 400" font-family="Helvetica, Arial, sans-serif" font-size="15">
+ <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#737b84"/></marker></defs>
+ <rect x="30" y="70" width="150" height="70" rx="30" fill="#647687" stroke="#737b84"/>
+ <text x="105" y="101" text-anchor="middle" fill="#ffffff" font-weight="bold">Off</text>
+ <text x="105" y="119" text-anchor="middle" fill="#ffffff">setpoint = 0</text>
+ <rect x="370" y="70" width="200" height="70" rx="4" fill="#647687" stroke="#737b84"/>
+ <text x="470" y="101" text-anchor="middle" fill="#ffffff" font-weight="bold">STARTUP_MODE</text>
+ <text x="470" y="119" text-anchor="middle" fill="#ffffff">ramp up PWM level</text>
+ <rect x="740" y="70" width="170" height="70" rx="4" fill="#647687" stroke="#737b84"/>
+ <text x="825" y="101" text-anchor="middle" fill="#ffffff" font-weight="bold">PID_MODE</text>
+ <text x="825" y="119" text-anchor="middle" fill="#ffffff">control speed</text>
+ <rect x="370" y="260" width="200" height="70" rx="4" fill="#647687" stroke="#737b84"/>
+ <text x="470" y="291" text-anchor="middle" fill="#ffffff" font-weight="bold">BLOCKED_MODE</text>
+ <text x="470" y="309" text-anchor="middle" fill="#ffffff">motor off</text>
+ <path d="M180,105 H368" fill="none" stroke="#737b84" stroke-width="1.8" marker-end="url(#a)"/>
+ <text x="274" y="94" text-anchor="middle" fill="#737b84">setpoint &gt; 0</text>
+ <path d="M570,105 H738" fill="none" stroke="#737b84" stroke-width="1.8" marker-end="url(#a)"/>
+ <text x="654" y="94" text-anchor="middle" fill="#737b84">motor moves</text>
+ <path d="M430,140 V258" fill="none" stroke="#737b84" stroke-width="1.8" marker-end="url(#a)"/>
+ <text x="420" y="203" text-anchor="end" fill="#737b84">3 failed starts</text>
+ <path d="M510,258 V142" fill="none" stroke="#737b84" stroke-width="1.8" marker-end="url(#a)"/>
+ <text x="520" y="194" text-anchor="start" fill="#737b84">new speed step</text>
+ <text x="520" y="212" text-anchor="start" fill="#737b84">or direction</text>
+ <text x="470" y="378" text-anchor="middle" fill="#737b84" font-style="italic">In every mode: setpoint 0 switches the motor off, a direction change restarts in STARTUP_MODE.</text>
+</svg>

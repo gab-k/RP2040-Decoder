@@ -34,7 +34,7 @@ Speed step configuration
 * :math:`v_{mid} = 16 \cdot CV_{6}`
 * :math:`v_{max} = 16 \cdot CV_{5}`
 
-The figure above shows how the speed steps can be configured using the corresponding CVs. The red * represents :math:`v_{min}` which is always at speed step 1, the green * shows :math:`v_{mid}` at speed step 63, and the blue * shows :math:`v_{max}` at speed step 126.
+The figure above shows the speed table with the default values. :math:`v_{min}` is always at speed step 1, :math:`v_{mid}` at speed step 63 and :math:`v_{max}` at speed step 126. The setpoints in between are interpolated linearly.
 
 CV List
 -------
@@ -110,6 +110,74 @@ The other 6 bits are currently not in use and therefore irrelevant.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Not in use.
 
+.. _motor_control_cvs:
+
+:math:`CV_{47}` to :math:`CV_{62}` - Motor control
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+These CVs configure the motor controller. They are explained under :ref:`motor_control`, which also contains hints for :ref:`tuning <controller_tuning>`. Changes take effect after the decoder has been restarted.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 10 40 30 20
+
+   * - CV
+     - Meaning
+     - Value
+     - Default
+   * - 47
+     - Base level factor :math:`K_{FF}`
+     - CV47 / 255
+     - 166 (0.651)
+   * - 48
+     - Low-pass time constant :math:`\tau`
+     - CV48 ms
+     - 10 (10 ms)
+   * - 49
+     - Sampling time :math:`T_s`
+     - CV49 ms
+     - 5 (5 ms)
+   * - 50
+     - Integral gain :math:`K_I`
+     - CV50 / 10
+     - 25 (2.5)
+   * - 51
+     - Derivative gain :math:`K_D`
+     - CV51 / 10000
+     - 50 (0.005)
+   * - 52
+     - Upper limit of the integral part
+     - 10 · CV52
+     - 100 (1000)
+   * - 53
+     - Lower limit of the integral part
+     - -10 · CV53
+     - 100 (-1000)
+   * - 54, 55
+     - Gain :math:`K_P` at :math:`x_0`
+     - 16 bit / 100
+     - 7, 208 (20)
+   * - 56, 57
+     - Gain :math:`K_P` at :math:`x_1`
+     - 16 bit / 100
+     - 0, 250 (2.5)
+   * - 58, 59
+     - Gain :math:`K_P` at :math:`x_2`
+     - 16 bit / 100
+     - 0, 150 (1.5)
+   * - 60
+     - Position of :math:`x_1`
+     - CV60 / 255
+     - 13 (5.1%)
+   * - 61
+     - Back-EMF samples
+     - CV61
+     - 50
+   * - 62
+     - Back-EMF delay
+     - CV62 µs
+     - 200 (200 µs)
+
+The proportional gains are 16-bit values, the first CV contains the high byte: :math:`K_P(x_0) = (256 \cdot CV_{54} + CV_{55}) / 100`
 
 :math:`CV_{116}` to :math:`CV_{171}` - PWM Slice configuration
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -125,10 +193,21 @@ Every slice controls two independent output channels, duty cycle from 0% to 100%
 
 To see which CVs correspond to which slice and channel, it is advisable to use ``CV.h`` as a reference.
 
-The PWM frequency is calculated as follows: :math:`f_{PWM} = \frac{125 \, \text{MHz}}{(CV_{\text{clk_div}} + 1) \cdot (CV_{\text{wrap}} + 1)}`
+The PWM frequency is calculated as follows: :math:`f_{PWM} = \frac{125 \, \text{MHz}}{(CV_{\text{clk\_div}} + 1) \cdot (CV_{\text{wrap}} + 1)}`
 
 The duty-cycle can be calculated as follows: :math:`D = \frac{CV_{\text{Level}}}{CV_{\text{wrap}} + 1}`
 
 
 A more detailed explanation regarding PWM can be found in the `RP2040-Datasheet - Chapter 4.5 <https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf>`_.
 
+:math:`CV_{172}` - ADC offset
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ADC value at standstill, it is subtracted from every back-EMF measurement. A value of ``255`` (default) triggers a new measurement when the decoder starts, which then replaces the value. The measurement can also be started by writing ``7`` to :math:`CV_{7}`.
+
+:math:`CV_{174}` - Motor PWM clock divider
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Additional clock divider for the motor PWM. The default of ``1`` results in the frequency set by :math:`CV_{9}`, higher values divide it further.
+
+:math:`CV_{175}` - Speed helper interval
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Interval in ms at which the speed is adjusted during acceleration and deceleration, see :ref:`speed_helper`. The default is 7 ms. Changes take effect after the decoder has been restarted.
