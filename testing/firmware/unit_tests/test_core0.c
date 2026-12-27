@@ -116,7 +116,7 @@ static void receive_after_broken_packet(void) {
         int received = 0;
         while (get_next_packet(&packet)) {
             // The broken packet can look complete because of the following 1 bits, but its checksum is wrong
-            if (!error_detection(packet.length, packet.data)) continue;
+            if (!error_detection(&packet)) continue;
             CHECK_EQ(packet.length, 4);
             CHECK_EQ(memcmp(packet.data, bytes, 4), 0);
             received++;

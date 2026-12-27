@@ -372,27 +372,27 @@ static void update_active_functions(uint32_t new_function_bitmask, const uint8_t
     }
 }
 
-static bool error_detection(size_t const number_of_bytes, const uint8_t *const byte_array) {
+static bool error_detection(const dcc_packet_t *const packet) {
     // Bitwise XOR for all Bytes -> when result is: "0b00000000" error check is passed.
     uint8_t xor_byte = 0;
-    for (int i = 0; i < number_of_bytes; i++) {
-        xor_byte = xor_byte ^ byte_array[i];
+    for (size_t i = 0; i < packet->length; i++) {
+        xor_byte = xor_byte ^ packet->data[i];
     }
     return (0 == xor_byte);
 }
 
-static bool is_long_address(const uint8_t *const byte_array) {
+static bool is_long_address(const dcc_packet_t *const packet) {
     // Check for long address. Function returns true for long address, false for short address.
-    if ((byte_array[0] >> 6) == 0b11) {
+    if ((packet->data[0] >> 6) == 0b11) {
         return true;
     }
     return false;
 }
 
-static bool address_evaluation(const uint8_t *const byte_array) {
-    // First checks for idle message and then evaluates address included in byte_array[] which contains the received DCC message
+static bool address_evaluation(const dcc_packet_t *const packet) {
+    // First checks for idle message and then evaluates address of the received packet
     // Check for idle message
-    if (byte_array[0] == IDLE_ADDRESS) {
+    if (packet->data[0] == IDLE_ADDRESS) {
         return false;
     }
 
@@ -402,11 +402,11 @@ static bool address_evaluation(const uint8_t *const byte_array) {
     // Check if decoder is configured to receive long/extended address (CV_29 Bit5 set)
     if (long_address_enabled) {
         // Check DCC message for long address format
-        if (is_long_address(byte_array)) {
+        if (is_long_address(packet)) {
             // DCC message received has long address format
             // start of transmission -> address_byte_1 -> address_byte_0 -> ... -> end of transmission
-            const uint16_t address_byte_1 = byte_array[0] - LONG_ADDRESS_FIRST_BYTE_MIN;  // Remove long address identifier bits
-            const uint16_t address_byte_0 = byte_array[1];
+            const uint16_t address_byte_1 = packet->data[0] - LONG_ADDRESS_FIRST_BYTE_MIN;  // Remove long address identifier bits
+            const uint16_t address_byte_0 = packet->data[1];
             read_address = (address_byte_1 << 8) + address_byte_0;
             const uint16_t long_address = get_16bit_CV(CV_LONG_ADDRESS_HIGH) & 0x3FFF;      // &Mask to remove long address identifier bits
             return (long_address == read_address);
@@ -420,24 +420,24 @@ static bool address_evaluation(const uint8_t *const byte_array) {
         // Else decoder is configured to receive short address (CV_29 Bit5 not set)
         // Short address message:
         // start of transmission ->  address_byte_0 -> ... -> end of transmission
-        read_address = byte_array[0];
+        read_address = packet->data[0];
         return CV_ARRAY_FLASH[CV_PRIMARY_ADDRESS] == read_address;
     }
 }
 
-static void instruction_evaluation(size_t const number_of_bytes, const uint8_t *const byte_array) {
+static void instruction_evaluation(const dcc_packet_t *const packet) {
     // Evaluate the type of instruction
     // start of transmission -> address -> command_byte -> (data bytes) -> error detection byte -> end of transmission
     // The position of command bytes depend on whether the address is long or not
-    const size_t address_length = is_long_address(byte_array) ? 2 : 1;
+    const size_t address_length = is_long_address(packet) ? 2 : 1;
     // Address, at least one command byte and the error detection byte are required
-    if (number_of_bytes < address_length + 2) {
+    if (packet->length < address_length + 2) {
         return;
     }
-    const uint8_t command_byte = byte_array[address_length];
+    const uint8_t command_byte = packet->data[address_length];
     // The error detection byte must not be used as data for instructions with a length of 2 bytes
-    const bool has_data_byte = number_of_bytes >= address_length + 3;
-    const uint8_t data_byte = has_data_byte ? byte_array[address_length + 1] : 0;
+    const bool has_data_byte = packet->length >= address_length + 3;
+    const uint8_t data_byte = has_data_byte ? packet->data[address_length + 1] : 0;
 
     if (command_byte == CMD_SPEED_128_STEPS) {
         // 0011-1111 (128 Speed Step Control) - 2 Byte length
@@ -506,9 +506,9 @@ static void check_packet_timeout() {
     if (absolute_time_diff_us(last_valid_packet_time, get_absolute_time()) > timeout_in_s * 1000000) emergency_stop();
 }
 
-static bool reset_message_check(size_t const number_of_bytes, const uint8_t *const byte_array) {
+static bool reset_message_check(const dcc_packet_t *const packet) {
     // Check for reset message - When reset message is found, stop the motor and disable all functions.
-    if (number_of_bytes == 3 && byte_array[0] == 0b00000000 && byte_array[1] == 0b00000000) {
+    if (packet->length == 3 && packet->data[0] == 0b00000000 && packet->data[1] == 0b00000000) {
         emergency_stop();
         update_active_functions(0, FUNCTION_GROUP_ALL, false);
         return true;
@@ -571,7 +571,7 @@ static bool service_mode_evaluation(const dcc_packet_t *const packet) {
         allowed = false;
     }
 
-    if (reset_message_check(packet->length, packet->data)) {
+    if (reset_message_check(packet)) {
         allowed = true;
         previous.length = 0;
         last_packet_time = get_absolute_time();
@@ -611,7 +611,7 @@ static bool service_mode_evaluation(const dcc_packet_t *const packet) {
 static void evaluate_packet(dcc_packet_t * packet) {
     // DCC packet evaluation
     // Check for errors
-    if (!error_detection(packet->length, packet->data)) {
+    if (!error_detection(packet)) {
         return;
     }
     last_valid_packet_time = get_absolute_time();
@@ -620,8 +620,8 @@ static void evaluate_packet(dcc_packet_t * packet) {
         return;
     }
     // Check for matching address
-    if (address_evaluation(packet->data)) {
-        instruction_evaluation(packet->length, packet->data);
+    if (address_evaluation(packet)) {
+        instruction_evaluation(packet);
     }
 }
 

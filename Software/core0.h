@@ -395,39 +395,37 @@ static void set_outputs(uint32_t functions_to_set_bitmask);
 static void update_active_functions(uint32_t new_function_bitmask, uint8_t function_group, bool direction_change);
 
 /**
- * @brief Detect errors in the byte array using exor of all bytes.
+ * @brief Detect errors in the packet using exor of all bytes.
  * 
  * Exor of all bytes is expected to be "0b00000000".
  *
- * @param number_of_bytes Number of bytes in the array.
- * @param byte_array Pointer to the byte array.
+ * @param packet The received DCC packet.
  * @return true if no error is detected, false otherwise.
  */
-static bool error_detection(size_t number_of_bytes, const uint8_t *byte_array);
+static bool error_detection(const dcc_packet_t *packet);
 
 /**
  * @brief Check if the address is a long address.
  *
- * @param byte_array Pointer to the byte array.
+ * @param packet The received DCC packet.
  * @return true if it is a long address, false otherwise.
  */
-static bool is_long_address(const uint8_t byte_array[]);
+static bool is_long_address(const dcc_packet_t *packet);
 
 /**
  * @brief Evaluate the address of the message.
  *
- * @param byte_array Pointer to the byte array.
+ * @param packet The received DCC packet.
  * @return true if the address is correct, false otherwise.
  */
-static bool address_evaluation(const uint8_t byte_array[]);
+static bool address_evaluation(const dcc_packet_t *packet);
 
 /**
  * @brief Evaluate the instruction of the message.
  *
- * @param number_of_bytes Number of bytes in the array.
- * @param byte_array Pointer to the byte array.
+ * @param packet The received DCC packet.
  */
-static void instruction_evaluation(size_t  number_of_bytes, const uint8_t byte_array[]);
+static void instruction_evaluation(const dcc_packet_t *packet);
 
 /**
  * @brief Stops the motor immediately, the direction stays the same.
@@ -444,9 +442,10 @@ static void check_packet_timeout();
 /**
  * @brief Check for reset message - When reset message is found, stop the motor and disable all functions.
  *
+ * @param packet The received DCC packet.
  * @return true if the packet is a reset message.
  */
-static bool reset_message_check(size_t number_of_bytes, const uint8_t *const byte_array);
+static bool reset_message_check(const dcc_packet_t *packet);
 
 /**
  * @brief States of receive_bit(), in the order of a DCC packet.
